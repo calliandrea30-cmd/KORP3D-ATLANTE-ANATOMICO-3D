@@ -5,7 +5,7 @@
 // - API Wikipedia: Network-First (non blocca mai se offline)
 // ============================================================================
 
-const CORE_CACHE = 'vesalio-core-v4';
+const CORE_CACHE = 'vesalio-core-v5';
 const MODELS_CACHE = 'vesalio-models-v1';
 
 const CORE_ASSETS = [
@@ -91,20 +91,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // App shell (HTML, CSS, JS, Data): Stale-While-Revalidate
+  // App shell (HTML, CSS, JS, Data): Network-First così gli aggiornamenti su GitHub Pages appaiono subito!
+  // Fallback istantaneo alla cache se offline.
   event.respondWith(
     caches.open(CORE_CACHE).then(async (cache) => {
-      const cached = await cache.match(req);
-      const networkPromise = fetch(req)
-        .then((fresh) => {
-          if (fresh && fresh.ok) {
-            cache.put(req, fresh.clone());
-          }
+      try {
+        const fresh = await fetch(req, { cache: 'no-cache' });
+        if (fresh && fresh.ok) {
+          cache.put(req, fresh.clone());
           return fresh;
-        })
-        .catch(() => null);
-
-      return cached || (await networkPromise) || caches.match('./index.html');
+        }
+      } catch (_) {}
+      const cached = await cache.match(req);
+      return cached || caches.match('./index.html');
     })
   );
 });

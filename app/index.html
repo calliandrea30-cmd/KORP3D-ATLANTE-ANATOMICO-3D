@@ -67,7 +67,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=5">
 
   <!-- Preloaded In-Memory Data for Zero-CORS & Fast Offline/Web Loading -->
   <script src="data/structures.js"></script>
@@ -138,6 +138,12 @@
 
     <!-- Viste Camera & Azioni Rapide -->
     <div class="top-bar-right">
+      <!-- Bannerino fisso in alto sempre presente: Offrimi un caffè (Ko-fi) -->
+      <button class="kofi-top-pill" id="btn-kofi-top-pill" title="Sostieni Vesalio Studio su Ko-fi">
+        <span class="kofi-top-cup" aria-hidden="true">☕</span>
+        <span class="kofi-top-label">Offrimi un caffè</span>
+      </button>
+
       <!-- Preset Camera: Corpo Intero -->
       <div class="camera-presets-group body-only-ui">
         <button class="cam-btn active" data-cam="anterior" title="Vista Anteriore">Ant</button>
@@ -896,7 +902,7 @@
   </div>
 
   <!-- Universal Bundled Engine -->
-  <script src="bundle.js"></script>
+  <script src="bundle.js?v=5"></script>
   <noscript>
     <main style="max-width:760px;margin:40px auto;padding:24px;color:#F8FAFC;font-family:Inter,sans-serif;">
       <h1>Vesalio Studio — Atlante Anatomico 3D Online Gratuito</h1>

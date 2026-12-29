@@ -3758,3 +3758,62 @@ body.joints-mode .joints-only-ui {
   text-align: center;
   line-height: 1.4;
 }
+
+
+/* ==========================================================================
+   BANNERINO FISSO IN ALTO SEMPRE PRESENTE (KO-FI TOP PILL)
+   ========================================================================== */
+.kofi-top-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 94, 91, 0.55);
+  background: linear-gradient(135deg, #FF5E5B, #F97316);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.1px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(255, 94, 91, 0.35);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.kofi-top-pill:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.07);
+  box-shadow: 0 6px 20px rgba(255, 94, 91, 0.50);
+}
+
+.kofi-top-pill:active {
+  transform: translateY(0);
+}
+
+.kofi-top-cup {
+  font-size: 14px;
+  line-height: 1;
+}
+
+@media (max-width: 960px) {
+  .kofi-top-pill {
+    height: 36px;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 600px) {
+  .kofi-top-label {
+    display: inline;
+    font-size: 11px;
+  }
+  .kofi-top-pill {
+    padding: 0 9px;
+    gap: 4px;
+  }
+}

@@ -5440,6 +5440,11 @@ function initKofiSupportBanners() {
   const modal = document.getElementById('kofi-modal');
   const banner = document.getElementById('kofi-floating-banner');
 
+  // Bannerino fisso sempre presente nella barra in alto
+  document.getElementById('btn-kofi-top-pill')?.addEventListener('click', () => {
+    openKofiModal(false);
+  });
+
   document.getElementById('btn-open-kofi-drawer')?.addEventListener('click', () => {
     document.getElementById('sidebar-left')?.classList.remove('open');
     openKofiModal(false);
@@ -5465,7 +5470,6 @@ function initKofiSupportBanners() {
     if (modal) modal.style.display = 'none';
     if (banner) banner.style.display = 'none';
     try {
-      // Ringrazia e silenzia i promemoria automatici per 7 giorni
       localStorage.setItem(KOFI_SUPPORTER_KEY, String(Date.now() + 7 * 24 * 3600 * 1000));
     } catch (_) {}
     showToast('Grazie di cuore per il tuo supporto a Vesalio Studio! ♥', 3500);
@@ -5479,32 +5483,42 @@ function initKofiSupportBanners() {
     if (e.target === modal) modal.style.display = 'none';
   });
 
-  // Trigger 1: primo banner ad alta visibilità dopo 70 secondi di esplorazione
-  setTimeout(() => {
-    if (!isKofiMutedForSupporter() && !isAnyBlockingModalOpen() && _kofiModalShownCount === 0) {
-      showKofiFloatingBanner();
-    }
-  }, 70000);
+  // Contatore di utilizzo effettivo (non perde mai il trigger se l'utente sta leggendo il tutorial!)
+  let activeUsageSeconds = 0;
+  let first70sFired = false;
+  let secondsSinceLastPrompt = 0;
 
-  // Trigger 2: modale completo periodico dopo 3 minuti e poi ogni 5 minuti di sessione attiva
   setInterval(() => {
-    if (isKofiMutedForSupporter() || isAnyBlockingModalOpen()) return;
-    if (Date.now() - _kofiLastShownTs < 150000) return;
-    if (_kofiModalShownCount % 2 === 0) {
-      openKofiModal(false);
-    } else {
-      showKofiFloatingBanner();
-    }
-  }, 190000);
+    if (document.hidden || isKofiMutedForSupporter() || isAnyBlockingModalOpen()) return;
+    activeUsageSeconds++;
+    secondsSinceLastPrompt++;
 
-  // Trigger 3: promemoria al 3° cambio di modulo (Cranio / Odonto / Articolazioni)
-  ['mode-btn-skull', 'mode-btn-dental', 'mode-btn-joints'].forEach(id => {
+    // Trigger 1: Banner/Modale completo garantito dopo esattamente 70 secondi di utilizzo effettivo
+    if (!first70sFired && activeUsageSeconds >= 70) {
+      first70sFired = true;
+      secondsSinceLastPrompt = 0;
+      openKofiModal(false);
+      return;
+    }
+
+    // Trigger 3: Riapertura periodica garantita ogni 10 minuti (600s) di utilizzo attivo
+    if (first70sFired && secondsSinceLastPrompt >= 600) {
+      secondsSinceLastPrompt = 0;
+      openKofiModal(false);
+    }
+  }, 1000);
+
+  // Trigger 2: Al 3° cambio modulo (Corpo / Cranio / Odonto / Articolazioni) apre il banner/modale
+  ['mode-btn-body', 'mode-btn-skull', 'mode-btn-dental', 'mode-btn-joints'].forEach(id => {
     document.getElementById(id)?.addEventListener('click', () => {
       _kofiStudioSwitchCount++;
-      if (_kofiStudioSwitchCount === 3 && !isKofiMutedForSupporter() && Date.now() - _kofiLastShownTs > 60000) {
+      if (_kofiStudioSwitchCount % 3 === 0 && !isKofiMutedForSupporter() && secondsSinceLastPrompt >= 25) {
         setTimeout(() => {
-          if (!isAnyBlockingModalOpen()) showKofiFloatingBanner();
-        }, 2500);
+          if (!isAnyBlockingModalOpen() && !isKofiMutedForSupporter()) {
+            secondsSinceLastPrompt = 0;
+            openKofiModal(false);
+          }
+        }, 900);
       }
     });
   });
