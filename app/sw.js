@@ -5,7 +5,7 @@
 // - API Wikipedia: Network-First (non blocca mai se offline)
 // ============================================================================
 
-const CORE_CACHE = 'vesalio-core-v5';
+const CORE_CACHE = 'vesalio-core-v6';
 const MODELS_CACHE = 'vesalio-models-v1';
 
 const CORE_ASSETS = [
@@ -15,6 +15,7 @@ const CORE_ASSETS = [
   './bundle.js',
   './icon.png',
   './favicon.png',
+  './kofi-qr.svg',
   './manifest.webmanifest',
   './data/structures.js',
   './data/origins_insertions.js',

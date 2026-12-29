@@ -1948,8 +1948,7 @@ function initUI() {
     if (e.key === 'Escape') {
       const kofiModal = document.getElementById('kofi-modal');
       if (kofiModal && kofiModal.style.display !== 'none') {
-        kofiModal.style.display = 'none';
-        return;
+        return; // Richiede clic esplicito su X o "Continua gratis"
       }
       const onboardingModal = document.getElementById('onboarding-modal');
       if (onboardingModal && onboardingModal.style.display !== 'none') {
@@ -3315,6 +3314,7 @@ function snapLandmarksToBoneSurfaces() {
 function openInspectionPanelForStructure(struct, customTitle = null, customDesc = null) {
   const panel = document.getElementById('inspection-panel');
   if (!panel) return;
+  trackKofiStructureSelection();
   const meta = struct.meta || {};
 
   const namePrimary = customTitle || meta.name_it || meta.name_en || struct.id.replace(/_/g, ' ');
@@ -5378,13 +5378,16 @@ function initPWAOfflineSupport() {
 }
 
 // ============================================================================
-// KO-FI SUPPORT BANNERS & EMBEDDED WIDGET (https://ko-fi.com/calliandrea)
+// KO-FI FULL-SCREEN SUPPORT EXPERIENCE (https://ko-fi.com/calliandrea)
+// Trigger: 70s · 3° cambio sezione · 10 / 20 / 30 strutture · ogni 10 minuti
 // ============================================================================
 const KOFI_USERNAME = 'calliandrea';
 const KOFI_SUPPORTER_KEY = 'vesalio_kofi_supported_until';
 let _kofiModalShownCount = 0;
 let _kofiStudioSwitchCount = 0;
+let _kofiStructureSelectCount = 0;
 let _kofiLastShownTs = 0;
+let _kofiSecondsSinceLastPrompt = 0;
 
 function isKofiMutedForSupporter() {
   try {
@@ -5403,61 +5406,55 @@ function isAnyBlockingModalOpen() {
   });
 }
 
-function openKofiModal(autoExpandEmbed = false) {
+function ensureKofiIframeLoaded() {
+  const wrap = document.getElementById('kofi-embed-container');
+  if (!wrap || wrap.querySelector('iframe')) return;
+  wrap.innerHTML = `<iframe src="https://ko-fi.com/${KOFI_USERNAME}/?hidefeed=true&widget=true&embed=true" title="Sostieni Vesalio Studio su Ko-fi" allow="payment"></iframe>`;
+}
+
+function openKofiModal() {
   const modal = document.getElementById('kofi-modal');
-  const banner = document.getElementById('kofi-floating-banner');
-  if (banner) banner.style.display = 'none';
   if (!modal) return;
+  ensureKofiIframeLoaded();
   modal.style.display = 'flex';
   _kofiLastShownTs = Date.now();
+  _kofiSecondsSinceLastPrompt = 0;
   _kofiModalShownCount++;
+}
 
-  if (autoExpandEmbed) {
-    loadKofiEmbeddedPanel();
+function trackKofiStructureSelection() {
+  if (isKofiMutedForSupporter()) return;
+  _kofiStructureSelectCount++;
+  const hitMilestone = (
+    _kofiStructureSelectCount === 10 ||
+    _kofiStructureSelectCount === 20 ||
+    _kofiStructureSelectCount === 30 ||
+    (_kofiStructureSelectCount > 30 && (_kofiStructureSelectCount - 30) % 15 === 0)
+  );
+  if (hitMilestone && Date.now() - _kofiLastShownTs > 20000) {
+    setTimeout(() => {
+      if (!isAnyBlockingModalOpen() && !isKofiMutedForSupporter()) {
+        openKofiModal();
+      }
+    }, 650);
   }
 }
-
-function loadKofiEmbeddedPanel() {
-  const wrap = document.getElementById('kofi-embed-container');
-  const toggleBtn = document.getElementById('btn-kofi-embed-toggle');
-  if (!wrap) return;
-  if (!wrap.querySelector('iframe')) {
-    wrap.innerHTML = `<iframe src="https://ko-fi.com/${KOFI_USERNAME}/?hidefeed=true&widget=true&embed=true&preview=true" title="Sostieni Vesalio Studio su Ko-fi" loading="lazy"></iframe>`;
-  }
-  wrap.style.display = 'block';
-  if (toggleBtn) toggleBtn.style.display = 'none';
-}
-
-function showKofiFloatingBanner() {
-  if (isKofiMutedForSupporter() || isAnyBlockingModalOpen()) return;
-  const banner = document.getElementById('kofi-floating-banner');
-  if (!banner) return;
-  banner.style.display = 'flex';
-  _kofiLastShownTs = Date.now();
-}
+window.__vesalioTrackSelection = trackKofiStructureSelection;
 
 function initKofiSupportBanners() {
   const modal = document.getElementById('kofi-modal');
-  const banner = document.getElementById('kofi-floating-banner');
 
   // Bannerino fisso sempre presente nella barra in alto
   document.getElementById('btn-kofi-top-pill')?.addEventListener('click', () => {
-    openKofiModal(false);
+    openKofiModal();
   });
 
   document.getElementById('btn-open-kofi-drawer')?.addEventListener('click', () => {
     document.getElementById('sidebar-left')?.classList.remove('open');
-    openKofiModal(false);
+    openKofiModal();
   });
 
-  document.getElementById('btn-kofi-banner-open')?.addEventListener('click', () => {
-    openKofiModal(true);
-  });
-
-  document.getElementById('btn-kofi-banner-close')?.addEventListener('click', () => {
-    if (banner) banner.style.display = 'none';
-  });
-
+  // Chiusura ESPLICITA solo su X, "Continua gratis" o "Ho già sostenuto" (NON cliccando sullo sfondo!)
   document.getElementById('btn-close-kofi-modal')?.addEventListener('click', () => {
     if (modal) modal.style.display = 'none';
   });
@@ -5468,57 +5465,44 @@ function initKofiSupportBanners() {
 
   document.getElementById('btn-kofi-already')?.addEventListener('click', () => {
     if (modal) modal.style.display = 'none';
-    if (banner) banner.style.display = 'none';
     try {
       localStorage.setItem(KOFI_SUPPORTER_KEY, String(Date.now() + 7 * 24 * 3600 * 1000));
     } catch (_) {}
     showToast('Grazie di cuore per il tuo supporto a Vesalio Studio! ♥', 3500);
   });
 
-  document.getElementById('btn-kofi-embed-toggle')?.addEventListener('click', () => {
-    loadKofiEmbeddedPanel();
-  });
-
-  modal?.addEventListener('click', (e) => {
-    if (e.target === modal) modal.style.display = 'none';
-  });
-
   // Contatore di utilizzo effettivo (non perde mai il trigger se l'utente sta leggendo il tutorial!)
   let activeUsageSeconds = 0;
   let first70sFired = false;
-  let secondsSinceLastPrompt = 0;
 
   setInterval(() => {
     if (document.hidden || isKofiMutedForSupporter() || isAnyBlockingModalOpen()) return;
     activeUsageSeconds++;
-    secondsSinceLastPrompt++;
+    _kofiSecondsSinceLastPrompt++;
 
-    // Trigger 1: Banner/Modale completo garantito dopo esattamente 70 secondi di utilizzo effettivo
+    // Trigger 1: Schermata Ko-fi garantita dopo esattamente 70 secondi di utilizzo effettivo
     if (!first70sFired && activeUsageSeconds >= 70) {
       first70sFired = true;
-      secondsSinceLastPrompt = 0;
-      openKofiModal(false);
+      openKofiModal();
       return;
     }
 
-    // Trigger 3: Riapertura periodica garantita ogni 10 minuti (600s) di utilizzo attivo
-    if (first70sFired && secondsSinceLastPrompt >= 600) {
-      secondsSinceLastPrompt = 0;
-      openKofiModal(false);
+    // Trigger 4: Riapertura periodica ogni 10 minuti (600s) di utilizzo attivo
+    if (first70sFired && _kofiSecondsSinceLastPrompt >= 600) {
+      openKofiModal();
     }
   }, 1000);
 
-  // Trigger 2: Al 3° cambio modulo (Corpo / Cranio / Odonto / Articolazioni) apre il banner/modale
+  // Trigger 2: Al 3° cambio di sezione (Corpo / Cranio / Odonto / Articolazioni)
   ['mode-btn-body', 'mode-btn-skull', 'mode-btn-dental', 'mode-btn-joints'].forEach(id => {
     document.getElementById(id)?.addEventListener('click', () => {
       _kofiStudioSwitchCount++;
-      if (_kofiStudioSwitchCount % 3 === 0 && !isKofiMutedForSupporter() && secondsSinceLastPrompt >= 25) {
+      if (_kofiStudioSwitchCount % 3 === 0 && !isKofiMutedForSupporter() && _kofiSecondsSinceLastPrompt >= 20) {
         setTimeout(() => {
           if (!isAnyBlockingModalOpen() && !isKofiMutedForSupporter()) {
-            secondsSinceLastPrompt = 0;
-            openKofiModal(false);
+            openKofiModal();
           }
-        }, 900);
+        }, 700);
       }
     });
   });

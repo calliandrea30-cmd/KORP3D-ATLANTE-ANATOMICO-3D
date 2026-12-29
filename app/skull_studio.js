@@ -1401,6 +1401,7 @@ export class SkullStudioController {
   selectSuture(sutureId) {
     const suture = this.sutureById.get(sutureId);
     if (!suture) return;
+    window.__vesalioTrackSelection?.();
 
     this.selectedSutureId = sutureId;
     this.selectedBoneId = null;
@@ -1444,6 +1445,7 @@ export class SkullStudioController {
   selectBone(boneId, frameCamera = true) {
     const bone = this.boneById.get(boneId);
     if (!bone) return;
+    window.__vesalioTrackSelection?.();
 
     this.selectedBoneId = boneId;
     this.selectedSutureId = null;
@@ -1484,6 +1486,7 @@ export class SkullStudioController {
   selectCraniometricPoint(pointId) {
     const ptDef = this.pointById.get(pointId);
     if (!ptDef) return;
+    window.__vesalioTrackSelection?.();
 
     this.selectedPointId = pointId;
     this.selectedBoneId = null;
@@ -1520,6 +1523,7 @@ export class SkullStudioController {
   async selectForamen(foramenId) {
     const f = this.foramenById.get(foramenId);
     if (!f) return;
+    window.__vesalioTrackSelection?.();
 
     await this.ensureSystemLoaded('nervous');
     this.indexCranialNerves();
@@ -1550,6 +1554,7 @@ export class SkullStudioController {
   async selectCranialNerve(nerveId) {
     const n = this.nerveById.get(nerveId);
     if (!n) return;
+    window.__vesalioTrackSelection?.();
 
     await this.ensureSystemLoaded('nervous');
     this.indexCranialNerves();

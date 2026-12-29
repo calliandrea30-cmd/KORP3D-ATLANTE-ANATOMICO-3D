@@ -470,6 +470,7 @@ export class SpecialStudiosController {
   }
 
   selectTooth(fdi, frame = true) {
+    window.__vesalioTrackSelection?.();
     this.selectedToothFdi = fdi;
     this.selectedTmjId = null;
     this._applyDentalVisuals();
@@ -487,6 +488,7 @@ export class SpecialStudiosController {
   async selectTmjStructure(id, frame = true) {
     const item = TMJ_STRUCTURES.find(t => t.id === id);
     if (!item) return;
+    window.__vesalioTrackSelection?.();
     if (item.isNerve) {
       await this.ensureSystemLoaded('nervous');
       this._indexDentalMeshes();
@@ -750,6 +752,7 @@ export class SpecialStudiosController {
   }
 
   selectJointPart(partId) {
+    window.__vesalioTrackSelection?.();
     this.selectedJointPartId = this.selectedJointPartId === partId ? null : partId;
     this._applyJointVisuals();
     this.renderJointsPanel();

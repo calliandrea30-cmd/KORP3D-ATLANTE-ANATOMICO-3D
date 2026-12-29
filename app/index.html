@@ -67,7 +67,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 
   <!-- Preloaded In-Memory Data for Zero-CORS & Fast Offline/Web Loading -->
   <script src="data/structures.js"></script>
@@ -701,48 +701,80 @@
   <!-- Contenitore Callout per Strutture Isolate -->
   <div id="leader-callouts-container"></div>
 
-  <!-- Floating Banner Ko-fi Periodico (Appare periodicamente in modo ben visibile) -->
-  <div id="kofi-floating-banner" class="kofi-floating-banner" role="region" aria-label="Sostieni il progetto su Ko-fi" style="display:none;">
-    <div class="kofi-banner-icon" aria-hidden="true">☕</div>
-    <div class="kofi-banner-text">
-      <strong>Ti sta aiutando a studiare?</strong>
-      <span>Vesalio Studio è 100% gratis. Sostieni lo sviluppo con un caffè su Ko-fi!</span>
-    </div>
-    <button class="kofi-banner-cta" id="btn-kofi-banner-open">Sostieni</button>
-    <button class="kofi-banner-close" id="btn-kofi-banner-close" title="Chiudi" aria-label="Chiudi banner">✕</button>
-  </div>
+  <!-- Schermata Ko-fi Full-Screen Professionale (2 colonne, zero tagli, chiusura esplicita su X) -->
+  <div id="kofi-modal" class="kofi-fullscreen-backdrop" role="dialog" aria-modal="true" aria-labelledby="kofi-modal-title" style="display:none;">
+    <div class="kofi-pro-sheet">
+      <button class="kofi-pro-close" id="btn-close-kofi-modal" title="Chiudi e continua gratis" aria-label="Chiudi">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
 
-  <!-- Modale Ko-fi Ad Alta Visibilità (con pannello Ko-fi integrato) -->
-  <div id="kofi-modal" class="kofi-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="kofi-modal-title" style="display:none;">
-    <div class="kofi-modal-card">
-      <div class="kofi-modal-header">
-        <div class="kofi-badge-pill">☕ Progetto Gratuito · Supporto Volontario</div>
-        <button class="bento-close-btn small" id="btn-close-kofi-modal" title="Chiudi">✕</button>
+      <!-- Colonna Sinistra: Valore del Progetto & QR Code -->
+      <div class="kofi-pro-left">
+        <div class="kofi-pro-brand">
+          <img src="icon.png" alt="Vesalio Studio" class="kofi-pro-logo">
+          <div>
+            <div class="kofi-pro-eyebrow">Progetto Indipendente · 100% Gratuito</div>
+            <div class="kofi-pro-appname">Vesalio Studio 3D</div>
+          </div>
+        </div>
+
+        <h2 id="kofi-modal-title" class="kofi-pro-title">
+          Ti sta aiutando a preparare gli esami? <span>Aiutaci a tenerlo gratis.</span>
+        </h2>
+
+        <p class="kofi-pro-lead">
+          Gli atlanti anatomici 3D professionali costano oltre <strong>40€ l'anno</strong>. Vesalio Studio è e resta <strong>completamente gratuito e senza pubblicità</strong> per ogni studente di Medicina, Odontoiatria, Infermieristica e Professioni Sanitarie.
+        </p>
+
+        <div class="kofi-pro-pillars">
+          <div class="kofi-pillar">
+            <div class="kofi-pillar-icon">🧠</div>
+            <div>
+              <strong>Nuovi moduli 3D e Quiz d'esame</strong>
+              <span>Il tuo caffè finanzia lo sviluppo di Quiz 3D, nuovi distretti e schede accademiche.</span>
+            </div>
+          </div>
+          <div class="kofi-pillar">
+            <div class="kofi-pillar-icon">⚡</div>
+            <div>
+              <strong>Sempre gratuito, zero pubblicità</strong>
+              <span>Nessun paywall, nessun abbonamento nascosto e modalità offline per iPad e PC.</span>
+            </div>
+          </div>
+          <div class="kofi-pillar">
+            <div class="kofi-pillar-icon">☕</div>
+            <div>
+              <strong>Anche un solo caffè fa la differenza</strong>
+              <span>Donazione rapida e sicura via Apple Pay, Google Pay, carta o PayPal su Ko-fi.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- QR Code per donazione rapida da smartphone mentre si studia su PC -->
+        <div class="kofi-qr-card">
+          <img src="kofi-qr.svg" alt="QR Code ko-fi.com/calliandrea" class="kofi-qr-img">
+          <div class="kofi-qr-info">
+            <strong>Stai studiando da PC o Mac?</strong>
+            <span>Inquadra il QR Code dal telefono per offrire un caffè in 10 secondi con Apple Pay o PayPal.</span>
+            <a href="https://ko-fi.com/calliandrea" target="_blank" rel="noopener noreferrer" class="kofi-qr-url">ko-fi.com/calliandrea ↗</a>
+          </div>
+        </div>
+
+        <div class="kofi-pro-footer">
+          <button class="kofi-continue-btn" id="btn-kofi-later">Continua gratis senza donare</button>
+          <button class="kofi-already-btn" id="btn-kofi-already">Ho già sostenuto ♥</button>
+        </div>
+        <div class="kofi-legal-note">
+          Contributo volontario allo sviluppo dell'app educativa gratuita · Licenze CC BY-SA / NC-SA.
+        </div>
       </div>
 
-      <h2 id="kofi-modal-title" class="kofi-modal-title">Sostieni Vesalio Studio su Ko-fi</h2>
-      <p class="kofi-modal-desc">
-        Questo atlante anatomico 3D è <strong>completamente gratuito, senza pubblicità e senza abbonamenti</strong> per tutti gli studenti di Medicina, Odontoiatria e Professioni Sanitarie. Se ti sta aiutando a preparare i tuoi esami, puoi offrire un caffè simbolico per sostenere lo sviluppo di nuovi moduli!
-      </p>
-
-      <div class="kofi-modal-actions" id="kofi-cta-row">
-        <button class="kofi-btn-primary" id="btn-kofi-embed-toggle">
-          <span>☕ Dona ora direttamente qui</span>
-        </button>
-        <a class="kofi-btn-secondary" href="https://ko-fi.com/calliandrea" target="_blank" rel="noopener noreferrer">
-          <span>Apri ko-fi.com/calliandrea ↗</span>
+      <!-- Colonna Destra: Widget Ufficiale Ko-fi a Piena Altezza (Zero Tagli!) -->
+      <div class="kofi-pro-right">
+        <div class="kofi-widget-frame" id="kofi-embed-container"></div>
+        <a class="kofi-external-bar" href="https://ko-fi.com/calliandrea" target="_blank" rel="noopener noreferrer">
+          <span>Preferisci aprire la pagina esterna? <strong>ko-fi.com/calliandrea ↗</strong></span>
         </a>
-      </div>
-
-      <!-- Pannello Ko-fi Incorporato (caricato su clic per zero peso all'avvio) -->
-      <div id="kofi-embed-container" class="kofi-embed-container" style="display:none;"></div>
-
-      <div class="kofi-modal-footer">
-        <button class="kofi-text-btn" id="btn-kofi-later">Più tardi</button>
-        <button class="kofi-text-btn heart" id="btn-kofi-already">Ho già sostenuto ♥</button>
-      </div>
-      <div class="kofi-legal-note">
-        Contributo volontario allo sviluppo dell'app gratuita · Nessun contenuto bloccato (licenze CC BY-SA / NC-SA).
       </div>
     </div>
   </div>
@@ -902,7 +934,7 @@
   </div>
 
   <!-- Universal Bundled Engine -->
-  <script src="bundle.js?v=5"></script>
+  <script src="bundle.js?v=6"></script>
   <noscript>
     <main style="max-width:760px;margin:40px auto;padding:24px;color:#F8FAFC;font-family:Inter,sans-serif;">
       <h1>Vesalio Studio — Atlante Anatomico 3D Online Gratuito</h1>
