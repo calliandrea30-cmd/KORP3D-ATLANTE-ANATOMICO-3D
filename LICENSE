@@ -1,0 +1,23 @@
+# Licenza — Vesalio Studio (Atlante Anatomico 3D)
+
+Questo progetto è un'opera derivata a scopo **didattico e non commerciale** basata sui modelli anatomici 3D e sulle risorse open-source del progetto **Z-Anatomy** e di **BodyParts3D**.
+
+## Licenza dei Contenuti e del Codice
+
+- I contenuti e il codice derivati da **Z-Anatomy** sono distribuiti ai sensi della licenza **Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)**:
+  https://creativecommons.org/licenses/by-sa/4.0/
+- Poiché il dataset di **Z-Anatomy** include alcuni modelli anatomici adattati con clausola **NonCommercial** (*Anatomy of the Inner Ear* — University of Dundee, CC BY-NC-SA 4.0; *Kidney* — Lissie Cowley, CC BY-NC 4.0), la distribuzione complessiva dei modelli 3D in questa applicazione web è da intendersi **esclusivamente per uso educativo e non commerciale** nel rispetto della licenza **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)**:
+  https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+## Condizioni di Utilizzo e Ridistribuzione
+
+Sei libero di:
+- **Condividere** — riprodurre, distribuire e comunicare al pubblico il materiale in qualsiasi formato o mezzo;
+- **Modificare** — remixare, trasformare il materiale e basarti su di esso per realizzare opere derivate;
+
+Alle seguenti condizioni:
+1. **Attribuzione (BY)** — Devi riconoscere una menzione di paternità adeguata agli autori originali (vedi [`ATTRIBUTIONS.md`](./ATTRIBUTIONS.md) e [`License.txt`](./License.txt)), fornire un link alla licenza e indicare se sono state effettuate delle modifiche.
+2. **Condividi allo stesso modo (SA)** — Se remixi, trasformi il materiale o ti basi su di esso, devi distribuire i tuoi contributi con la stessa licenza dell'originale.
+3. **Non Commerciale (NC)** — Per le parti soggette a clausola NC (orecchio interno, rene), non è consentito l'uso a fini commerciali.
+
+Per l'elenco completo delle fonti, degli autori e delle librerie open-source (MIT / OFL), consulta [`ATTRIBUTIONS.md`](./ATTRIBUTIONS.md) e il file originale [`License.txt`](./License.txt).

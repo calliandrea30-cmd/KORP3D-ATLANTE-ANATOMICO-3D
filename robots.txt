@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://calliandrea30-cmd.github.io/VESALIO-ATLANTE-ANATOMICO-3D/sitemap.xml

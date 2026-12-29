@@ -1886,9 +1886,26 @@ function initUI() {
     btnFpsHud.textContent = nextShow ? 'Nascondi FPS' : 'Mostra FPS';
   });
 
+  // Modale Fonti, Licenze & Attribuzioni (CC BY-SA 4.0)
+  const creditsModal = document.getElementById('credits-modal');
+  document.getElementById('btn-open-credits')?.addEventListener('click', () => {
+    document.getElementById('sidebar-left')?.classList.remove('open');
+    if (creditsModal) creditsModal.style.display = 'flex';
+  });
+  document.getElementById('btn-close-credits')?.addEventListener('click', () => {
+    if (creditsModal) creditsModal.style.display = 'none';
+  });
+  creditsModal?.addEventListener('click', (e) => {
+    if (e.target === creditsModal) creditsModal.style.display = 'none';
+  });
+
   // Scorciatoie da tastiera (Esc, Cmd/Ctrl+K, Cmd/Ctrl+Z)
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      if (creditsModal && creditsModal.style.display !== 'none') {
+        creditsModal.style.display = 'none';
+        return;
+      }
       if (skullStudio?.active) {
         skullStudio.clearSelection();
       } else {
