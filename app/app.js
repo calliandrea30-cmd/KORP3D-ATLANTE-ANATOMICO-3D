@@ -2,10 +2,12 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
-import { SkullStudioController, SKULL_SUTURES, CRANIOMETRIC_POINTS, SKULL_BONES } from './skull_studio.js';
+import { SkullStudioController, SKULL_SUTURES, CRANIOMETRIC_POINTS, SKULL_BONES, SKULL_FORAMINA, CRANIAL_NERVES } from './skull_studio.js';
+import { SpecialStudiosController } from './special_studios.js';
 import { renderWikipediaBox } from './wiki_service.js';
 
 let skullStudio = null;
+let specialStudios = null;
 const loadedSystems = new Set();
 const loadingSystems = new Set();
 
@@ -1010,7 +1012,7 @@ async function init() {
   console.log(`Database caricato: ${Object.keys(state.structures).length} strutture.`);
   populateCatalog();
 
-  // Inizializza il controller Studio Cranio
+  // Inizializza il controller Studio Cranio (con Fori & Nervi Cranici I-XII)
   skullStudio = new SkullStudioController({
     scene,
     camera,
@@ -1021,9 +1023,32 @@ async function init() {
     wakeRenderLoop,
     showToast,
     openFullAnastasi: (struct) => selectStructure(struct),
-    deselectObject
+    deselectObject,
+    ensureSystemLoaded
   });
   skullStudio.initUI();
+
+  // Inizializza i Moduli Specialistici: Odontoiatria FDI/ATM & Articolazioni Chiave
+  specialStudios = new SpecialStudiosController({
+    scene,
+    camera,
+    controls,
+    state,
+    animateCameraTo,
+    syncSceneVisibility,
+    wakeRenderLoop,
+    showToast,
+    deselectObject,
+    ensureSystemLoaded,
+    exitSkullStudio: () => skullStudio?.exit()
+  });
+  specialStudios.initUI();
+
+  // Assicura che cliccando Corpo o Cranio si esca correttamente da Odonto/Articolazioni
+  document.getElementById('mode-btn-body')?.addEventListener('click', () => specialStudios?.exit());
+  document.getElementById('mode-btn-skull')?.addEventListener('click', () => {
+    if (specialStudios?.active) specialStudios.exit();
+  });
 
   // CARICAMENTO PROGRESSIVO VELOCE PER WEB / GITHUB PAGES:
   // Fase 1 (Bloccante, ~17 MB): Scheletro + Articolazioni → app subito utilizzabile!
@@ -1087,6 +1112,15 @@ async function init() {
 
   syncSceneVisibility();
   resetCamera('anterior');
+
+  // Supporto Deep-Link URL (?mode=skull | ?mode=dental | ?mode=joints) per shortcut PWA e condivisione
+  const urlMode = new URLSearchParams(window.location.search).get('mode');
+  if (urlMode === 'skull') skullStudio?.enter();
+  else if (urlMode === 'dental') specialStudios?.enterDental();
+  else if (urlMode === 'joints') specialStudios?.enterJoints();
+
+  // Registra Service Worker PWA per installazione e modalità offline
+  initPWAOfflineSupport();
 
   // Fase 2 (Background non bloccante): carica Muscoli, Visceri, Vasi, Nervi senza bloccare l'utente
   loadBackgroundSystems(backgroundSystems);
@@ -2195,9 +2229,14 @@ function handleCanvasClick(clientX, clientY) {
 
     const hitMesh = chosenHit.object;
 
-    // Se Studio Cranio è attivo, delega il click direttamente alla scheda osso & rapporti cranici
+    // Se uno dei moduli specialistici (Cranio / Odonto / Articolazioni) è attivo, delega il click
     if (skullStudio && skullStudio.active) {
       if (skullStudio.handleMeshClick(hitMesh)) {
+        return;
+      }
+    }
+    if (specialStudios && specialStudios.active) {
+      if (specialStudios.handleMeshClick(hitMesh)) {
         return;
       }
     }
@@ -2556,11 +2595,19 @@ function syncSceneVisibility() {
 
     const ud = node.userData || {};
 
-    // --- MODALITÀ DEDICATA: STUDIO DEL CRANIO ---
+    // --- MODALITÀ DEDICATA: STUDIO DEL CRANIO / ODONTOIATRIA / ARTICOLAZIONI ---
     if (skullStudio && skullStudio.active) {
       const visSkull = skullStudio.isMeshVisibleInSkullMode(node);
       node.visible = visSkull;
       if (visSkull) {
+        activeMeshes.push(node);
+      }
+      return;
+    }
+    if (specialStudios && specialStudios.active) {
+      const visSpec = specialStudios.isMeshVisible(node);
+      node.visible = visSpec;
+      if (visSpec) {
         activeMeshes.push(node);
       }
       return;
@@ -4601,6 +4648,38 @@ function performSearch(query) {
       });
     }
   });
+  SKULL_FORAMINA.forEach(f => {
+    const hay = `${f.name_it} ${f.name_la} ${f.structures.join(' ')}`.toLowerCase();
+    if (hay.includes(qClean)) {
+      matches.push({
+        item: {
+          name: `SKULL_FORAMEN:${f.id}`,
+          name_it: f.name_it,
+          name_la: f.name_la,
+          system: 'skull_foramen',
+          region: f.fossa
+        },
+        score: f.name_it.toLowerCase().includes(qClean) ? 144 : 126,
+        isOI: false
+      });
+    }
+  });
+  CRANIAL_NERVES.forEach(cn => {
+    const hay = `${cn.num} ${cn.name_it} ${cn.name_la}`.toLowerCase();
+    if (hay.includes(qClean)) {
+      matches.push({
+        item: {
+          name: `SKULL_NERVE:${cn.id}`,
+          name_it: `${cn.num} · ${cn.name_it}`,
+          name_la: cn.name_la,
+          system: 'skull_nerve',
+          region: 'Nervi Cranici I–XII'
+        },
+        score: cn.name_it.toLowerCase().includes(qClean) ? 143 : 124,
+        isOI: false
+      });
+    }
+  });
 
   for (const name in state.structures) {
     const item = state.structures[name];
@@ -4668,6 +4747,10 @@ function performSearch(query) {
       badgeHtml = '<span class="badge" style="background:rgba(245,158,11,0.22); color:#FBBF24; font-size:10px; border:1px solid rgba(245,158,11,0.45); font-weight:700;">Sutura Cranio</span>';
     } else if (r.system === 'skull_point') {
       badgeHtml = '<span class="badge" style="background:rgba(245,158,11,0.22); color:#FDE68A; font-size:10px; border:1px solid rgba(245,158,11,0.45); font-weight:700;">Punto Cranico</span>';
+    } else if (r.system === 'skull_foramen') {
+      badgeHtml = '<span class="badge" style="background:rgba(56,189,248,0.22); color:#7DD3FC; font-size:10px; border:1px solid rgba(56,189,248,0.45); font-weight:700;">Foro Base</span>';
+    } else if (r.system === 'skull_nerve') {
+      badgeHtml = '<span class="badge" style="background:rgba(250,204,21,0.22); color:#FDE047; font-size:10px; border:1px solid rgba(250,204,21,0.45); font-weight:700;">Nervo I–XII</span>';
     } else if (isOI) {
       badgeHtml = '<span class="badge badge-oi" style="background:rgba(239,68,68,0.22); color:#F87171; font-size:10px; border:1px solid rgba(239,68,68,0.45); font-weight:700;">[Origine/Inserzione]</span>';
     } else if (isDirect3D) {
@@ -4723,6 +4806,7 @@ function findAndFocusStructure(queryName) {
   // Accesso diretto dalla ricerca a Suture e Punti Craniometrici nello Studio Cranio
   if (queryName.startsWith('SKULL_SUTURE:')) {
     const sid = queryName.slice('SKULL_SUTURE:'.length);
+    if (specialStudios?.active) specialStudios.exit();
     if (skullStudio) {
       skullStudio.enter();
       skullStudio.setTab('sutures');
@@ -4732,12 +4816,38 @@ function findAndFocusStructure(queryName) {
   }
   if (queryName.startsWith('SKULL_POINT:')) {
     const pid = queryName.slice('SKULL_POINT:'.length);
+    if (specialStudios?.active) specialStudios.exit();
     if (skullStudio) {
       skullStudio.enter();
       skullStudio.setTab('points');
       skullStudio.selectCraniometricPoint(pid);
     }
     return;
+  }
+  if (queryName.startsWith('SKULL_FORAMEN:')) {
+    const fid = queryName.slice('SKULL_FORAMEN:'.length);
+    if (specialStudios?.active) specialStudios.exit();
+    if (skullStudio) {
+      skullStudio.enter();
+      skullStudio.foraminaSubMode = 'foramina';
+      skullStudio.setTab('foramina');
+      skullStudio.selectForamen(fid);
+    }
+    return;
+  }
+  if (queryName.startsWith('SKULL_NERVE:')) {
+    const nid = queryName.slice('SKULL_NERVE:'.length);
+    if (specialStudios?.active) specialStudios.exit();
+    if (skullStudio) {
+      skullStudio.enter();
+      skullStudio.foraminaSubMode = 'nerves';
+      skullStudio.setTab('foramina');
+      skullStudio.selectCranialNerve(nid);
+    }
+    return;
+  }
+  if (specialStudios?.active) {
+    specialStudios.exit();
   }
 
   // Se l'utente è in Studio Cranio e cerca una struttura non cranica, esce da Studio Cranio
@@ -5185,6 +5295,77 @@ function initOnboardingTutorial() {
 
   modal.addEventListener('click', (e) => {
     if (e.target === modal) closeOnboardingTutorial(true);
+  });
+}
+
+// ============================================================================
+// PWA INSTALLABILE & MODALITÀ OFFLINE (iPad / Safari / Chrome / Edge)
+// ============================================================================
+let _deferredInstallPrompt = null;
+
+function initPWAOfflineSupport() {
+  const installBtn = document.getElementById('btn-pwa-install');
+  const offlineBtn = document.getElementById('btn-pwa-offline-all');
+  const statusEl = document.getElementById('pwa-status-text');
+
+  // Registra il Service Worker (funziona su HTTPS GitHub Pages e localhost)
+  if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.register('./sw.js').then(() => {
+      if (statusEl) statusEl.textContent = 'Modalità offline pronta: i modelli visitati vengono salvati in cache.';
+    }).catch((err) => {
+      console.warn('[Vesalio PWA] SW non registrato:', err);
+    });
+
+    navigator.serviceWorker.addEventListener('message', (event) => {
+      if (event.data?.type === 'OFFLINE_PROGRESS') {
+        const { done, total } = event.data;
+        if (statusEl) {
+          statusEl.textContent = done >= total
+            ? `Offline completo pronto (${done}/${total} modelli 3D salvati)!`
+            : `Download offline in corso: ${done}/${total} modelli 3D...`;
+        }
+        if (done >= total) {
+          showToast('Tutti i modelli 3D sono ora disponibili anche Offline!', 3500);
+        }
+      }
+    });
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    _deferredInstallPrompt = e;
+    if (installBtn) installBtn.textContent = 'Installa App su questo dispositivo';
+  });
+
+  installBtn?.addEventListener('click', async () => {
+    if (_deferredInstallPrompt) {
+      _deferredInstallPrompt.prompt();
+      const choice = await _deferredInstallPrompt.userChoice;
+      _deferredInstallPrompt = null;
+      if (choice?.outcome === 'accepted') {
+        showToast('Vesalio Studio installata come App!');
+      }
+    } else {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isIOS) {
+        showToast('Su iPad/iPhone: tocca Condividi ⎋ in Safari → "Aggiungi a schermata Home"', 5000);
+      } else {
+        showToast('Nel browser: clicca l’icona Installa nella barra indirizzi o "Aggiungi alla schermata Home"', 4500);
+      }
+    }
+  });
+
+  offlineBtn?.addEventListener('click', async () => {
+    if (!('serviceWorker' in navigator)) {
+      showToast('Modalità offline non supportata da questo browser.');
+      return;
+    }
+    const reg = await navigator.serviceWorker.ready;
+    if (reg.active) {
+      if (statusEl) statusEl.textContent = 'Avvio salvataggio completo di tutti i modelli 3D...';
+      reg.active.postMessage({ type: 'PRECACHE_ALL_MODELS' });
+      showToast('Download di tutti gli 8 modelli 3D per uso offline avviato in background');
+    }
   });
 }
 

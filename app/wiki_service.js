@@ -59,7 +59,10 @@ async function searchMediaWikiTitle(lang, query) {
     ? /anatom|osso|ossa|muscol|nerv|arteri|ven|sutur|cranio|organ|articolaz|legament|cartilagin|fossa|foro|tessut|corpo umano|scheletr/i
     : /anatom|bone|muscle|nerve|artery|vein|suture|skull|crani|organ|joint|ligament|cartilage|fossa|foramen|human body|skelet/i;
 
-  const qWords = query.toLowerCase().split(/\s+/).filter(w => w.length >= 4);
+  const stopWords = new Set(['foro', 'osso', 'ossa', 'nervo', 'sutura', 'muscolo', 'arteria', 'vena', 'fossa', 'canale', 'legamento', 'articolazione', 'della', 'dello', 'delle', 'degli', 'bone', 'nerve', 'foramen', 'suture', 'muscle', 'artery', 'vein', 'joint', 'ligament']);
+  const allWords = query.toLowerCase().split(/\s+/).filter(w => w.length >= 4);
+  const specificWords = allWords.filter(w => !stopWords.has(w));
+  const qWords = specificWords.length > 0 ? specificWords : allWords;
   for (const h of hits) {
     const combined = `${h.title} ${h.snippet || ''}`;
     const titleLow = h.title.toLowerCase();

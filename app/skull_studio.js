@@ -571,6 +571,134 @@ export const CRANIOMETRIC_POINTS = [
   }
 ];
 
+export const SKULL_FORAMINA = [
+  {
+    id: 'lamina_cribrosa',
+    name_it: 'Lamina Cribrosa dell’Etmoide',
+    name_la: 'Lamina cribrosa ossis ethmoidalis',
+    fossa: 'Fossa Cranica Anteriore',
+    boneId: 'ethmoid',
+    nerves: ['cn1'],
+    structures: ['Nervo Olfattivo (I — filetti olfattivi)', 'Vasi etmoidali anteriori'],
+    cameraOffset: [0.02, 0.28, 0.10],
+    description: 'Lamina orizzontale perforata ai lati della crista galli: mette in comunicazione la fossa cranica anteriore con la volta delle cavità nasali, dando passaggio ai filuzzi del nervo olfattivo (I). Fratture qui possono causare anosmia e rinoliquorrea.'
+  },
+  {
+    id: 'canale_ottico',
+    name_it: 'Canale Ottico',
+    name_la: 'Canalis opticus',
+    fossa: 'Fossa Cranica Media',
+    boneId: 'sphenoid',
+    nerves: ['cn2'],
+    structures: ['Nervo Ottico (II)', 'Arteria Oftalmica', 'Guaine meningee'],
+    cameraOffset: [0.04, 0.28, 0.06],
+    description: 'Scavato tra le due radici della piccola ala dello sfenoide: collega la fossa cranica media all’apice della cavità orbitaria, trasmettendo il nervo ottico (II) e l’arteria oftalmica.'
+  },
+  {
+    id: 'fessura_orbitaria_sup',
+    name_it: 'Fessura Orbitaria Superiore',
+    name_la: 'Fissura orbitalis superior',
+    fossa: 'Fossa Cranica Media',
+    boneId: 'sphenoid',
+    nerves: ['cn3', 'cn4', 'cn5', 'cn6'],
+    structures: ['Nervo Oculomotore (III)', 'Nervo Trocleare (IV)', 'Nervo Oftalmico (V1)', 'Nervo Abducente (VI)', 'Vena oftalmica superiore'],
+    cameraOffset: [0.06, 0.27, 0.05],
+    description: 'Ampia fessura tra piccola e grande ala dello sfenoide: principale porta neurovascolare verso l’orbita. Una lesione qui provoca oftalmoplegia (III, IV, VI) e ipoestesia fronto-orbitaria (V1).'
+  },
+  {
+    id: 'foro_rotondo',
+    name_it: 'Foro Rotondo',
+    name_la: 'Foramen rotundum',
+    fossa: 'Fossa Cranica Media',
+    boneId: 'sphenoid',
+    nerves: ['cn5'],
+    structures: ['Nervo Mascellare (V2 — 2ª branca del Trigemino)'],
+    cameraOffset: [0.08, 0.26, 0.04],
+    description: 'Situato alla base della grande ala dello sfenoide: conduce il nervo mascellare (V2) nella fossa pterigopalatina, da cui innerva l’arcata dentaria superiore, il palato e la regione zigomatico-mascellare.'
+  },
+  {
+    id: 'foro_ovale',
+    name_it: 'Foro Ovale',
+    name_la: 'Foramen ovale',
+    fossa: 'Fossa Cranica Media',
+    boneId: 'sphenoid',
+    nerves: ['cn5'],
+    structures: ['Nervo Mandibolare (V3 — sensitivo + motorio)', 'Arteria meningea accessoria', 'Nervo piccolo petroso'],
+    cameraOffset: [0.09, 0.26, 0.02],
+    description: 'Posto postero-lateralmente al foro rotondo nella grande ala dello sfenoide: porta il nervo mandibolare (V3) nella fossa infratemporale per i muscoli masticatori e l’arcata dentaria inferiore.'
+  },
+  {
+    id: 'foro_spinoso',
+    name_it: 'Foro Spinoso',
+    name_la: 'Foramen spinosum',
+    fossa: 'Fossa Cranica Media',
+    boneId: 'sphenoid',
+    nerves: ['cn5'],
+    structures: ['Arteria Meningea Media', 'Vena meningea media', 'Ramo meningeo di V3'],
+    cameraOffset: [0.10, 0.26, 0.01],
+    description: 'Piccolo foro postero-laterale al foro ovale: punto di ingresso nel cranio dell’arteria meningea media (ramo della mascellare), che risale verso lo Pterion lasciando i caratteristici solchi sulla faccia interna del parietale.'
+  },
+  {
+    id: 'meato_acustico_int',
+    name_it: 'Meato Acustico Interno',
+    name_la: 'Meatus acusticus internus',
+    fossa: 'Fossa Cranica Posteriore',
+    boneId: 'temporal',
+    nerves: ['cn7', 'cn8'],
+    structures: ['Nervo Faciale (VII)', 'Nervo Vestibolococleare (VIII)', 'Arteria labirintica'],
+    cameraOffset: [0.06, 0.26, -0.05],
+    description: 'Si apre sulla faccia posteriore della rocca petrosa dell’osso temporale. Lo schwannoma vestibolare (neurinoma dell’acustico) in questa sede comprime VIII e VII provocando ipoacusia, acufeni e paresi facciale.'
+  },
+  {
+    id: 'foro_giugulare',
+    name_it: 'Foro Giugulare (Lacero Posteriore)',
+    name_la: 'Foramen jugulare',
+    fossa: 'Fossa Cranica Posteriore',
+    boneId: 'occipital',
+    nerves: ['cn9', 'cn10', 'cn11'],
+    structures: ['Nervo Glossofaringeo (IX)', 'Nervo Vago (X)', 'Nervo Accessorio (XI)', 'Vena Giugulare Interna (dal seno sigmoideo)'],
+    cameraOffset: [0.06, 0.26, -0.07],
+    description: 'Formato dall’incisura giugulare dell’occipitale e dalla rocca petrosa del temporale: dà passaggio ai nervi cranici IX, X e XI (porzione anteromediale) e alla vena giugulare interna (porzione posterolaterale).'
+  },
+  {
+    id: 'canale_ipoglosso',
+    name_it: 'Canale dell’Ipoglosso',
+    name_la: 'Canalis nervi hypoglossi',
+    fossa: 'Fossa Cranica Posteriore',
+    boneId: 'occipital',
+    nerves: ['cn12'],
+    structures: ['Nervo Ipoglosso (XII)', 'Plesso venoso del canale dell’ipoglosso'],
+    cameraOffset: [0.04, 0.25, -0.08],
+    description: 'Attraversa la base dei condili occipitali subito antero-lateralmente al forame magno: trasmette il nervo ipoglosso (XII), motore puro dei muscoli intrinseci ed estrinseci della lingua.'
+  },
+  {
+    id: 'forame_magno',
+    name_it: 'Forame Magno (Grande Foro Occipitale)',
+    name_la: 'Foramen magnum',
+    fossa: 'Fossa Cranica Posteriore',
+    boneId: 'occipital',
+    nerves: ['cn11'],
+    structures: ['Giunzione bulbo-midollare', 'Arterie vertebrali', 'Radici spinali del Nervo Accessorio (XI)', 'Meningi'],
+    cameraOffset: [0.0, 0.28, -0.08],
+    description: 'Il foro più ampio del cranio, nell’osso occipitale: mette in continuità la cavità cranica con il canale vertebrale, consentendo il passaggio del tronco encefalico/midollo spinale e delle arterie vertebrali.'
+  }
+];
+
+export const CRANIAL_NERVES = [
+  { id: 'cn1', num: 'I', name_it: 'Nervo Olfattivo', name_la: 'Nervus olfactorius', type: 'Sensitivo speciale', foramenId: 'lamina_cribrosa', boneId: 'ethmoid', meshRe: /olfactory nerve/i, summary: 'Senso dell’olfatto: i filuzzi attraversano la lamina cribrosa dell’etmoide fino al bulbo olfattivo.' },
+  { id: 'cn2', num: 'II', name_it: 'Nervo Ottico', name_la: 'Nervus opticus', type: 'Sensitivo speciale', foramenId: 'canale_ottico', boneId: 'sphenoid', meshRe: /optic nerve|optic chiasm/i, summary: 'Visione: emerge dalla retina, attraversa il canale ottico dello sfenoide e forma il chiasma ottico sopra la sella turcica.' },
+  { id: 'cn3', num: 'III', name_it: 'Nervo Oculomotore', name_la: 'Nervus oculomotorius', type: 'Motorio + Parasimpatico', foramenId: 'fessura_orbitaria_sup', boneId: 'sphenoid', meshRe: /oculomotor nerve/i, summary: 'Muove la maggior parte dei muscoli estrinseci dell’occhio, eleva la palpebra e costringe la pupilla (miosi).' },
+  { id: 'cn4', num: 'IV', name_it: 'Nervo Trocleare', name_la: 'Nervus trochlearis', type: 'Motorio puro', foramenId: 'fessura_orbitaria_sup', boneId: 'sphenoid', meshRe: /trochlear nerve/i, summary: 'Unico nervo che emerge dorsalmente dal tronco encefalico: innerva il muscolo obliquo superiore dell’occhio.' },
+  { id: 'cn5', num: 'V', name_it: 'Nervo Trigemino (V1, V2, V3)', name_la: 'Nervus trigeminus', type: 'Misto (Sensitivo + Motorio)', foramenId: 'foro_ovale', boneId: 'sphenoid', meshRe: /trigeminal|ophthalmic nerve|maxillary nerve|mandibular nerve|inferior alveolar|lingual nerve|mental nerve/i, summary: 'Principale nervo sensitivo di volto, cavità orale e denti (V1 fessura orb. sup., V2 foro rotondo, V3 foro ovale) e motore dei muscoli masticatori.' },
+  { id: 'cn6', num: 'VI', name_it: 'Nervo Abducente', name_la: 'Nervus abducens', type: 'Motorio puro', foramenId: 'fessura_orbitaria_sup', boneId: 'sphenoid', meshRe: /abducens nerve/i, summary: 'Innerva il muscolo retto laterale dell’occhio (abduzione oculare); lungo decorso intracranico sensibile all’ipertensione endocranica.' },
+  { id: 'cn7', num: 'VII', name_it: 'Nervo Faciale', name_la: 'Nervus facialis', type: 'Misto + Parasimpatico', foramenId: 'meato_acustico_int', boneId: 'temporal', meshRe: /facial nerve/i, summary: 'Motore dei muscoli mimici del volto, gusto dei 2/3 anteriori della lingua e secrezione lacrimale/salivare (sottomandibolare e sottolinguale).' },
+  { id: 'cn8', num: 'VIII', name_it: 'Nervo Vestibolococleare', name_la: 'Nervus vestibulocochlearis', type: 'Sensitivo speciale', foramenId: 'meato_acustico_int', boneId: 'temporal', meshRe: /vestibulocochlear nerve/i, summary: 'Udito (componente cocleare) ed equilibrio (componente vestibolare) nella rocca petrosa dell’osso temporale.' },
+  { id: 'cn9', num: 'IX', name_it: 'Nervo Glossofaringeo', name_la: 'Nervus glossopharyngeus', type: 'Misto + Parasimpatico', foramenId: 'foro_giugulare', boneId: 'occipital', meshRe: /glossopharyngeal nerve/i, summary: 'Sensibilità e gusto del terzo posteriore della lingua, faringe, riflesso faringeo e secrezione della ghiandola parotide.' },
+  { id: 'cn10', num: 'X', name_it: 'Nervo Vago', name_la: 'Nervus vagus', type: 'Misto + Parasimpatico', foramenId: 'foro_giugulare', boneId: 'occipital', meshRe: /vagus nerve/i, summary: 'Esce dal foro giugulare: fonazione (laringe), deglutizione e principale controllo parasimpatico di cuore, polmoni e visceri addominali.' },
+  { id: 'cn11', num: 'XI', name_it: 'Nervo Accessorio', name_la: 'Nervus accessorius', type: 'Motorio puro', foramenId: 'foro_giugulare', boneId: 'occipital', meshRe: /accessory nerve/i, summary: 'Innerva i muscoli sternocleidomastoideo (rotazione del capo) e trapezio (elevazione della spalla).' },
+  { id: 'cn12', num: 'XII', name_it: 'Nervo Ipoglosso', name_la: 'Nervus hypoglossus', type: 'Motorio puro', foramenId: 'canale_ipoglosso', boneId: 'occipital', meshRe: /hypoglossal nerve/i, summary: 'Esce dal canale dell’ipoglosso nell’occipitale: governa tutti i movimenti della lingua (parola e deglutizione).' }
+];
+
 // Extra meshes belonging to skull (teeth, sinuses, ossicles, nasal cartilages, TMJ ligaments)
 const SKULL_EXTRA_RE = /incus|malleus|stapes|cells of ethmoid|sinus of frontal|sinus of sphenoid|nasal septal cartilage|canine|incisor|premolar|molar|tooth|temporomandibular|sphenomandibular|stylomandibular|stylohyoid|pterygospinous/i;
 const SKULL_TEETH_RE = /canine|incisor|premolar|molar|tooth/i;
@@ -603,6 +731,7 @@ export class SkullStudioController {
     this.showToast = deps.showToast;
     this.openFullAnastasi = deps.openFullAnastasi;
     this.deselectObject = deps.deselectObject;
+    this.ensureSystemLoaded = deps.ensureSystemLoaded || (() => Promise.resolve());
 
     this.active = false;
     this.colorCoded = true;
@@ -610,17 +739,27 @@ export class SkullStudioController {
     this.showTeeth = true;
     this.showTMJ = true;
     this.showAllSutures = false;
+    this.showCranialNerves = false;
     this.cutMode = 'none'; // 'none' | 'endocranial' | 'sagittal'
     this.neighborsOnly = false;
 
-    this.activeTab = 'sutures'; // 'sutures' | 'bones' | 'points'
+    this.activeTab = 'sutures'; // 'sutures' | 'bones' | 'foramina' | 'points'
+    this.foraminaSubMode = 'foramina'; // 'foramina' | 'nerves'
     this.selectedBoneId = null;
     this.selectedSutureId = null;
     this.selectedPointId = null;
+    this.selectedForamenId = null;
+    this.selectedNerveId = null;
 
     this.boneById = new Map(SKULL_BONES.map(b => [b.id, b]));
     this.sutureById = new Map(SKULL_SUTURES.map(s => [s.id, s]));
     this.pointById = new Map(CRANIOMETRIC_POINTS.map(p => [p.id, p]));
+    this.foramenById = new Map(SKULL_FORAMINA.map(f => [f.id, f]));
+    this.nerveById = new Map(CRANIAL_NERVES.map(n => [n.id, n]));
+    this.cranialNerveMeshes = new Map();
+    this.allCranialNerveMeshes = new Set();
+    this.nerveSavedMaterials = new Map();
+    this.nerveStudioMaterials = new Map();
 
     this.meshNameToBoneId = new Map();
     SKULL_BONES.forEach(b => {
@@ -726,6 +865,35 @@ export class SkullStudioController {
     }
 
     console.log(`[Skull Studio] Indicizzate ${this.allSkullMeshes.size} mesh craniche. Centro:`, this.skullCenter.toArray().map(n => n.toFixed(3)));
+    this.indexCranialNerves();
+  }
+
+  indexCranialNerves() {
+    this.cranialNerveMeshes.clear();
+    this.allCranialNerveMeshes.clear();
+    CRANIAL_NERVES.forEach(n => this.cranialNerveMeshes.set(n.id, []));
+
+    this.scene.traverse(node => {
+      if (!node.isMesh) return;
+      if (node.userData?.system !== 'nervous') return;
+      const nm = (node.userData?.canonicalName || node.name || '').replace(/_/g, ' ');
+      if (/nucleus/i.test(nm)) return;
+      for (const cn of CRANIAL_NERVES) {
+        if (cn.meshRe.test(nm)) {
+          this.cranialNerveMeshes.get(cn.id).push(node);
+          this.allCranialNerveMeshes.add(node);
+          if (!this.nerveSavedMaterials.has(node)) {
+            this.nerveSavedMaterials.set(node, node.material);
+          }
+          if (!this.nerveStudioMaterials.has(node)) {
+            const m = node.material.clone();
+            m.side = THREE.DoubleSide;
+            this.nerveStudioMaterials.set(node, m);
+          }
+          break;
+        }
+      }
+    });
   }
 
   // --- EXACT 3D SUTURE SEAM COMPUTATION USING BVH ---
@@ -895,6 +1063,9 @@ export class SkullStudioController {
     this.selectedBoneId = null;
     this.selectedSutureId = null;
     this.selectedPointId = null;
+    this.selectedForamenId = null;
+    this.selectedNerveId = null;
+    this.showCranialNerves = false;
     this.cutMode = 'none';
     this.explodeAmount = 0;
     this.neighborsOnly = false;
@@ -948,6 +1119,14 @@ export class SkullStudioController {
     this.selectedBoneId = null;
     this.selectedSutureId = null;
     this.selectedPointId = null;
+    this.selectedForamenId = null;
+    this.selectedNerveId = null;
+    this.showCranialNerves = false;
+
+    this.allCranialNerveMeshes.forEach(mesh => {
+      const saved = this.nerveSavedMaterials.get(mesh);
+      if (saved) mesh.material = saved;
+    });
 
     // Restore exact original positions & materials
     this.allSkullMeshes.forEach(mesh => {
@@ -981,6 +1160,20 @@ export class SkullStudioController {
 
   // --- VISIBILITY CHECK CALLED BY MASTER syncSceneVisibility ---
   isMeshVisibleInSkullMode(mesh) {
+    if (this.allCranialNerveMeshes.has(mesh)) {
+      if (this.showCranialNerves) return true;
+      if (this.selectedNerveId) {
+        return (this.cranialNerveMeshes.get(this.selectedNerveId) || []).includes(mesh);
+      }
+      if (this.selectedForamenId) {
+        const f = this.foramenById.get(this.selectedForamenId);
+        if (f && f.nerves) {
+          return f.nerves.some(nid => (this.cranialNerveMeshes.get(nid) || []).includes(mesh));
+        }
+      }
+      return false;
+    }
+
     if (!this.allSkullMeshes.has(mesh)) return false;
 
     if (this.teethMeshes.has(mesh) && !this.showTeeth) return false;
@@ -1017,6 +1210,36 @@ export class SkullStudioController {
     const neighborSet = new Set(selectedBone ? selectedBone.articulatesWith : []);
     const selectedSuture = this.selectedSutureId ? this.sutureById.get(this.selectedSutureId) : null;
     const selectedPoint = this.selectedPointId ? this.pointById.get(this.selectedPointId) : null;
+    const selectedForamen = this.selectedForamenId ? this.foramenById.get(this.selectedForamenId) : null;
+    const selectedNerve = this.selectedNerveId ? this.nerveById.get(this.selectedNerveId) : null;
+    const activeNerveBoneId = selectedForamen?.boneId || selectedNerve?.boneId || null;
+
+    const highlightedNerveIds = new Set(
+      selectedNerve ? [selectedNerve.id] : (selectedForamen ? (selectedForamen.nerves || []) : [])
+    );
+    this.allCranialNerveMeshes.forEach(mesh => {
+      const mat = this.nerveStudioMaterials.get(mesh);
+      if (!mat) return;
+      mesh.material = mat;
+      const isHighlighted = [...highlightedNerveIds].some(nid => (this.cranialNerveMeshes.get(nid) || []).includes(mesh));
+      if (isHighlighted || highlightedNerveIds.size === 0) {
+        mat.color.setHex(0xFACC15);
+        if (mat.emissive) {
+          mat.emissive.setHex(0xF59E0B);
+          mat.emissiveIntensity = isHighlighted ? 0.55 : 0.25;
+        }
+        mat.transparent = false;
+        mat.opacity = 1.0;
+        mat.depthWrite = true;
+      } else {
+        mat.color.setHex(0x94A3B8);
+        if (mat.emissive) mat.emissiveIntensity = 0;
+        mat.transparent = true;
+        mat.opacity = 0.22;
+        mat.depthWrite = false;
+      }
+      mat.needsUpdate = true;
+    });
 
     const sutureSetA = new Set(selectedSuture ? selectedSuture.bonesA : []);
     const sutureSetB = new Set(selectedSuture ? selectedSuture.bonesB : []);
@@ -1130,6 +1353,14 @@ export class SkullStudioController {
         } else {
           targetOpacity = 0.10;
         }
+      } else if (activeNerveBoneId) {
+        if (boneId === activeNerveBoneId) {
+          targetEmissive = 0x38BDF8;
+          targetEmissiveInt = 0.16;
+          targetOpacity = 0.88;
+        } else {
+          targetOpacity = 0.16;
+        }
       } else if (selectedPoint) {
         if (pointBoneNorms.has(norm)) {
           targetEmissive = 0xF59E0B;
@@ -1174,6 +1405,8 @@ export class SkullStudioController {
     this.selectedSutureId = sutureId;
     this.selectedBoneId = null;
     this.selectedPointId = null;
+    this.selectedForamenId = null;
+    this.selectedNerveId = null;
     this._clearPointMarker();
 
     // Auto-switch view for deep internal sutures if needed
@@ -1215,6 +1448,8 @@ export class SkullStudioController {
     this.selectedBoneId = boneId;
     this.selectedSutureId = null;
     this.selectedPointId = null;
+    this.selectedForamenId = null;
+    this.selectedNerveId = null;
     this._clearSutureVisuals();
     this._clearPointMarker();
 
@@ -1253,6 +1488,8 @@ export class SkullStudioController {
     this.selectedPointId = pointId;
     this.selectedBoneId = null;
     this.selectedSutureId = null;
+    this.selectedForamenId = null;
+    this.selectedNerveId = null;
     this._clearSutureVisuals();
 
     if (ptDef.viewMode === 'endocranial') {
@@ -1280,10 +1517,73 @@ export class SkullStudioController {
     this.showToast(`Punto craniometrico: ${ptDef.name_it}`);
   }
 
+  async selectForamen(foramenId) {
+    const f = this.foramenById.get(foramenId);
+    if (!f) return;
+
+    await this.ensureSystemLoaded('nervous');
+    this.indexCranialNerves();
+
+    this.selectedForamenId = foramenId;
+    this.selectedNerveId = null;
+    this.selectedBoneId = null;
+    this.selectedSutureId = null;
+    this.selectedPointId = null;
+    this._clearSutureVisuals();
+    this._clearPointMarker();
+
+    if (this.explodeAmount > 0.001) this.setExplode(0, false);
+    this.cutMode = 'endocranial';
+
+    this._syncControlButtonsUI();
+    this.applySkullMaterialsAndPositions();
+    this.syncSceneVisibility();
+    this.renderPanelLists();
+    this.renderDetailCard();
+
+    const target = this.skullCenter.clone();
+    const off = new THREE.Vector3(...(f.cameraOffset || [0.05, 0.28, 0.02]));
+    this.animateCameraTo(target, off.length(), target.clone().add(off));
+    this.showToast(`${f.name_it} (${f.fossa})`);
+  }
+
+  async selectCranialNerve(nerveId) {
+    const n = this.nerveById.get(nerveId);
+    if (!n) return;
+
+    await this.ensureSystemLoaded('nervous');
+    this.indexCranialNerves();
+
+    this.selectedNerveId = nerveId;
+    this.selectedForamenId = null;
+    this.selectedBoneId = null;
+    this.selectedSutureId = null;
+    this.selectedPointId = null;
+    this._clearSutureVisuals();
+    this._clearPointMarker();
+
+    if (this.explodeAmount > 0.001) this.setExplode(0, false);
+    this.cutMode = 'endocranial';
+
+    this._syncControlButtonsUI();
+    this.applySkullMaterialsAndPositions();
+    this.syncSceneVisibility();
+    this.renderPanelLists();
+    this.renderDetailCard();
+
+    const f = this.foramenById.get(n.foramenId);
+    const target = this.skullCenter.clone();
+    const off = new THREE.Vector3(...(f?.cameraOffset || [0.16, 0.24, 0.16]));
+    this.animateCameraTo(target, off.length(), target.clone().add(off));
+    this.showToast(`${n.num} · ${n.name_it}`);
+  }
+
   clearSelection() {
     this.selectedBoneId = null;
     this.selectedSutureId = null;
     this.selectedPointId = null;
+    this.selectedForamenId = null;
+    this.selectedNerveId = null;
     this.neighborsOnly = false;
     this._clearSutureVisuals();
     this._clearPointMarker();
@@ -1692,6 +1992,85 @@ export class SkullStudioController {
       container.querySelectorAll('[data-bone-id]').forEach(btn => {
         btn.addEventListener('click', () => this.selectBone(btn.getAttribute('data-bone-id')));
       });
+    } else if (this.activeTab === 'foramina') {
+      let html = `
+        <div class="skull-subtoggle-row">
+          <button class="skull-mini-btn ${this.foraminaSubMode === 'foramina' ? 'active' : ''}" data-fmode="foramina">Fori Base (10)</button>
+          <button class="skull-mini-btn ${this.foraminaSubMode === 'nerves' ? 'active' : ''}" data-fmode="nerves">Nervi I–XII</button>
+          <button class="skull-mini-btn ${this.showCranialNerves ? 'active' : ''}" id="btn-toggle-all-cn">Tutti Nervi 3D</button>
+        </div>
+      `;
+
+      if (this.foraminaSubMode === 'foramina') {
+        const groups = ['Fossa Cranica Anteriore', 'Fossa Cranica Media', 'Fossa Cranica Posteriore'];
+        groups.forEach(fossa => {
+          const items = SKULL_FORAMINA.filter(f => {
+            if (f.fossa !== fossa) return false;
+            if (!q) return true;
+            return (f.name_it + ' ' + f.name_la + ' ' + f.structures.join(' ')).toLowerCase().includes(q);
+          });
+          if (items.length === 0) return;
+          html += `<div class="skull-group-label">${fossa}</div>`;
+          items.forEach(f => {
+            const activeCls = this.selectedForamenId === f.id ? 'active' : '';
+            html += `
+              <button class="skull-list-item ${activeCls}" data-foramen-id="${f.id}">
+                <div class="skull-item-top">
+                  <span class="skull-item-title">${f.name_it}</span>
+                  <span class="skull-type-pill">${this.boneById.get(f.boneId)?.name_it.replace(/^Oss[oa]\s+/i, '') || ''}</span>
+                </div>
+                <div class="skull-item-sub">${f.structures.slice(0, 2).join(' · ')}</div>
+              </button>
+            `;
+          });
+        });
+      } else {
+        const items = CRANIAL_NERVES.filter(n => {
+          if (!q) return true;
+          return (n.num + ' ' + n.name_it + ' ' + n.name_la + ' ' + n.summary).toLowerCase().includes(q);
+        });
+        html += `<div class="skull-group-label">12 Paia di Nervi Cranici (I–XII)</div>`;
+        items.forEach(n => {
+          const activeCls = this.selectedNerveId === n.id ? 'active' : '';
+          html += `
+            <button class="skull-list-item ${activeCls}" data-nerve-id="${n.id}">
+              <div class="skull-item-top">
+                <span class="skull-bone-name-wrap">
+                  <span class="cn-num-badge">${n.num}</span>
+                  <span class="skull-item-title">${n.name_it}</span>
+                </span>
+                <span class="skull-type-pill">${n.type.split(' ')[0]}</span>
+              </div>
+              <div class="skull-item-sub">Foro: ${this.foramenById.get(n.foramenId)?.name_it || ''}</div>
+            </button>
+          `;
+        });
+      }
+
+      container.innerHTML = html;
+      container.querySelectorAll('[data-fmode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          this.foraminaSubMode = btn.getAttribute('data-fmode');
+          this.renderPanelLists();
+        });
+      });
+      container.querySelector('#btn-toggle-all-cn')?.addEventListener('click', async () => {
+        await this.ensureSystemLoaded('nervous');
+        this.indexCranialNerves();
+        this.showCranialNerves = !this.showCranialNerves;
+        if (this.showCranialNerves && this.cutMode === 'none') this.cutMode = 'endocranial';
+        this._syncControlButtonsUI();
+        this.applySkullMaterialsAndPositions();
+        this.syncSceneVisibility();
+        this.renderPanelLists();
+        this.showToast(this.showCranialNerves ? 'Nervi Cranici I–XII visibili sulla base' : 'Nervi cranici nascosti');
+      });
+      container.querySelectorAll('[data-foramen-id]').forEach(btn => {
+        btn.addEventListener('click', () => this.selectForamen(btn.getAttribute('data-foramen-id')));
+      });
+      container.querySelectorAll('[data-nerve-id]').forEach(btn => {
+        btn.addEventListener('click', () => this.selectCranialNerve(btn.getAttribute('data-nerve-id')));
+      });
     } else {
       // Craniometric Points & Fossae
       const items = CRANIOMETRIC_POINTS.filter(p => {
@@ -1876,6 +2255,88 @@ export class SkullStudioController {
           this.setTab('sutures');
           this.selectSuture(el.getAttribute('data-jump-suture'));
         });
+      });
+      return;
+    }
+
+    if (this.selectedForamenId) {
+      const f = this.foramenById.get(this.selectedForamenId);
+      const hostBone = this.boneById.get(f.boneId);
+      card.innerHTML = `
+        <div class="skull-detail-head">
+          <div>
+            <span class="skull-detail-kicker">${f.fossa}</span>
+            <h3 class="skull-detail-title">${f.name_it}</h3>
+            <div class="skull-detail-latin">${f.name_la}</div>
+          </div>
+          <button class="bento-close-btn small" id="skull-clear-sel" title="Mostra tutto il cranio">✕</button>
+        </div>
+        <p class="skull-detail-desc">${f.description}</p>
+        <div class="skull-rel-header"><span>Strutture che lo attraversano</span></div>
+        <ul class="skull-features-list">
+          ${f.structures.map(st => `<li>${st}</li>`).join('')}
+        </ul>
+        <div class="skull-detail-actions">
+          ${hostBone ? `<button class="skull-neighbor-chip" data-jump-bone="${hostBone.id}"><span class="chip-dot" style="background:${hostBone.color};"></span><span>Osso: ${hostBone.name_it}</span></button>` : ''}
+          ${(f.nerves || []).map(nid => {
+            const cn = this.nerveById.get(nid);
+            return cn ? `<button class="skull-mini-btn accent" data-jump-nerve="${cn.id}">${cn.num} · ${cn.name_it.replace('Nervo ', '')}</button>` : '';
+          }).join('')}
+        </div>
+        <div class="wiki-source-card compact" id="skull-wiki-box"></div>
+      `;
+
+      renderWikipediaBox(card.querySelector('#skull-wiki-box'), {
+        nameIt: f.name_it,
+        nameLa: f.name_la,
+        nameEn: f.name_la,
+        contextHint: 'cranio anatomia'
+      });
+
+      card.querySelector('#skull-clear-sel')?.addEventListener('click', () => this.clearSelection());
+      card.querySelectorAll('[data-jump-bone]').forEach(el => {
+        el.addEventListener('click', () => { this.setTab('bones'); this.selectBone(el.getAttribute('data-jump-bone')); });
+      });
+      card.querySelectorAll('[data-jump-nerve]').forEach(el => {
+        el.addEventListener('click', () => { this.foraminaSubMode = 'nerves'; this.selectCranialNerve(el.getAttribute('data-jump-nerve')); });
+      });
+      return;
+    }
+
+    if (this.selectedNerveId) {
+      const n = this.nerveById.get(this.selectedNerveId);
+      const foramen = this.foramenById.get(n.foramenId);
+      const hostBone = this.boneById.get(n.boneId);
+      card.innerHTML = `
+        <div class="skull-detail-head">
+          <div>
+            <span class="skull-detail-kicker">Nervo Cranico ${n.num} · ${n.type}</span>
+            <h3 class="skull-detail-title">${n.name_it}</h3>
+            <div class="skull-detail-latin">${n.name_la}</div>
+          </div>
+          <button class="bento-close-btn small" id="skull-clear-sel" title="Mostra tutto il cranio">✕</button>
+        </div>
+        <p class="skull-detail-desc">${n.summary}</p>
+        <div class="skull-detail-actions">
+          ${foramen ? `<button class="skull-mini-btn accent" data-jump-foramen="${foramen.id}">Foro: ${foramen.name_it}</button>` : ''}
+          ${hostBone ? `<button class="skull-neighbor-chip" data-jump-bone="${hostBone.id}"><span class="chip-dot" style="background:${hostBone.color};"></span><span>${hostBone.name_it}</span></button>` : ''}
+        </div>
+        <div class="wiki-source-card compact" id="skull-wiki-box"></div>
+      `;
+
+      renderWikipediaBox(card.querySelector('#skull-wiki-box'), {
+        nameIt: n.name_it.replace(/\s*\([^)]*\)/g, ''),
+        nameLa: n.name_la,
+        nameEn: n.name_la,
+        contextHint: 'nervo cranico anatomia'
+      });
+
+      card.querySelector('#skull-clear-sel')?.addEventListener('click', () => this.clearSelection());
+      card.querySelectorAll('[data-jump-foramen]').forEach(el => {
+        el.addEventListener('click', () => { this.foraminaSubMode = 'foramina'; this.selectForamen(el.getAttribute('data-jump-foramen')); });
+      });
+      card.querySelectorAll('[data-jump-bone]').forEach(el => {
+        el.addEventListener('click', () => { this.setTab('bones'); this.selectBone(el.getAttribute('data-jump-bone')); });
       });
       return;
     }

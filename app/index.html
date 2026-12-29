@@ -4,8 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Vesalio Studio">
+  <meta name="theme-color" content="#111114">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon.png">
   <title>Vesalio Studio — Atlante Anatomico 3D Gratis Online | Anatomia Umana, Cranio e Suture</title>
   <meta name="description" content="Atlante anatomico 3D interattivo gratuito online per studenti di Medicina, Odontoiatria, Infermieristica, Fisioterapia e Scienze Motorie. Esplora scheletro, muscoli, vasi, nervi, organi e lo Studio del Cranio con le 22 ossa e 18 suture in 3D.">
   <meta name="keywords" content="atlante anatomico 3D, atlante di anatomia umana online gratis, anatomia 3D medicina, anatomia odontoiatria, anatomia infermieristica, studio del cranio 3D, suture craniche, ossa del cranio 3D, origini e inserzioni muscolari, Vesalio Studio, Z-Anatomy italiano">
@@ -99,15 +103,23 @@
         <span class="brand-text">Vesalio</span>
       </div>
 
-      <!-- Switch Principale: Atlante Corpo Intero vs Studio Cranio -->
+      <!-- Switch Principale: Corpo · Cranio · Odonto · Articolazioni -->
       <div class="mode-switcher" role="tablist" aria-label="Modalità Atlante">
         <button class="mode-tab active" id="mode-btn-body" role="tab" aria-selected="true" title="Atlante Anatomico Completo">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7m-4-4h8m-4 4-3 6m3-6 3 6"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7m-4-4h8m-4 4-3 6m3-6 3 6"/></svg>
           <span>Corpo</span>
         </button>
-        <button class="mode-tab" id="mode-btn-skull" role="tab" aria-selected="false" title="Studio del Cranio: Suture e Rapporti tra le Ossa">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a8 8 0 0 0-8 8c0 2.8 1.4 5.2 3.5 6.5V20a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-2.5c2.1-1.3 3.5-3.7 3.5-6.5a8 8 0 0 0-8-8Z"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><path d="M10 17v3m4-3v3"/></svg>
-          <span>Studio Cranio</span>
+        <button class="mode-tab" id="mode-btn-skull" role="tab" aria-selected="false" title="Studio del Cranio: 22 Ossa, 18 Suture, Fori & Nervi I-XII">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a8 8 0 0 0-8 8c0 2.8 1.4 5.2 3.5 6.5V20a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-2.5c2.1-1.3 3.5-3.7 3.5-6.5a8 8 0 0 0-8-8Z"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/></svg>
+          <span>Cranio</span>
+        </button>
+        <button class="mode-tab" id="mode-btn-dental" role="tab" aria-selected="false" title="Odontoiatria: Arcate FDI 11-47, Trigemino V2/V3 e ATM">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4c-2.2 0-4 2-4 5 0 3.5 1.5 6 2.5 10 .4 1.5 2 1.5 2.5 0l1.5-4.5c.3-.9 1.7-.9 2 0L13 19c.5 1.5 2.1 1.5 2.5 0C16.5 15 18 12.5 18 9c0-3-1.8-5-4-5-1.4 0-2.4.7-3.5.7S8.4 4 7 4Z"/></svg>
+          <span>Odonto</span>
+        </button>
+        <button class="mode-tab" id="mode-btn-joints" role="tab" aria-selected="false" title="Articolazioni Chiave: Spalla, Ginocchio, Anca e Gomito">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v6m0 6v6M4.9 7.5l4.5 2.8m5.2 3.4 4.5 2.8"/></svg>
+          <span>Articolazioni</span>
         </button>
       </div>
     </div>
@@ -259,13 +271,36 @@
       <button class="bento-close-btn small" id="btn-close-sidebar" title="Chiudi menu">✕</button>
     </div>
 
-    <!-- Banner Accesso Rapido Studio Cranio -->
+    <!-- Moduli di Studio Specialistico -->
     <div class="drawer-section">
-      <button class="drawer-feature-card" id="btn-drawer-skull-studio">
-        <div class="feature-card-badge">Sezione Dedicata</div>
-        <div class="feature-card-title">Studio del Cranio</div>
-        <div class="feature-card-desc">18 suture interattive, rapporti tra le 22 ossa, esploso 3D e punti craniometrici.</div>
-      </button>
+      <div class="drawer-section-title">Moduli di Studio</div>
+      <div class="drawer-studios-stack">
+        <button class="drawer-feature-card" id="btn-drawer-skull-studio">
+          <div class="feature-card-badge">Osteologia &amp; Neurocranio</div>
+          <div class="feature-card-title">Studio del Cranio</div>
+          <div class="feature-card-desc">22 ossa, 18 suture, Fori della Base &amp; Nervi Cranici I–XII, esploso 3D.</div>
+        </button>
+        <div class="drawer-mini-studios">
+          <button class="drawer-studio-tile" id="btn-drawer-dental-studio">
+            <strong>Odontoiatria &amp; ATM</strong>
+            <span>FDI 11–47 &amp; Trigemino</span>
+          </button>
+          <button class="drawer-studio-tile" id="btn-drawer-joints-studio">
+            <strong>Articolazioni</strong>
+            <span>Spalla · Ginocchio · Anca · Gomito</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- App Installabile & Offline (PWA) -->
+    <div class="drawer-section">
+      <div class="drawer-section-title">App &amp; Modalità Offline (iPad / Web)</div>
+      <div class="pwa-drawer-box">
+        <button class="drawer-mini-action pwa-primary-btn" id="btn-pwa-install">Installa come App (iPad / PC)</button>
+        <button class="drawer-mini-action" id="btn-pwa-offline-all">Scarica tutti i modelli Offline</button>
+        <div class="pwa-status-text" id="pwa-status-text">Cache offline attiva automaticamente alla navigazione.</div>
+      </div>
     </div>
 
     <!-- Regioni Topografiche -->
@@ -354,11 +389,12 @@
       <button class="skull-exit-btn" id="btn-exit-skull-panel" title="Torna all'Atlante Completo">Corpo Intero</button>
     </div>
 
-    <!-- 3 Tab Chiare -->
-    <div class="skull-tabs" role="tablist">
-      <button class="skull-tab-btn active" data-skull-tab="sutures" role="tab">Suture (18)</button>
+    <!-- 4 Tab Chiare -->
+    <div class="skull-tabs four-tabs" role="tablist">
+      <button class="skull-tab-btn active" data-skull-tab="sutures" role="tab">Suture</button>
       <button class="skull-tab-btn" data-skull-tab="bones" role="tab">Ossa (22)</button>
-      <button class="skull-tab-btn" data-skull-tab="points" role="tab">Punti (8)</button>
+      <button class="skull-tab-btn" data-skull-tab="foramina" role="tab">Fori &amp; I–XII</button>
+      <button class="skull-tab-btn" data-skull-tab="points" role="tab">Punti</button>
     </div>
 
     <!-- Card di Dettaglio Contestuale (Sutura / Osso & Rapporti / Punto) -->
@@ -373,6 +409,74 @@
     <!-- Elenco Interattivo -->
     <div id="skull-list-container" class="skull-list-container"></div>
   </aside>
+
+  <!-- ======================================================================
+       PANNELLO DESTRO & DOCK — STUDIO ODONTOIATRIA (FDI & ATM)
+       ====================================================================== -->
+  <aside id="dental-studio-panel" class="bento-panel-dark skull-panel dental-only-ui" aria-label="Pannello Odontoiatria e ATM">
+    <div class="skull-panel-header">
+      <div>
+        <div class="skull-panel-eyebrow" style="color:#38BDF8;">Odontoiatria &amp; Gnatologia</div>
+        <h2 class="skull-panel-heading">Arcate FDI &amp; ATM</h2>
+      </div>
+      <button class="skull-exit-btn" id="btn-exit-dental-panel">Corpo Intero</button>
+    </div>
+
+    <div class="skull-tabs two-tabs" role="tablist">
+      <button class="skull-tab-btn dental-tab-btn active" data-dental-tab="teeth" role="tab">Arcate FDI (28)</button>
+      <button class="skull-tab-btn dental-tab-btn" data-dental-tab="tmj" role="tab">ATM &amp; Trigemino</button>
+    </div>
+
+    <div id="dental-detail-card" class="skull-detail-card"></div>
+    <div id="dental-body-container" class="skull-list-container"></div>
+  </aside>
+
+  <nav id="dental-controls-dock" class="skull-dock-container dental-only-ui" aria-label="Controlli Odontoiatria">
+    <button class="skull-dock-btn" id="btn-dental-nerves" title="Mostra il Nervo Trigemino V2/V3 e Alveolare Inferiore in trasparenza">
+      <span>Trigemino V2/V3</span>
+    </button>
+    <div class="dock-divider"></div>
+    <div class="skull-explode-control" title="Apri la mandibola per osservare superfici occlusali e disco ATM">
+      <span class="explode-label">Apri Bocca</span>
+      <input type="range" id="dental-open-slider" min="0" max="100" value="0" step="1">
+      <span class="explode-val" id="dental-open-val">0%</span>
+    </div>
+    <div class="dock-divider"></div>
+    <button class="skull-dock-btn" id="btn-dental-view-front">Vista Arcate</button>
+    <button class="skull-dock-btn" id="btn-dental-view-tmj">Vista ATM</button>
+  </nav>
+
+  <!-- ======================================================================
+       PANNELLO DESTRO & DOCK — STUDIO ARTICOLAZIONI CHIAVE
+       ====================================================================== -->
+  <aside id="joints-studio-panel" class="bento-panel-dark skull-panel joints-only-ui" aria-label="Pannello Articolazioni Chiave">
+    <div class="skull-panel-header">
+      <div>
+        <div class="skull-panel-eyebrow" style="color:#10B981;">Artrologia &amp; Biomeccanica</div>
+        <h2 class="skull-panel-heading">Articolazioni Chiave</h2>
+      </div>
+      <button class="skull-exit-btn" id="btn-exit-joints-panel">Corpo Intero</button>
+    </div>
+
+    <div class="skull-tabs four-tabs" role="tablist">
+      <button class="skull-tab-btn joint-switch-btn active" data-joint-id="knee">Ginocchio</button>
+      <button class="skull-tab-btn joint-switch-btn" data-joint-id="shoulder">Spalla</button>
+      <button class="skull-tab-btn joint-switch-btn" data-joint-id="hip">Anca</button>
+      <button class="skull-tab-btn joint-switch-btn" data-joint-id="elbow">Gomito</button>
+    </div>
+
+    <div id="joints-detail-card" class="skull-detail-card"></div>
+    <div id="joints-list-container" class="skull-list-container"></div>
+  </aside>
+
+  <nav id="joints-controls-dock" class="skull-dock-container joints-only-ui" aria-label="Controlli Articolazioni">
+    <button class="skull-dock-btn active" id="btn-joint-capsule" title="Apri o chiudi la capsula fibrosa per vedere crociati, menischi e cercini">
+      <span>Apri Capsula</span>
+    </button>
+    <button class="skull-dock-btn" id="btn-joint-muscles" title="Sovrapponi i muscoli motori e stabilizzatori dell'articolazione">
+      <span>Muscoli Motori</span>
+    </button>
+  </nav>
 
   <!-- ======================================================================
        PANNELLO DESTRO — ISPEZIONE STRUTTURA (Modalità Corpo Intero)
