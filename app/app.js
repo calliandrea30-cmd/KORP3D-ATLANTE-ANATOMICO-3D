@@ -5487,8 +5487,8 @@ function initKofiSupportBanners() {
       return;
     }
 
-    // Trigger 4: Riapertura periodica ogni 10 minuti (600s) di utilizzo attivo
-    if (first70sFired && _kofiSecondsSinceLastPrompt >= 600) {
+    // Trigger 4: Riapertura periodica ogni 20 minuti (1200s) di utilizzo attivo
+    if (first70sFired && _kofiSecondsSinceLastPrompt >= 1200) {
       openKofiModal();
     }
   }, 1000);
