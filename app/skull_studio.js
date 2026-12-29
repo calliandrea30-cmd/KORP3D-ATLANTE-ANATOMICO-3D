@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { renderWikipediaBox } from './wiki_service.js';
 
 // ============================================================================
 // VESALIO STUDIO — MODULO DEDICATO: STUDIO DEL CRANIO (OSSA, SUTURE, RAPPORTI)
@@ -1762,7 +1763,15 @@ export class SkullStudioController {
             return found ? `<button class="skull-mini-btn accent" data-jump-point="${found.id}">Punto: ${found.name_it}</button>` : '';
           }).join('') : ''}
         </div>
+        <div class="wiki-source-card compact" id="skull-wiki-box"></div>
       `;
+
+      renderWikipediaBox(card.querySelector('#skull-wiki-box'), {
+        nameIt: s.name_it,
+        nameLa: s.name_la,
+        nameEn: s.name_la,
+        contextHint: 'sutura cranio anatomia'
+      });
 
       card.querySelector('#skull-clear-sel')?.addEventListener('click', () => this.clearSelection());
       card.querySelector('#skull-peek-explode')?.addEventListener('click', () => {
@@ -1842,7 +1851,15 @@ export class SkullStudioController {
         <ul class="skull-features-list">
           ${b.keyFeatures.map(f => `<li>${f}</li>`).join('')}
         </ul>
+        <div class="wiki-source-card compact" id="skull-wiki-box"></div>
       `;
+
+      renderWikipediaBox(card.querySelector('#skull-wiki-box'), {
+        nameIt: b.name_it,
+        nameLa: b.name_la,
+        nameEn: b.meshes[0] || b.name_la,
+        contextHint: 'osso cranio anatomia'
+      });
 
       card.querySelector('#skull-clear-sel')?.addEventListener('click', () => this.clearSelection());
       card.querySelector('#skull-toggle-neighbors')?.addEventListener('click', () => {
@@ -1893,7 +1910,15 @@ export class SkullStudioController {
             ` : '';
           }).join('')}
         </div>
+        <div class="wiki-source-card compact" id="skull-wiki-box"></div>
       `;
+
+      renderWikipediaBox(card.querySelector('#skull-wiki-box'), {
+        nameIt: p.name_it,
+        nameLa: p.name_it,
+        nameEn: p.name_it,
+        contextHint: 'cranio anatomia'
+      });
 
       card.querySelector('#skull-clear-sel')?.addEventListener('click', () => this.clearSelection());
       card.querySelectorAll('[data-jump-bone]').forEach(el => {

@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { SkullStudioController, SKULL_SUTURES, CRANIOMETRIC_POINTS, SKULL_BONES } from './skull_studio.js';
+import { renderWikipediaBox } from './wiki_service.js';
 
 let skullStudio = null;
 const loadedSystems = new Set();
@@ -1077,7 +1078,10 @@ async function init() {
     const overlay = document.getElementById('loading-overlay');
     if (overlay) {
       overlay.style.opacity = '0';
-      setTimeout(() => overlay.style.display = 'none', 400);
+      setTimeout(() => {
+        overlay.style.display = 'none';
+        maybeShowFirstRunTutorial();
+      }, 400);
     }
   }, 220);
 
@@ -1899,9 +1903,17 @@ function initUI() {
     if (e.target === creditsModal) creditsModal.style.display = 'none';
   });
 
+  // Tutorial Interattivo al Primo Avvio (riapribile dal menu)
+  initOnboardingTutorial();
+
   // Scorciatoie da tastiera (Esc, Cmd/Ctrl+K, Cmd/Ctrl+Z)
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      const onboardingModal = document.getElementById('onboarding-modal');
+      if (onboardingModal && onboardingModal.style.display !== 'none') {
+        closeOnboardingTutorial(true);
+        return;
+      }
       if (creditsModal && creditsModal.style.display !== 'none') {
         creditsModal.style.display = 'none';
         return;
@@ -3314,6 +3326,17 @@ function openInspectionPanelForStructure(struct, customTitle = null, customDesc 
 
   populateAnastasiAccordion(rawText, namePrimary, sysKey, region);
 
+  // Collega dinamicamente la voce ufficiale Wikipedia (IT con fallback EN)
+  const wikiCard = document.getElementById('panel-wiki-card');
+  if (wikiCard) {
+    renderWikipediaBox(wikiCard, {
+      nameIt: namePrimary,
+      nameLa: meta.name_la || '',
+      nameEn: meta.name_en || struct.id,
+      contextHint: 'anatomia'
+    });
+  }
+
   const landmarksCard = document.getElementById('landmarks-card');
   if (sysKey === 'muscular') {
     if (landmarksCard) landmarksCard.style.display = 'none';
@@ -4499,6 +4522,16 @@ function openTheoreticalPanel(titleIt, titleLa, systemKey, region, description) 
   const rawText = description || `Struttura anatomica: ${titleIt}. Appartiene al sistema ${state.systems[systemKey]?.label || systemKey} nel distretto di ${region || 'Corpo Umano'}.`;
   populateAnastasiAccordion(rawText, titleIt, systemKey, region || 'Corpo Umano');
 
+  const wikiCard = document.getElementById('panel-wiki-card');
+  if (wikiCard) {
+    renderWikipediaBox(wikiCard, {
+      nameIt: titleIt,
+      nameLa: titleLa || '',
+      nameEn: titleLa || titleIt,
+      contextHint: 'anatomia'
+    });
+  }
+
   updateBreadcrumb({ id: titleIt, system: systemKey, meta: { name_it: titleIt, region: region || 'Corpo Umano' } });
 
   panel.classList.add('open');
@@ -5059,6 +5092,100 @@ function animate(now) {
       _hudElement.innerHTML = `<span style="color:#10B981;font-weight:700;">⚡ GPU a Riposo (0 FPS)</span> | ${_isEcoMode ? 'Eco 30' : '60 FPS'} | Clicca per Eco`;
     }
   }
+}
+
+// ============================================================================
+// TUTORIAL INTERATTIVO AL PRIMO AVVIO (Desktop, Tablet / iPad & Mobile)
+// ============================================================================
+const TUTORIAL_STORAGE_KEY = 'vesalio_tutorial_seen_v1';
+let _tutorialStep = 0;
+
+function updateOnboardingSlide() {
+  const slides = document.querySelectorAll('#onboarding-modal .onboarding-slide');
+  const dots = document.querySelectorAll('#onboarding-dots .dot');
+  const total = slides.length;
+  slides.forEach((s, i) => s.classList.toggle('active', i === _tutorialStep));
+  dots.forEach((d, i) => d.classList.toggle('active', i === _tutorialStep));
+
+  const btnPrev = document.getElementById('btn-tutorial-prev');
+  const btnNext = document.getElementById('btn-tutorial-next');
+  const btnSkull = document.getElementById('btn-tutorial-go-skull');
+
+  if (btnPrev) btnPrev.style.display = _tutorialStep > 0 ? 'inline-flex' : 'none';
+  const isLast = _tutorialStep >= total - 1;
+  if (btnNext) btnNext.textContent = isLast ? 'Inizia ad Esplorare' : 'Avanti';
+  if (btnSkull) btnSkull.style.display = isLast ? 'inline-flex' : 'none';
+}
+
+function openOnboardingTutorial() {
+  const modal = document.getElementById('onboarding-modal');
+  if (!modal) return;
+  _tutorialStep = 0;
+  updateOnboardingSlide();
+  modal.style.display = 'flex';
+}
+
+function closeOnboardingTutorial(markSeen = true) {
+  const modal = document.getElementById('onboarding-modal');
+  if (modal) modal.style.display = 'none';
+  if (markSeen) {
+    try { localStorage.setItem(TUTORIAL_STORAGE_KEY, '1'); } catch (_) {}
+  }
+}
+
+function maybeShowFirstRunTutorial() {
+  let seen = false;
+  try { seen = localStorage.getItem(TUTORIAL_STORAGE_KEY) === '1'; } catch (_) {}
+  if (!seen) {
+    openOnboardingTutorial();
+  }
+}
+
+function initOnboardingTutorial() {
+  const modal = document.getElementById('onboarding-modal');
+  if (!modal) return;
+
+  document.getElementById('btn-open-tutorial')?.addEventListener('click', () => {
+    document.getElementById('sidebar-left')?.classList.remove('open');
+    openOnboardingTutorial();
+  });
+
+  document.getElementById('btn-tutorial-skip')?.addEventListener('click', () => {
+    closeOnboardingTutorial(true);
+  });
+
+  document.getElementById('btn-tutorial-prev')?.addEventListener('click', () => {
+    if (_tutorialStep > 0) {
+      _tutorialStep--;
+      updateOnboardingSlide();
+    }
+  });
+
+  document.getElementById('btn-tutorial-next')?.addEventListener('click', () => {
+    const total = document.querySelectorAll('#onboarding-modal .onboarding-slide').length;
+    if (_tutorialStep < total - 1) {
+      _tutorialStep++;
+      updateOnboardingSlide();
+    } else {
+      closeOnboardingTutorial(true);
+    }
+  });
+
+  document.getElementById('btn-tutorial-go-skull')?.addEventListener('click', () => {
+    closeOnboardingTutorial(true);
+    skullStudio?.enter();
+  });
+
+  document.querySelectorAll('#onboarding-dots .dot').forEach(dot => {
+    dot.addEventListener('click', () => {
+      _tutorialStep = parseInt(dot.getAttribute('data-dot'), 10) || 0;
+      updateOnboardingSlide();
+    });
+  });
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeOnboardingTutorial(true);
+  });
 }
 
 init().then(() => {

@@ -331,6 +331,10 @@
         <button class="drawer-mini-action" id="btn-toggle-eco">Risparmio Batteria (30 FPS)</button>
         <button class="drawer-mini-action" id="btn-toggle-fps-hud">Mostra FPS</button>
       </div>
+      <button class="drawer-credits-btn" id="btn-open-tutorial">
+        <span>Guida Rapida & Tutorial</span>
+        <span aria-hidden="true">→</span>
+      </button>
       <button class="drawer-credits-btn" id="btn-open-credits">
         <span>Fonti, Licenze & Attribuzioni (CC BY-SA 4.0)</span>
         <span aria-hidden="true">→</span>
@@ -469,6 +473,9 @@
       <div class="landmarks-list" id="landmarks-list"></div>
     </div>
 
+    <!-- Fonte Wikipedia Dinamica (Collegata ad ogni struttura anatomica) -->
+    <div class="bento-card wiki-source-card" id="panel-wiki-card" style="display: none;"></div>
+
     <!-- Accordion Scheda Anatomica -->
     <div class="bento-accordion-container" id="anastasi-accordion">
       <div class="accordion-item" data-section="inquadramento">
@@ -579,6 +586,107 @@
 
   <!-- Contenitore Callout per Strutture Isolate -->
   <div id="leader-callouts-container"></div>
+
+  <!-- Tutorial Interattivo al Primo Avvio (Desktop, Tablet / iPad & Mobile) -->
+  <div id="onboarding-modal" class="onboarding-backdrop" role="dialog" aria-modal="true" aria-labelledby="onboarding-title" style="display:none;">
+    <div class="onboarding-card">
+      <div class="onboarding-top">
+        <div class="onboarding-brand">
+          <img src="icon.png" alt="Vesalio Studio" class="onboarding-logo">
+          <div>
+            <div class="skull-panel-eyebrow">Guida Rapida</div>
+            <h2 id="onboarding-title" class="onboarding-heading">Benvenuto in Vesalio Studio</h2>
+          </div>
+        </div>
+        <button class="onboarding-skip" id="btn-tutorial-skip">Salta</button>
+      </div>
+
+      <div class="onboarding-steps">
+        <!-- Step 1 -->
+        <div class="onboarding-slide active" data-step="0">
+          <div class="slide-badge">1 / 4 · Navigazione 3D (PC, Mac, iPad & Touch)</div>
+          <h3 class="slide-title">Muoviti liberamente sul modello anatomico</h3>
+          <div class="slide-grid">
+            <div class="slide-tip-box">
+              <strong>Ruota il modello</strong>
+              <span>Trascina con 1 dito o con il tasto sinistro del mouse.</span>
+            </div>
+            <div class="slide-tip-box">
+              <strong>Zoom & Sposta vista</strong>
+              <span>Pinch o rotellina per ingrandire; 2 dita o tasto destro per spostare.</span>
+            </div>
+            <div class="slide-tip-box">
+              <strong>Ispeziona & Isola</strong>
+              <span>1 tocco apre la scheda anatomica; doppio tocco isola subito organo o struttura.</span>
+            </div>
+            <div class="slide-tip-box">
+              <strong>Strumenti a sinistra</strong>
+              <span>Usa Bisturi (nascondi), Trasparenza, Piani di Sezione e Strati anatomici.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="onboarding-slide" data-step="1">
+          <div class="slide-badge">2 / 4 · Sistemi & Livelli</div>
+          <h3 class="slide-title">Controlla gli apparati con un solo tocco</h3>
+          <p class="slide-desc">
+            Nella barra in basso ogni apparato (<em>Scheletro, Muscoli, Vasi, Nervi, Organi</em>) cicla tra 3 stati a ogni clic:
+          </p>
+          <div class="slide-states-row">
+            <span class="state-chip on">ON · Visibile 100%</span>
+            <span class="state-arrow">→</span>
+            <span class="state-chip ghost">Ghost · Trasparente</span>
+            <span class="state-arrow">→</span>
+            <span class="state-chip off">OFF · Nascosto</span>
+          </div>
+          <p class="slide-desc" style="margin-top:10px;">
+            Apri <strong>Filtri</strong> accanto al dock per attivare <em>Fasce connettivali</em>, <em>Origini &amp; Inserzioni muscolari</em> e <em>Sistema Linfatico</em>.
+          </p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="onboarding-slide" data-step="2">
+          <div class="slide-badge">3 / 4 · Sezione Dedicata</div>
+          <h3 class="slide-title">Studio del Cranio: 22 Ossa e 18 Suture</h3>
+          <p class="slide-desc">
+            Tocca <strong>Studio Cranio</strong> nella barra in alto per entrare nella modalità dedicata all'osteologia cranica:
+          </p>
+          <ul class="slide-list">
+            <li><strong>Suture (18):</strong> evidenzia le due ossa articolate con doppio colore, classificazione e tracciato 3D.</li>
+            <li><strong>Ossa (22):</strong> clicca un osso per vedere tutti i suoi <em>rapporti articolari</em> e isolare solo i vicini.</li>
+            <li><strong>Esplodi &amp; Apri Calotta:</strong> separa le ossa del cranio con lo slider o rimuovi la volta per le fosse craniche.</li>
+          </ul>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="onboarding-slide" data-step="3">
+          <div class="slide-badge">4 / 4 · Ricerca Rapida &amp; Fonti Wikipedia</div>
+          <h3 class="slide-title">Trova qualsiasi struttura con fonti integrate</h3>
+          <p class="slide-desc">
+            Usa la barra di ricerca in alto per trovare all'istante qualsiasi osso, muscolo, nervo, <strong>sutura</strong> o <strong>punto craniometrico</strong> (es. <em>sfenoide</em>, <em>sutura coronale</em>, <em>pterion</em>, <em>bicipite</em>).
+          </p>
+          <p class="slide-desc" style="margin-top:8px;">
+            Ogni scheda include la <strong>Fonte Wikipedia</strong> collegata dinamicamente per approfondire subito la voce di riferimento. Puoi riaprire questa guida quando vuoi dal menu laterale.
+          </p>
+        </div>
+      </div>
+
+      <div class="onboarding-footer">
+        <div class="onboarding-dots" id="onboarding-dots">
+          <button class="dot active" data-dot="0" aria-label="Passo 1"></button>
+          <button class="dot" data-dot="1" aria-label="Passo 2"></button>
+          <button class="dot" data-dot="2" aria-label="Passo 3"></button>
+          <button class="dot" data-dot="3" aria-label="Passo 4"></button>
+        </div>
+        <div class="onboarding-nav">
+          <button class="onboarding-btn secondary" id="btn-tutorial-prev" style="display:none;">Indietro</button>
+          <button class="onboarding-btn secondary accent-skull" id="btn-tutorial-go-skull" style="display:none;">Apri Studio Cranio</button>
+          <button class="onboarding-btn primary" id="btn-tutorial-next">Avanti</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Modale Fonti, Licenze & Attribuzioni (Conformità Creative Commons) -->
   <div id="credits-modal" class="credits-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="credits-modal-title" style="display:none;">

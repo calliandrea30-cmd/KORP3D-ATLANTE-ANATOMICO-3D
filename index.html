@@ -2,27 +2,68 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="refresh" content="0; url=./app/">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vesalio Studio — Atlante Anatomico 3D Gratis Online | Anatomia Umana e Cranio</title>
-  <meta name="description" content="Atlante anatomico 3D interattivo gratuito online per studenti di Medicina, Odontoiatria, Infermieristica e Professioni Sanitarie, con Studio del Cranio (22 ossa e 18 suture).">
+  <title>Vesalio Studio — Atlante Anatomico 3D Gratis Online | Anatomia Umana, Cranio e Suture</title>
+  <meta name="description" content="Atlante anatomico 3D interattivo gratuito online per studenti di Medicina, Odontoiatria, Infermieristica e Professioni Sanitarie, con Studio del Cranio (22 ossa e 18 suture) e fonti Wikipedia integrate.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://calliandrea30-cmd.github.io/VESALIO-ATLANTE-ANATOMICO-3D/">
+  <link rel="icon" type="image/png" href="./app/icon.png">
+  <meta http-equiv="refresh" content="0; url=./app/">
   <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
       min-height: 100vh;
       display: grid;
       place-items: center;
-      background: #111114;
+      padding: 24px;
+      background: radial-gradient(circle at top, #1d1e26 0%, #111114 65%);
       color: #F8FAFC;
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
     }
-    a { color: #F59E0B; font-weight: 600; text-decoration: none; }
+    .entry-card {
+      width: 100%;
+      max-width: 460px;
+      background: rgba(24, 24, 30, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 24px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .entry-logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+    p { font-size: 13.5px; line-height: 1.55; color: #94A3B8; margin-top: 8px; }
+    .entry-btn {
+      display: inline-block;
+      margin-top: 18px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #F59E0B, #F97316);
+      color: #111114;
+      font-weight: 800;
+      font-size: 13.5px;
+      text-decoration: none;
+    }
+    .entry-foot {
+      margin-top: 14px;
+      font-size: 11px;
+      color: #64748B;
+    }
   </style>
 </head>
 <body>
-  <p>Apertura di <strong>Vesalio Studio — Atlante Anatomico 3D</strong>... <a href="./app/">Clicca qui se non vieni reindirizzato</a></p>
+  <main class="entry-card">
+    <img src="./app/icon.png" alt="Vesalio Studio" class="entry-logo">
+    <h1>Vesalio Studio 3D</h1>
+    <p>Atlante di Anatomia Umana 3D gratuito online con sezione dedicata allo <strong>Studio del Cranio</strong> (22 ossa, 18 suture) e fonti <strong>Wikipedia</strong> integrate.</p>
+    <a class="entry-btn" href="./app/">Apri Atlante 3D →</a>
+    <div class="entry-foot">Caricamento in corso… · Licenza CC BY-NC-SA 4.0 (Z-Anatomy / BodyParts3D)</div>
+  </main>
   <script>window.location.replace('./app/');</script>
 </body>
 </html>
