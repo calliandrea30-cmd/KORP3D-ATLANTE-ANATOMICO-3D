@@ -1940,9 +1940,17 @@ function initUI() {
   // Tutorial Interattivo al Primo Avvio (riapribile dal menu)
   initOnboardingTutorial();
 
+  // Banner & Modale Ko-fi attivi (calliandrea)
+  initKofiSupportBanners();
+
   // Scorciatoie da tastiera (Esc, Cmd/Ctrl+K, Cmd/Ctrl+Z)
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      const kofiModal = document.getElementById('kofi-modal');
+      if (kofiModal && kofiModal.style.display !== 'none') {
+        kofiModal.style.display = 'none';
+        return;
+      }
       const onboardingModal = document.getElementById('onboarding-modal');
       if (onboardingModal && onboardingModal.style.display !== 'none') {
         closeOnboardingTutorial(true);
@@ -5366,6 +5374,139 @@ function initPWAOfflineSupport() {
       reg.active.postMessage({ type: 'PRECACHE_ALL_MODELS' });
       showToast('Download di tutti gli 8 modelli 3D per uso offline avviato in background');
     }
+  });
+}
+
+// ============================================================================
+// KO-FI SUPPORT BANNERS & EMBEDDED WIDGET (https://ko-fi.com/calliandrea)
+// ============================================================================
+const KOFI_USERNAME = 'calliandrea';
+const KOFI_SUPPORTER_KEY = 'vesalio_kofi_supported_until';
+let _kofiModalShownCount = 0;
+let _kofiStudioSwitchCount = 0;
+let _kofiLastShownTs = 0;
+
+function isKofiMutedForSupporter() {
+  try {
+    const until = parseInt(localStorage.getItem(KOFI_SUPPORTER_KEY) || '0', 10);
+    return Date.now() < until;
+  } catch (_) {
+    return false;
+  }
+}
+
+function isAnyBlockingModalOpen() {
+  const ids = ['onboarding-modal', 'credits-modal', 'kofi-modal', 'loading-overlay'];
+  return ids.some(id => {
+    const el = document.getElementById(id);
+    return el && el.style.display !== 'none' && getComputedStyle(el).display !== 'none';
+  });
+}
+
+function openKofiModal(autoExpandEmbed = false) {
+  const modal = document.getElementById('kofi-modal');
+  const banner = document.getElementById('kofi-floating-banner');
+  if (banner) banner.style.display = 'none';
+  if (!modal) return;
+  modal.style.display = 'flex';
+  _kofiLastShownTs = Date.now();
+  _kofiModalShownCount++;
+
+  if (autoExpandEmbed) {
+    loadKofiEmbeddedPanel();
+  }
+}
+
+function loadKofiEmbeddedPanel() {
+  const wrap = document.getElementById('kofi-embed-container');
+  const toggleBtn = document.getElementById('btn-kofi-embed-toggle');
+  if (!wrap) return;
+  if (!wrap.querySelector('iframe')) {
+    wrap.innerHTML = `<iframe src="https://ko-fi.com/${KOFI_USERNAME}/?hidefeed=true&widget=true&embed=true&preview=true" title="Sostieni Vesalio Studio su Ko-fi" loading="lazy"></iframe>`;
+  }
+  wrap.style.display = 'block';
+  if (toggleBtn) toggleBtn.style.display = 'none';
+}
+
+function showKofiFloatingBanner() {
+  if (isKofiMutedForSupporter() || isAnyBlockingModalOpen()) return;
+  const banner = document.getElementById('kofi-floating-banner');
+  if (!banner) return;
+  banner.style.display = 'flex';
+  _kofiLastShownTs = Date.now();
+}
+
+function initKofiSupportBanners() {
+  const modal = document.getElementById('kofi-modal');
+  const banner = document.getElementById('kofi-floating-banner');
+
+  document.getElementById('btn-open-kofi-drawer')?.addEventListener('click', () => {
+    document.getElementById('sidebar-left')?.classList.remove('open');
+    openKofiModal(false);
+  });
+
+  document.getElementById('btn-kofi-banner-open')?.addEventListener('click', () => {
+    openKofiModal(true);
+  });
+
+  document.getElementById('btn-kofi-banner-close')?.addEventListener('click', () => {
+    if (banner) banner.style.display = 'none';
+  });
+
+  document.getElementById('btn-close-kofi-modal')?.addEventListener('click', () => {
+    if (modal) modal.style.display = 'none';
+  });
+
+  document.getElementById('btn-kofi-later')?.addEventListener('click', () => {
+    if (modal) modal.style.display = 'none';
+  });
+
+  document.getElementById('btn-kofi-already')?.addEventListener('click', () => {
+    if (modal) modal.style.display = 'none';
+    if (banner) banner.style.display = 'none';
+    try {
+      // Ringrazia e silenzia i promemoria automatici per 7 giorni
+      localStorage.setItem(KOFI_SUPPORTER_KEY, String(Date.now() + 7 * 24 * 3600 * 1000));
+    } catch (_) {}
+    showToast('Grazie di cuore per il tuo supporto a Vesalio Studio! ♥', 3500);
+  });
+
+  document.getElementById('btn-kofi-embed-toggle')?.addEventListener('click', () => {
+    loadKofiEmbeddedPanel();
+  });
+
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) modal.style.display = 'none';
+  });
+
+  // Trigger 1: primo banner ad alta visibilità dopo 70 secondi di esplorazione
+  setTimeout(() => {
+    if (!isKofiMutedForSupporter() && !isAnyBlockingModalOpen() && _kofiModalShownCount === 0) {
+      showKofiFloatingBanner();
+    }
+  }, 70000);
+
+  // Trigger 2: modale completo periodico dopo 3 minuti e poi ogni 5 minuti di sessione attiva
+  setInterval(() => {
+    if (isKofiMutedForSupporter() || isAnyBlockingModalOpen()) return;
+    if (Date.now() - _kofiLastShownTs < 150000) return;
+    if (_kofiModalShownCount % 2 === 0) {
+      openKofiModal(false);
+    } else {
+      showKofiFloatingBanner();
+    }
+  }, 190000);
+
+  // Trigger 3: promemoria al 3° cambio di modulo (Cranio / Odonto / Articolazioni)
+  ['mode-btn-skull', 'mode-btn-dental', 'mode-btn-joints'].forEach(id => {
+    document.getElementById(id)?.addEventListener('click', () => {
+      _kofiStudioSwitchCount++;
+      if (_kofiStudioSwitchCount === 3 && !isKofiMutedForSupporter() && Date.now() - _kofiLastShownTs > 60000) {
+        setTimeout(() => {
+          if (!isAnyBlockingModalOpen()) showKofiFloatingBanner();
+        }, 2500);
+      }
+    });
   });
 }
 

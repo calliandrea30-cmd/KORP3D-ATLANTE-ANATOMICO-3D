@@ -366,6 +366,10 @@
         <button class="drawer-mini-action" id="btn-toggle-eco">Risparmio Batteria (30 FPS)</button>
         <button class="drawer-mini-action" id="btn-toggle-fps-hud">Mostra FPS</button>
       </div>
+      <button class="drawer-credits-btn kofi-drawer-cta" id="btn-open-kofi-drawer">
+        <span>☕ Sostieni Vesalio Studio su Ko-fi</span>
+        <span aria-hidden="true">→</span>
+      </button>
       <button class="drawer-credits-btn" id="btn-open-tutorial">
         <span>Guida Rapida & Tutorial</span>
         <span aria-hidden="true">→</span>
@@ -690,6 +694,52 @@
 
   <!-- Contenitore Callout per Strutture Isolate -->
   <div id="leader-callouts-container"></div>
+
+  <!-- Floating Banner Ko-fi Periodico (Appare periodicamente in modo ben visibile) -->
+  <div id="kofi-floating-banner" class="kofi-floating-banner" role="region" aria-label="Sostieni il progetto su Ko-fi" style="display:none;">
+    <div class="kofi-banner-icon" aria-hidden="true">☕</div>
+    <div class="kofi-banner-text">
+      <strong>Ti sta aiutando a studiare?</strong>
+      <span>Vesalio Studio è 100% gratis. Sostieni lo sviluppo con un caffè su Ko-fi!</span>
+    </div>
+    <button class="kofi-banner-cta" id="btn-kofi-banner-open">Sostieni</button>
+    <button class="kofi-banner-close" id="btn-kofi-banner-close" title="Chiudi" aria-label="Chiudi banner">✕</button>
+  </div>
+
+  <!-- Modale Ko-fi Ad Alta Visibilità (con pannello Ko-fi integrato) -->
+  <div id="kofi-modal" class="kofi-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="kofi-modal-title" style="display:none;">
+    <div class="kofi-modal-card">
+      <div class="kofi-modal-header">
+        <div class="kofi-badge-pill">☕ Progetto Gratuito · Supporto Volontario</div>
+        <button class="bento-close-btn small" id="btn-close-kofi-modal" title="Chiudi">✕</button>
+      </div>
+
+      <h2 id="kofi-modal-title" class="kofi-modal-title">Sostieni Vesalio Studio su Ko-fi</h2>
+      <p class="kofi-modal-desc">
+        Questo atlante anatomico 3D è <strong>completamente gratuito, senza pubblicità e senza abbonamenti</strong> per tutti gli studenti di Medicina, Odontoiatria e Professioni Sanitarie. Se ti sta aiutando a preparare i tuoi esami, puoi offrire un caffè simbolico per sostenere lo sviluppo di nuovi moduli!
+      </p>
+
+      <div class="kofi-modal-actions" id="kofi-cta-row">
+        <button class="kofi-btn-primary" id="btn-kofi-embed-toggle">
+          <span>☕ Dona ora direttamente qui</span>
+        </button>
+        <a class="kofi-btn-secondary" href="https://ko-fi.com/calliandrea" target="_blank" rel="noopener noreferrer">
+          <span>Apri ko-fi.com/calliandrea ↗</span>
+        </a>
+      </div>
+
+      <!-- Pannello Ko-fi Incorporato (caricato su clic per zero peso all'avvio) -->
+      <div id="kofi-embed-container" class="kofi-embed-container" style="display:none;"></div>
+
+      <div class="kofi-modal-footer">
+        <button class="kofi-text-btn" id="btn-kofi-later">Più tardi</button>
+        <button class="kofi-text-btn heart" id="btn-kofi-already">Ho già sostenuto ♥</button>
+      </div>
+      <div class="kofi-legal-note">
+        Contributo volontario allo sviluppo dell'app gratuita · Nessun contenuto bloccato (licenze CC BY-SA / NC-SA).
+      </div>
+    </div>
+  </div>
 
   <!-- Tutorial Interattivo al Primo Avvio (Desktop, Tablet / iPad & Mobile) -->
   <div id="onboarding-modal" class="onboarding-backdrop" role="dialog" aria-modal="true" aria-labelledby="onboarding-title" style="display:none;">

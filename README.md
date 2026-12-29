@@ -10,8 +10,19 @@
 <br/>
 
 [![Apri Vesalio Studio 3D](https://img.shields.io/badge/▶_APRI_ATLANTE_3D_ONLINE-GitHub_Pages-F59E0B?style=for-the-badge&logo=githubpages&logoColor=white)](https://calliandrea30-cmd.github.io/VESALIO-ATLANTE-ANATOMICO-3D/)
+[![Sostieni su Ko-fi](https://img.shields.io/badge/☕_Sostieni_il_Progetto-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/calliandrea)
 [![Licenza CC BY-NC-SA 4.0](https://img.shields.io/badge/Licenza-CC%20BY--NC--SA%204.0-3B82F6?style=for-the-badge)](./LICENSE)
 [![Fonti & Attribuzioni](https://img.shields.io/badge/Fonti-Z--Anatomy_%2B_BodyParts3D_%2B_Wikipedia-10B981?style=for-the-badge)](./ATTRIBUTIONS.md)
+
+<br/><br/>
+
+> ### ☕ Ti è utile Vesalio Studio per preparare gli esami?
+> Questo atlante anatomico 3D è **100% gratuito, senza pubblicità e senza abbonamenti** per aiutare tutti gli studenti di Medicina, Odontoiatria, Infermieristica e Professioni Sanitarie.  
+> Se vuoi contribuire volontariamente allo sviluppo di nuovi moduli e al mantenimento del progetto, **offrimi un caffè su Ko-fi**:
+>
+> [![Offri un caffè su Ko-fi](https://storage.ko-fi.com/cdn/kofi3.png?v=3)](https://ko-fi.com/calliandrea)
+>
+> **👉 https://ko-fi.com/calliandrea**
 
 </div>
 
