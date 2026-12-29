@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Vesalio Studio">
+  <meta name="description" content="Vesalio Studio — Atlante di Anatomia Umana 3D interattivo con sezione dedicata allo Studio del Cranio, Suture e Rapporti Ossei.">
+  <title>Vesalio Studio — Atlante di Anatomia 3D</title>
+  <link rel="icon" type="image/png" href="icon.png">
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Preloaded In-Memory Data for Zero-CORS & Fast Offline/Web Loading -->
+  <script src="data/structures.js"></script>
+  <script src="data/origins_insertions.js"></script>
+  <script src="data/landmarks_exact.js"></script>
+</head>
+<body>
+  <!-- 3D Viewport Canvas -->
+  <canvas id="canvas3d"></canvas>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay">
+    <img src="icon.png" class="loading-logo-img" alt="Vesalio Studio Logo">
+    <div class="loading-title">Vesalio Studio</div>
+    <div class="loading-subtitle">Atlante di Anatomia Umana 3D</div>
+    <div class="loading-status" id="loading-status">Inizializzazione modelli anatomici...</div>
+    <div class="progress-bar-container">
+      <div class="progress-bar-fill" id="progress-bar-fill"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       HEADER SUPERIORE PULITO & ADATTIVO
+       ====================================================================== -->
+  <header id="top-bar">
+    <div class="top-bar-left">
+      <button class="icon-btn" id="btn-toggle-sidebar" title="Menu e Topografia" aria-label="Apri menu">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+
+      <div class="brand-badge">
+        <img src="icon.png" class="brand-icon" alt="Vesalio">
+        <span class="brand-text">Vesalio</span>
+      </div>
+
+      <!-- Switch Principale: Atlante Corpo Intero vs Studio Cranio -->
+      <div class="mode-switcher" role="tablist" aria-label="Modalità Atlante">
+        <button class="mode-tab active" id="mode-btn-body" role="tab" aria-selected="true" title="Atlante Anatomico Completo">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7m-4-4h8m-4 4-3 6m3-6 3 6"/></svg>
+          <span>Corpo</span>
+        </button>
+        <button class="mode-tab" id="mode-btn-skull" role="tab" aria-selected="false" title="Studio del Cranio: Suture e Rapporti tra le Ossa">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a8 8 0 0 0-8 8c0 2.8 1.4 5.2 3.5 6.5V20a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-2.5c2.1-1.3 3.5-3.7 3.5-6.5a8 8 0 0 0-8-8Z"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><path d="M10 17v3m4-3v3"/></svg>
+          <span>Studio Cranio</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra di Ricerca Unificata (Strutture, Suture, Reperi) -->
+    <div class="top-bar-center">
+      <div class="search-container-center">
+        <div class="search-input-wrapper">
+          <svg class="search-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="global-search-input" class="search-input" placeholder="Cerca struttura, osso o sutura..." autocomplete="off" autocorrect="off">
+          <span id="search-clear-btn" class="search-clear" title="Pulisci ricerca">✕</span>
+        </div>
+        <div id="search-results-dropdown" class="search-results-dropdown"></div>
+      </div>
+    </div>
+
+    <!-- Viste Camera & Azioni Rapide -->
+    <div class="top-bar-right">
+      <!-- Preset Camera: Corpo Intero -->
+      <div class="camera-presets-group body-only-ui">
+        <button class="cam-btn active" data-cam="anterior" title="Vista Anteriore">Ant</button>
+        <button class="cam-btn" data-cam="posterior" title="Vista Posteriore">Post</button>
+        <button class="cam-btn" data-cam="lateral-r" title="Vista Laterale">Lat</button>
+        <button class="cam-btn" data-cam="superior" title="Vista Superiore">Alto</button>
+      </div>
+
+      <!-- Preset Camera: Studio Cranio -->
+      <div class="camera-presets-group skull-only-ui">
+        <button class="cam-btn skull-cam-btn active" data-skull-cam="front" title="Norma Frontalis">Ant</button>
+        <button class="cam-btn skull-cam-btn" data-skull-cam="lateral" title="Norma Lateralis (Pterion)">Lat</button>
+        <button class="cam-btn skull-cam-btn" data-skull-cam="superior" title="Volta Cranica (Bregma/Lambda)">Volta</button>
+        <button class="cam-btn skull-cam-btn" data-skull-cam="posterior" title="Norma Occipitalis">Post</button>
+        <button class="cam-btn skull-cam-btn" data-skull-cam="inferior" title="Base Esocranica (Palato)">Base</button>
+        <button class="cam-btn skull-cam-btn" data-skull-cam="endocranial" title="Base Endocranica (Fosse Craniche)">Interno</button>
+      </div>
+
+      <button class="icon-btn body-only-ui" id="btn-undo" title="Annulla ultima azione (Ctrl+Z)" aria-label="Indietro">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+      </button>
+
+      <button class="icon-btn body-only-ui" id="btn-reset-scene" title="Ripristina vista iniziale" aria-label="Ripristina">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       DOCK INFERIORE — MODALITÀ CORPO INTERO (1 riga pulita + Popover Filtri)
+       ====================================================================== -->
+  <nav id="quick-systems-dock" class="bento-dock-container body-only-ui" aria-label="Sistemi Anatomici">
+    <button class="bento-dock-btn state-100" data-sys="skeletal" title="Scheletro — clicca per cambiare: Visibile → Trasparente → Nascosto">
+      <span class="dock-color-dot" style="background:var(--pop-skeletal);"></span>
+      <span class="dock-title">Scheletro</span>
+      <span class="dock-state-badge">ON</span>
+    </button>
+    <button class="bento-dock-btn state-100" data-sys="muscular" title="Muscoli — clicca per cambiare: Visibile → Trasparente → Nascosto">
+      <span class="dock-color-dot" style="background:var(--pop-muscular);"></span>
+      <span class="dock-title">Muscoli</span>
+      <span class="dock-state-badge">ON</span>
+    </button>
+    <button class="bento-dock-btn state-100" data-sys="cardiovascular" title="Vasi — clicca per cambiare: Visibile → Trasparente → Nascosto">
+      <span class="dock-color-dot" style="background:var(--pop-circulatory);"></span>
+      <span class="dock-title">Vasi</span>
+      <span class="dock-state-badge">ON</span>
+    </button>
+    <button class="bento-dock-btn state-100" data-sys="nervous" title="Nervi — clicca per cambiare: Visibile → Trasparente → Nascosto">
+      <span class="dock-color-dot" style="background:var(--pop-nervous);"></span>
+      <span class="dock-title">Nervi</span>
+      <span class="dock-state-badge">ON</span>
+    </button>
+    <button class="bento-dock-btn state-100" data-sys="visceral" title="Organi — clicca per cambiare: Visibile → Trasparente → Nascosto">
+      <span class="dock-color-dot" style="background:var(--pop-visceral);"></span>
+      <span class="dock-title">Organi</span>
+      <span class="dock-state-badge">ON</span>
+    </button>
+
+    <div class="dock-divider"></div>
+
+    <!-- Trigger Filtri Extra (Popover posizionato fixed a livello body, mai tagliato!) -->
+    <button class="bento-dock-btn dock-extra-trigger" id="btn-dock-extra" title="Strutture aggiuntive: Fasce, Origini/Inserzioni, Linfatico">
+      <span>Filtri</span>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+  </nav>
+
+  <!-- Popover Filtri Extra (fixed a livello root: zero overflow clipping!) -->
+  <div class="dock-extra-popover body-only-ui" id="dock-extra-popover">
+    <button id="btn-quick-toggle-fascia" class="popover-toggle-row">
+      <span>Fasce Connettivali</span>
+      <strong class="toggle-state">OFF</strong>
+    </button>
+    <button id="btn-quick-toggle-oi" class="popover-toggle-row">
+      <span>Origini & Inserzioni</span>
+      <strong class="toggle-state">OFF</strong>
+    </button>
+    <button id="btn-quick-toggle-lymphatic" class="popover-toggle-row">
+      <span>Sistema Linfatico</span>
+      <strong class="toggle-state">OFF</strong>
+    </button>
+  </div>
+
+  <!-- ======================================================================
+       DOCK INFERIORE — MODALITÀ STUDIO CRANIO (Esploso, Colori, Suture, Tagli)
+       ====================================================================== -->
+  <nav id="skull-controls-dock" class="skull-dock-container skull-only-ui" aria-label="Controlli Studio Cranio">
+    <button class="skull-dock-btn active" id="btn-skull-colors" title="Colora ogni osso del cranio con un colore didattico distinto">
+      <span class="dock-color-dot" style="background:linear-gradient(135deg,#F59E0B,#38BDF8,#A855F7);"></span>
+      <span>Colori Ossa</span>
+    </button>
+
+    <button class="skull-dock-btn" id="btn-skull-sutures-all" title="Evidenzia le principali suture direttamente sul modello 3D">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12h3l2-4 3 8 2-4h6"/></svg>
+      <span>Linee Suture</span>
+    </button>
+
+    <div class="dock-divider"></div>
+
+    <!-- Slider Esploso Cranico Interattivo -->
+    <div class="skull-explode-control" title="Separa le ossa del cranio per osservare incastri e suture profonde">
+      <span class="explode-label">Esplodi</span>
+      <input type="range" id="skull-explode-slider" min="0" max="100" value="0" step="1">
+      <span class="explode-val" id="skull-explode-val">0%</span>
+    </div>
+
+    <div class="dock-divider"></div>
+
+    <button class="skull-dock-btn" id="btn-skull-calvaria" title="Rimuovi la calotta per osservare le Fosse Craniche interne">
+      <span>Apri Calotta</span>
+    </button>
+    <button class="skull-dock-btn" id="btn-skull-sagittal" title="Sezione sagittale per osservare setto nasale, vomere ed etmoide">
+      <span>Sagittale</span>
+    </button>
+    <button class="skull-dock-btn active" id="btn-skull-teeth" title="Mostra o nascondi le arcate dentarie">
+      <span>Denti</span>
+    </button>
+    <button class="skull-dock-btn subtle" id="btn-skull-reset" title="Ripristina la vista del cranio">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+    </button>
+  </nav>
+
+  <!-- ======================================================================
+       DRAWER LATERALE SINISTRO (Menu Pulito)
+       ====================================================================== -->
+  <aside id="sidebar-left" class="bento-drawer-left">
+    <div class="drawer-header">
+      <div class="drawer-header-title">
+        <span class="drawer-title-text">Menu & Navigazione</span>
+      </div>
+      <button class="bento-close-btn small" id="btn-close-sidebar" title="Chiudi menu">✕</button>
+    </div>
+
+    <!-- Banner Accesso Rapido Studio Cranio -->
+    <div class="drawer-section">
+      <button class="drawer-feature-card" id="btn-drawer-skull-studio">
+        <div class="feature-card-badge">Sezione Dedicata</div>
+        <div class="feature-card-title">Studio del Cranio</div>
+        <div class="feature-card-desc">18 suture interattive, rapporti tra le 22 ossa, esploso 3D e punti craniometrici.</div>
+      </button>
+    </div>
+
+    <!-- Regioni Topografiche -->
+    <div class="drawer-section">
+      <div class="drawer-section-title">Regioni Topografiche</div>
+      <div class="drawer-regions-grid">
+        <button class="drawer-region-card active" data-region="all"><span class="region-label">Corpo Intero</span></button>
+        <button class="drawer-region-card" data-region="Head"><span class="region-label">Testa e Collo</span></button>
+        <button class="drawer-region-card" data-region="Thorax"><span class="region-label">Torace</span></button>
+        <button class="drawer-region-card" data-region="Abdomen"><span class="region-label">Addome e Pelvi</span></button>
+        <button class="drawer-region-card" data-region="Upper Limb"><span class="region-label">Arto Superiore</span></button>
+        <button class="drawer-region-card" data-region="Lower Limb"><span class="region-label">Arto Inferiore</span></button>
+      </div>
+    </div>
+
+    <!-- Strutture Extra -->
+    <div class="drawer-section">
+      <div class="drawer-section-title">Livelli Aggiuntivi</div>
+      <div class="drawer-toggles-grid">
+        <button id="btn-drawer-toggle-fascia" class="drawer-toggle-btn">
+          <div class="toggle-info">
+            <span class="toggle-name">Fasce Connettivali</span>
+            <span class="toggle-status">Nascoste (OFF)</span>
+          </div>
+          <span class="switch-pill"></span>
+        </button>
+        <button id="btn-drawer-toggle-oi" class="drawer-toggle-btn">
+          <div class="toggle-info">
+            <span class="toggle-name">Origini & Inserzioni</span>
+            <span class="toggle-status">Nascoste (OFF)</span>
+          </div>
+          <span class="switch-pill"></span>
+        </button>
+        <button id="btn-drawer-toggle-lymphatic" class="drawer-toggle-btn">
+          <div class="toggle-info">
+            <span class="toggle-name">Sistema Linfatico</span>
+            <span class="toggle-status">Nascosto (OFF)</span>
+          </div>
+          <span class="switch-pill"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Indice Strutture Sistema Attivo -->
+    <div class="drawer-section">
+      <div class="drawer-section-title">Indice Rapido Strutture</div>
+      <div id="drawer-system-hierarchy" class="drawer-hierarchy-list">
+        <div class="hierarchy-placeholder">Caricamento indice strutture...</div>
+      </div>
+    </div>
+
+    <!-- Prestazioni & Comandi -->
+    <div class="drawer-section">
+      <div class="drawer-section-title">Comandi & Prestazioni</div>
+      <div class="drawer-shortcuts-list">
+        <div class="shortcut-item"><span class="shortcut-key">Click</span><span class="shortcut-desc">Seleziona struttura</span></div>
+        <div class="shortcut-item"><span class="shortcut-key">Doppio Click</span><span class="shortcut-desc">Isola organo / parte</span></div>
+        <div class="shortcut-item"><span class="shortcut-key">Trascina</span><span class="shortcut-desc">Ruota modello 3D</span></div>
+        <div class="shortcut-item"><span class="shortcut-key">2 Dita / Dx</span><span class="shortcut-desc">Sposta inquadratura</span></div>
+        <div class="shortcut-item"><span class="shortcut-key">Esc</span><span class="shortcut-desc">Chiudi / Deseleziona</span></div>
+      </div>
+      <div class="drawer-perf-row">
+        <button class="drawer-mini-action" id="btn-toggle-eco">Risparmio Batteria (30 FPS)</button>
+        <button class="drawer-mini-action" id="btn-toggle-fps-hud">Mostra FPS</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ======================================================================
+       PANNELLO DESTRO — STUDIO DEL CRANIO (Suture, Ossa & Rapporti, Punti)
+       ====================================================================== -->
+  <aside id="skull-studio-panel" class="bento-panel-dark skull-panel skull-only-ui" aria-label="Pannello Studio del Cranio">
+    <div class="skull-panel-header">
+      <div>
+        <div class="skull-panel-eyebrow">Osteologia Cranica</div>
+        <h2 class="skull-panel-heading">Studio del Cranio</h2>
+      </div>
+      <button class="skull-exit-btn" id="btn-exit-skull-panel" title="Torna all'Atlante Completo">Corpo Intero</button>
+    </div>
+
+    <!-- 3 Tab Chiare -->
+    <div class="skull-tabs" role="tablist">
+      <button class="skull-tab-btn active" data-skull-tab="sutures" role="tab">Suture (18)</button>
+      <button class="skull-tab-btn" data-skull-tab="bones" role="tab">Ossa (22)</button>
+      <button class="skull-tab-btn" data-skull-tab="points" role="tab">Punti (8)</button>
+    </div>
+
+    <!-- Card di Dettaglio Contestuale (Sutura / Osso & Rapporti / Punto) -->
+    <div id="skull-detail-card" class="skull-detail-card"></div>
+
+    <!-- Filtro Rapido Lista Cranio -->
+    <div class="skull-filter-wrap">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" id="skull-filter-input" class="skull-filter-input" placeholder="Filtra suture, ossa o punti..." autocomplete="off">
+    </div>
+
+    <!-- Elenco Interattivo -->
+    <div id="skull-list-container" class="skull-list-container"></div>
+  </aside>
+
+  <!-- ======================================================================
+       PANNELLO DESTRO — ISPEZIONE STRUTTURA (Modalità Corpo Intero)
+       ====================================================================== -->
+  <aside id="inspection-panel" class="bento-panel-dark body-only-ui">
+    <nav id="anatomical-breadcrumb" class="bento-breadcrumb-panel">
+      <button class="breadcrumb-pill root active" data-level="root">Corpo Intero</button>
+    </nav>
+
+    <!-- Hero Card -->
+    <div class="bento-hero-card" id="panel-hero-card">
+      <div class="bento-hero-top">
+        <div class="bento-hero-badges">
+          <span class="bento-pill-badge badge-system" id="panel-badge-system">Scheletrico</span>
+          <span class="bento-pill-badge badge-region" id="panel-badge-region">Arto Inferiore</span>
+        </div>
+        <button class="bento-close-btn" id="btn-close-panel" title="Chiudi scheda">✕</button>
+      </div>
+      <h2 class="bento-title-it" id="panel-title-it">Struttura Anatomica</h2>
+      <div class="bento-title-la" id="panel-title-la">Terminus anatomicus</div>
+      <p class="bento-hero-summary" id="panel-hero-summary">Inquadramento topografico e clinico essenziale della struttura.</p>
+    </div>
+
+    <!-- Controllo Contestuale "Apri Cavità Interne" -->
+    <div id="hollow-organ-controls" class="hollow-organ-box" style="display: none;">
+      <button id="btn-toggle-cavity" class="bento-action-btn cavity-btn" title="Sfuma le pareti esterne per osservare le cavità interne">
+        <span class="btn-label">Cavità Interne: <strong id="cavity-state-label">Chiuso (100%)</strong></span>
+      </button>
+    </div>
+
+    <!-- Azioni Rapide (4 tasti chiari: Isola, Ghost, Nascondi, Focus) -->
+    <div class="bento-actions-grid four-cols">
+      <button class="bento-action-btn" id="btn-action-isolate" title="Isola questa struttura">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="btn-label">Isola</span>
+      </button>
+      <button class="bento-action-btn" id="btn-action-ghost" title="Rendi trasparente il resto">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/></svg>
+        <span class="btn-label">Ghost</span>
+      </button>
+      <button class="bento-action-btn" id="btn-action-hide" title="Nascondi questa struttura">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M1 1l22 22"/></svg>
+        <span class="btn-label">Nascondi</span>
+      </button>
+      <button class="bento-action-btn" id="btn-action-focus" title="Centra telecamera">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="btn-label">Focus</span>
+      </button>
+    </div>
+
+    <!-- Gerarchia d'Organo -->
+    <div id="organ-isolation-box" class="bento-card organ-isolation-box" style="display: none;">
+      <div class="bento-card-header">
+        <span class="card-title" id="organ-box-title">Organo</span>
+      </div>
+      <div class="organ-isolation-actions">
+        <button id="btn-isolate-whole-organ" class="bento-subaction-btn active">Intero Organo</button>
+        <button id="btn-isolate-subpart" class="bento-subaction-btn">Singola Parte</button>
+      </div>
+    </div>
+
+    <!-- Sovrapposizione Sistemi su Struttura Isolata -->
+    <div id="isolated-overlays-box" class="bento-card isolated-overlays-box" style="display: none;">
+      <div class="bento-card-header">
+        <span class="card-title">Sovrapponi Sistemi (Rapporti)</span>
+      </div>
+      <p class="overlays-hint">Attiva un sistema per studiarne il decorso attorno alla struttura isolata:</p>
+      <div class="overlays-pills-grid">
+        <button class="overlay-sys-pill" data-overlay="cardiovascular"><span class="pill-dot" style="background:#EF4444;"></span><span>Vasi</span></button>
+        <button class="overlay-sys-pill" data-overlay="nervous"><span class="pill-dot" style="background:#3B82F6;"></span><span>Nervi</span></button>
+        <button class="overlay-sys-pill" data-overlay="lymphatic"><span class="pill-dot" style="background:#10B981;"></span><span>Linfatici</span></button>
+        <button class="overlay-sys-pill" data-overlay="skeletal"><span class="pill-dot" style="background:#F59E0B;"></span><span>Scheletro</span></button>
+        <button class="overlay-sys-pill" data-overlay="muscular"><span class="pill-dot" style="background:#F97316;"></span><span>Muscoli</span></button>
+      </div>
+    </div>
+
+    <!-- Muscle Origin / Insertion Card -->
+    <div class="bento-card muscle-attachment-card" id="muscle-attachment-card" style="display: none;">
+      <div class="bento-card-header">
+        <span class="card-title">Origini & Inserzioni 3D</span>
+      </div>
+      <button class="highlight-insertions-btn" id="btn-highlight-muscle-insertions">
+        Isola Origini & Inserzioni sullo Scheletro
+      </button>
+      <button class="exit-insertions-btn" id="btn-exit-muscle-insertions" style="display: none;">
+        ✕ Ripristina Vista Muscolare Completa
+      </button>
+      <div id="muscle-attachment-details" class="attachment-list"></div>
+    </div>
+
+    <!-- Punti di Repere Ossei -->
+    <div class="bento-card landmarks-card" id="landmarks-card" style="display: none;">
+      <div class="bento-card-header">
+        <span class="card-title">Rilievi & Reperi Ossei</span>
+        <span class="bento-counter-badge" id="landmarks-count">0 parti</span>
+      </div>
+      <div class="landmarks-subtitle">Tocca un rilievo per indicarlo sul modello 3D:</div>
+      <div class="landmarks-list" id="landmarks-list"></div>
+    </div>
+
+    <!-- Accordion Scheda Anatomica -->
+    <div class="bento-accordion-container" id="anastasi-accordion">
+      <div class="accordion-item" data-section="inquadramento">
+        <button class="accordion-header" type="button">
+          <span class="accordion-title">Inquadramento & Sede</span>
+          <span class="accordion-chevron">▾</span>
+        </button>
+        <div class="accordion-body" id="acc-body-inquadramento">Descrizione non disponibile.</div>
+      </div>
+
+      <div class="accordion-item" data-section="morfologia">
+        <button class="accordion-header" type="button">
+          <span class="accordion-title">Morfologia & Rilievi</span>
+          <span class="accordion-chevron">▾</span>
+        </button>
+        <div class="accordion-body" id="acc-body-morfologia">Descrizione morfologica in elaborazione.</div>
+      </div>
+
+      <div class="accordion-item" data-section="rapporti">
+        <button class="accordion-header" type="button">
+          <span class="accordion-title">Decorso & Rapporti</span>
+          <span class="accordion-chevron">▾</span>
+        </button>
+        <div class="accordion-body" id="acc-body-rapporti">Dettagli topografici e rapporti anatomici.</div>
+      </div>
+
+      <div class="accordion-item" data-section="inserzioni">
+        <button class="accordion-header" type="button">
+          <span class="accordion-title">Inserzioni & Rami</span>
+          <span class="accordion-chevron">▾</span>
+        </button>
+        <div class="accordion-body" id="acc-body-inserzioni">Rami collaterali o ancoraggi periostei.</div>
+      </div>
+
+      <div class="accordion-item" data-section="clinica">
+        <button class="accordion-header" type="button">
+          <span class="accordion-title">Rilevanza Clinica</span>
+          <span class="accordion-chevron">▾</span>
+        </button>
+        <div class="accordion-body" id="acc-body-clinica">Semeiotica e rilevanza clinica.</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Sezione Anatomica / Clipping Plane Panel -->
+  <div id="clipping-control-panel" class="bento-card clipping-panel" style="display:none;">
+    <div class="clipping-header">
+      <span class="clipping-title">Piano di Sezione</span>
+      <button class="bento-close-btn small" id="btn-close-clipping">✕</button>
+    </div>
+    <div class="clipping-presets">
+      <button class="clip-preset-btn active" data-plane="none">Nessuno</button>
+      <button class="clip-preset-btn" data-plane="axial">Assiale</button>
+      <button class="clip-preset-btn" data-plane="coronal">Coronale</button>
+      <button class="clip-preset-btn" data-plane="sagittal">Sagittale</button>
+      <button class="clip-preset-btn" data-plane="cardiac">Cardiaco</button>
+    </div>
+    <div class="clipping-slider-row" id="clipping-slider-container" style="display:none;">
+      <div class="slider-label-row">
+        <span>Profondità taglio</span>
+        <span id="clipping-value-label">50%</span>
+      </div>
+      <input type="range" id="clipping-slider" min="0" max="100" step="1" value="50">
+    </div>
+  </div>
+
+  <!-- Toolbar Strumenti Verticale a Sinistra (Solo Corpo Intero, con label tooltip) -->
+  <nav id="vertical-toolbar" class="vertical-tool-pill body-only-ui" aria-label="Strumenti 3D">
+    <button class="icon-btn active" id="tool-pointer" data-tooltip="Seleziona" title="Seleziona e ispeziona">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 7 18 3-7 7-3L3 3z"/></svg>
+    </button>
+    <button class="icon-btn" id="tool-scalpel" data-tooltip="Nascondi al tocco" title="Bisturi: tocca una struttura per nasconderla">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 4 6 6-12 12H2v-6L14 4z"/></svg>
+    </button>
+    <button class="icon-btn" id="tool-xray" data-tooltip="Trasparenza" title="Raggi X: tocca per rendere trasparente">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+    <button class="icon-btn" id="tool-clipping" data-tooltip="Piano di Sezione" title="Piani di taglio anatomici">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
+    </button>
+    <div class="tool-separator-horiz"></div>
+    <div class="layer-stepper-vertical" title="Dissezione a Strati Anatomici">
+      <button class="layer-stepper-btn" id="btn-layer-up" title="Aggiungi strato">+</button>
+      <div class="layer-stepper-info" id="layer-stepper-display">
+        <span class="layer-num" id="layer-step-num">6/6</span>
+      </div>
+      <button class="layer-stepper-btn" id="btn-layer-down" title="Rimuovi strato superficiale">−</button>
+    </div>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast">Notifica</div>
+
+  <!-- HUD Diagnostico (Nascosto di default per interfaccia pulita, attivabile dal menu) -->
+  <div id="perf-hud" class="perf-hud" style="display:none;" title="Clicca per commutare Risparmio Energetico (Eco 30 FPS / 60 FPS)">FPS: 60</div>
+
+  <!-- Tooltip Fluttuante Hover -->
+  <div id="hover-tooltip" class="hover-tooltip" style="display:none;"></div>
+
+  <!-- Tag Fluttuante Punto Craniometrico (Studio Cranio) -->
+  <div id="skull-point-tag" class="skull-point-tag" style="display:none;"></div>
+
+  <!-- Layer SVG Sovrapposto per Pin Reperi Ossei -->
+  <svg id="landmarks-svg-overlay" class="landmarks-svg-overlay"></svg>
+
+  <!-- Tag Fluttuante Punto di Repere -->
+  <div id="landmark-floating-tag" class="landmark-floating-tag" style="display:none;">Repere</div>
+
+  <!-- Contenitore Callout per Strutture Isolate -->
+  <div id="leader-callouts-container"></div>
+
+  <!-- Universal Bundled Engine -->
+  <script src="bundle.js"></script>
+</body>
+</html>

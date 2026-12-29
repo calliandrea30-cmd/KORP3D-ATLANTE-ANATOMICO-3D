@@ -1,0 +1,37 @@
+# OS & macOS
+.DS_Store
+._*
+*.swp
+
+# Dependencies
+node_modules/
+
+# Local Desktop / iOS / Blender / Textbook Archives (not needed for Web / GitHub Pages)
+LIBRI DI TESTO/
+Z-Anatomy/
+Z-Anatomy.zip
+Z-Biomechanics.7z
+Vesalio Studio.app/
+dist/
+build/
+scratch/
+ios_sdk_stubs/
+include_compat/
+scripts/
+src/
+*.blend
+*.ipa
+*.icns
+*.ico
+*.command
+TA2.csv
+Anatomy-shortcuts.py
+CheatSheet.png
+TO DO List
+run_mac.sh
+
+# Redundant JSON copies (web app loads preloaded .js bundles directly)
+app/data/structures.json
+app/data/landmarks_exact.json
+app/data/origins_insertions.json
+app/data/anastasi_indice_analitico.txt

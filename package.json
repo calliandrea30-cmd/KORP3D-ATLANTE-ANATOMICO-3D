@@ -1,0 +1,21 @@
+{
+  "name": "models-of-human-anatomy-master",
+  "version": "1.0.0",
+  "description": "This repository contains the Blender template of the Z-Anatomy Project.   It includes models derived from 'BodyParts3D' and definitions that heavily rely on Wikipedia.   It was made by Gauthier Kervyn (design, 3D, anatomy) and Marcin Zielinski (Python script).   This version is meant to be used as a navigable atlas within Blender. It is a template and requires the following installation to work properly.",
+  "main": "index.js",
+  "scripts": {
+    "build": "esbuild app/app.js --bundle --minify --format=iife --outfile=app/bundle.js",
+    "serve": "python3 -m http.server 8080 --directory app"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "three": "^0.185.1",
+    "three-mesh-bvh": "^0.9.18"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
