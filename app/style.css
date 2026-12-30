@@ -957,39 +957,221 @@ mark.highlighter-yellow {
   color: var(--text-muted);
 }
 
+/* Landmarks Card: Pulsanti Reperi Ossei Tattili e Chiara Affordance */
+.landmarks-card {
+  border-color: rgba(139, 92, 246, 0.28);
+  background: linear-gradient(180deg, rgba(139, 92, 246, 0.07) 0%, rgba(26, 26, 32, 0.92) 100%);
+}
+
+.landmarks-header {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.landmarks-header-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.landmarks-badge {
+  background: rgba(139, 92, 246, 0.22);
+  color: #DDD6FE;
+  font-weight: 700;
+}
+
+.landmark-pins-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.landmark-pins-toggle:hover {
+  background: rgba(139, 92, 246, 0.2);
+  border-color: rgba(167, 139, 250, 0.55);
+  color: #FFFFFF;
+}
+
+.landmark-pins-toggle.active {
+  background: #8B5CF6;
+  border-color: #C4B5FD;
+  color: #FFFFFF;
+  box-shadow: 0 0 12px rgba(139, 92, 246, 0.5);
+}
+
+.landmark-pins-toggle .pin-toggle-state {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.26);
+}
+
 .landmarks-subtitle {
   font-size: 12px;
-  color: var(--text-muted);
-  margin-bottom: 8px;
+  color: #B4B4C2;
+  margin-bottom: 9px;
+  line-height: 1.35;
+}
+
+.landmarks-filter-wrap {
+  margin-bottom: 9px;
+}
+
+.landmarks-filter-input {
+  width: 100%;
+  background: rgba(14, 14, 18, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9px;
+  padding: 7px 10px;
+  color: #FFFFFF;
+  font-size: 12px;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.landmarks-filter-input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.landmarks-filter-input:focus {
+  border-color: #A78BFA;
+  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.25);
 }
 
 .landmarks-list {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  max-height: 220px;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 290px;
   overflow-y: auto;
+  padding-right: 3px;
 }
 
-.landmark-pill-btn {
+.landmarks-empty {
+  padding: 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.landmark-item-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(139, 92, 246, 0.26);
+  border-radius: 11px;
+  padding: 9px 11px;
+  color: #F4F4F6;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.landmark-item-btn:hover {
+  background: rgba(139, 92, 246, 0.18);
+  border-color: #A78BFA;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.28);
+}
+
+.landmark-item-btn:active {
+  transform: translateY(0);
+}
+
+.landmark-item-btn.active {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.34), rgba(245, 158, 11, 0.16));
+  border-color: #FFD43B;
+  box-shadow: 0 0 0 1px rgba(255, 212, 59, 0.4), 0 6px 18px rgba(139, 92, 246, 0.35);
+}
+
+.landmark-btn-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  background: #1C1C22;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 10px;
-  padding: 6px 10px;
-  font-size: 12px;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: all 0.15s ease;
+  justify-content: center;
+  background: rgba(139, 92, 246, 0.22);
+  color: #DDD6FE;
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  transition: all 0.16s ease;
 }
 
-.landmark-pill-btn:hover {
-  background: var(--pop-landmarks);
+.landmark-item-btn:hover .landmark-btn-icon {
+  background: #8B5CF6;
   color: #FFFFFF;
-  border-color: var(--pop-landmarks);
-  transform: translateY(-1px);
+}
+
+.landmark-item-btn.active .landmark-btn-icon {
+  background: #FFD43B;
+  border-color: #FEF08A;
+  color: #111114;
+}
+
+.landmark-btn-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.landmark-item-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.landmark-item-la {
+  font-size: 11px;
+  font-style: italic;
+  color: #A1A1B0;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.landmark-btn-cta {
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #E2E8F0;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+
+.landmark-item-btn:hover .landmark-btn-cta {
+  background: #8B5CF6;
+  border-color: #C4B5FD;
+  color: #FFFFFF;
+}
+
+.landmark-item-btn.active .landmark-btn-cta {
+  background: #FFD43B;
+  border-color: #FEF08A;
+  color: #111114;
 }
 
 .highlight-insertions-btn {
@@ -1471,77 +1653,132 @@ mark.highlighter-yellow {
 .landmark-svg-pin {
   fill: #FFFFFF;
   stroke: #8B5CF6;
-  stroke-width: 2.5px;
+  stroke-width: 2.4px;
   filter: drop-shadow(0 0 5px rgba(139, 92, 246, 0.9));
   pointer-events: auto;
   cursor: pointer;
-  transition: transform 0.15s ease, stroke 0.15s ease;
+  transition: opacity 0.15s ease, stroke 0.15s ease;
 }
 
 .landmark-svg-pin:hover,
 .landmark-svg-pin.active {
-  stroke: #FFD43B;
+  fill: #FFD43B;
+  stroke: #FFFFFF;
   filter: drop-shadow(0 0 8px rgba(255, 212, 59, 1));
 }
 
 .landmark-svg-line {
   fill: none;
-  stroke: rgba(139, 92, 246, 0.85);
+  stroke: rgba(167, 139, 250, 0.88);
   stroke-width: 1.5px;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.landmark-floating-tag {
-  position: absolute;
-  top: 0;
-  left: 0;
-  will-change: transform;
-  z-index: 80;
-  background: rgba(22, 22, 26, 0.94);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid var(--pop-landmarks);
-  border-radius: 8px;
-  padding: 4px 10px;
-  color: #FFFFFF;
-  font-size: 11.5px;
-  font-weight: 600;
-  box-shadow: 0 4px 16px rgba(139, 92, 246, 0.4);
-  pointer-events: none;
-  display: none;
+/* Pin SVG attivo (oro + viola ad altissima leggibilità, sempre agganciato al punto 3D) */
+.active-landmark-svg-line {
+  fill: none;
+  stroke: #FFD43B;
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 5px rgba(255, 212, 59, 0.75));
 }
 
-/* Callout pill compatto per strutture isolate (solo nome italiano, zero clutter) */
+.active-landmark-svg-ring {
+  fill: rgba(139, 92, 246, 0.25);
+  stroke: #FFD43B;
+  stroke-width: 2px;
+  filter: drop-shadow(0 0 6px rgba(255, 212, 59, 0.85));
+}
+
+.active-landmark-svg-dot {
+  fill: #FFD43B;
+  stroke: #111114;
+  stroke-width: 1.5px;
+}
+
+.landmark-floating-tag {
+  position: fixed;
+  top: 0;
+  left: 0;
+  will-change: transform;
+  z-index: 84;
+  display: none;
+  align-items: center;
+  gap: 7px;
+  background: rgba(17, 17, 22, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid #FFD43B;
+  border-radius: 10px;
+  padding: 6px 12px;
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.15px;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.65), 0 0 14px rgba(255, 212, 59, 0.25);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.landmark-floating-tag .tag-pin-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #FFD43B;
+  box-shadow: 0 0 8px rgba(255, 212, 59, 0.95);
+  flex-shrink: 0;
+}
+
+/* Callout pill compatto per Pin 3D sull'osso */
 .leader-callout-pill {
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
   will-change: transform;
   z-index: 80;
-  background: rgba(22, 22, 26, 0.94);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(20, 20, 26, 0.94);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(139, 92, 246, 0.5);
-  border-radius: 8px;
+  border: 1px solid rgba(167, 139, 250, 0.55);
+  border-radius: 9px;
   padding: 4px 10px;
   color: #FFFFFF;
+  font-family: var(--font-display);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.2px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  letter-spacing: 0.15px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
   cursor: pointer;
   white-space: nowrap;
   pointer-events: auto;
-  transition: opacity 0.2s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: opacity 0.18s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.leader-callout-pill .callout-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #A78BFA;
+  flex-shrink: 0;
 }
 
 .leader-callout-pill:hover,
 .leader-callout-pill.active {
   background: #8B5CF6;
-  border-color: #A78BFA;
+  border-color: #FFD43B;
   color: #FFFFFF;
-  box-shadow: 0 4px 16px rgba(139, 92, 246, 0.6);
+  box-shadow: 0 4px 18px rgba(139, 92, 246, 0.65);
+}
+
+.leader-callout-pill:hover .callout-dot,
+.leader-callout-pill.active .callout-dot {
+  background: #FFD43B;
 }
 
 /* HUD Diagnostico Prestazioni in Tempo Reale (60 FPS, Calls, Triangoli, Idle GPU Sleep, Eco Mode) */

@@ -67,7 +67,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 
   <!-- Preloaded In-Memory Data for Zero-CORS & Fast Offline/Web Loading -->
   <script src="data/structures.js"></script>
@@ -579,11 +579,21 @@
 
     <!-- Punti di Repere Ossei -->
     <div class="bento-card landmarks-card" id="landmarks-card" style="display: none;">
-      <div class="bento-card-header">
-        <span class="card-title">Rilievi & Reperi Ossei</span>
-        <span class="bento-counter-badge" id="landmarks-count">0 parti</span>
+      <div class="bento-card-header landmarks-header">
+        <div class="landmarks-header-title">
+          <span class="card-title">Rilievi &amp; Reperi Ossei</span>
+          <span class="bento-counter-badge landmarks-badge" id="landmarks-count">0 reperi</span>
+        </div>
+        <button type="button" class="landmark-pins-toggle" id="btn-toggle-bone-pins" aria-pressed="false" title="Mostra o nascondi tutti i pin dei reperi direttamente sull'osso 3D">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.4 7 11.5 7.3 11.8a1 1 0 0 0 1.4 0C13 21.5 20 15.4 20 10a8 8 0 0 0-8-8Z"/></svg>
+          <span>Pin 3D</span>
+          <strong class="pin-toggle-state">OFF</strong>
+        </button>
       </div>
-      <div class="landmarks-subtitle">Tocca un rilievo per indicarlo sul modello 3D:</div>
+      <div class="landmarks-subtitle">Clicca un pulsante per evidenziare e inquadrare il repere sul modello 3D:</div>
+      <div class="landmarks-filter-wrap" id="landmarks-filter-wrap" style="display: none;">
+        <input type="search" id="landmarks-filter-input" class="landmarks-filter-input" placeholder="Filtra rilievi (es. trocantere, forame, condilo)..." autocomplete="off">
+      </div>
       <div class="landmarks-list" id="landmarks-list"></div>
     </div>
 
@@ -692,8 +702,11 @@
   <!-- Tag Fluttuante Punto Craniometrico (Studio Cranio) -->
   <div id="skull-point-tag" class="skull-point-tag" style="display:none;"></div>
 
-  <!-- Layer SVG Sovrapposto per Pin Reperi Ossei -->
-  <svg id="landmarks-svg-overlay" class="landmarks-svg-overlay"></svg>
+  <!-- Layer SVG Sovrapposto per Pin Reperi Ossei (gruppi separati: multi-pin vs repere attivo) -->
+  <svg id="landmarks-svg-overlay" class="landmarks-svg-overlay">
+    <g id="isolated-landmarks-svg-group"></g>
+    <g id="active-landmark-svg-group" style="display:none;"></g>
+  </svg>
 
   <!-- Tag Fluttuante Punto di Repere -->
   <div id="landmark-floating-tag" class="landmark-floating-tag" style="display:none;">Repere</div>
@@ -934,7 +947,7 @@
   </div>
 
   <!-- Universal Bundled Engine -->
-  <script src="bundle.js?v=6"></script>
+  <script src="bundle.js?v=7"></script>
   <noscript>
     <main style="max-width:760px;margin:40px auto;padding:24px;color:#F8FAFC;font-family:Inter,sans-serif;">
       <h1>Vesalio Studio — Atlante Anatomico 3D Online Gratuito</h1>

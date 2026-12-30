@@ -5,7 +5,7 @@
 // - API Wikipedia: Network-First (non blocca mai se offline)
 // ============================================================================
 
-const CORE_CACHE = 'vesalio-core-v6';
+const CORE_CACHE = 'vesalio-core-v7';
 const MODELS_CACHE = 'vesalio-models-v1';
 
 const CORE_ASSETS = [

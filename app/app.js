@@ -779,6 +779,8 @@ const landmarkZoneUniforms = {
 };
 
 function injectSurfaceZoneShader(material) {
+  if (!material) return;
+  material.customProgramCacheKey = () => 'vesalio-landmark-zone-v2';
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uLandmarkCenter = landmarkZoneUniforms.uLandmarkCenter;
     shader.uniforms.uLandmarkRadius = landmarkZoneUniforms.uLandmarkRadius;
@@ -806,7 +808,7 @@ function injectSurfaceZoneShader(material) {
        if (uLandmarkIntensity > 0.001) {
          float dist = distance(vWorldPosition, uLandmarkCenter);
          if (dist < uLandmarkRadius) {
-           float factor = 1.0 - smoothstep(uLandmarkRadius * 0.35, uLandmarkRadius, dist);
+           float factor = 1.0 - smoothstep(uLandmarkRadius * 0.25, uLandmarkRadius, dist);
            gl_FragColor.rgb = mix(gl_FragColor.rgb, uLandmarkZoneColor, factor * uLandmarkIntensity);
          }
        }`
@@ -814,23 +816,24 @@ function injectSurfaceZoneShader(material) {
   };
 }
 
-function setSurfaceZoneHighlight(coord, landmarkName = '') {
+function setSurfaceZoneHighlight(coord, landmarkName = '', boneDiagLength = 0.25) {
   if (!coord) {
     landmarkZoneUniforms.uLandmarkIntensity.value = 0.0;
     return;
   }
   landmarkZoneUniforms.uLandmarkCenter.value.copy(coord);
 
+  const scaleBase = THREE.MathUtils.clamp((boneDiagLength || 0.25) * 0.085, 0.007, 0.036);
   const low = (landmarkName || '').toLowerCase();
-  if (low.includes('trochanter') || low.includes('fossa') || low.includes('sulcus') || low.includes('crest') || low.includes('line') || low.includes('head') || low.includes('condyle')) {
-    landmarkZoneUniforms.uLandmarkRadius.value = 0.055;
-  } else if (low.includes('foramen') || low.includes('spine') || low.includes('tubercle') || low.includes('canal')) {
-    landmarkZoneUniforms.uLandmarkRadius.value = 0.020;
+  if (low.includes('trochanter') || low.includes('trocanter') || low.includes('fossa') || low.includes('sulcus') || low.includes('solco') || low.includes('crest') || low.includes('cresta') || low.includes('head') || low.includes('testa') || low.includes('condyl') || low.includes('condil')) {
+    landmarkZoneUniforms.uLandmarkRadius.value = Math.min(0.042, scaleBase * 1.28);
+  } else if (low.includes('foramen') || low.includes('foro') || low.includes('spine') || low.includes('spina') || low.includes('tubercle') || low.includes('tubercol') || low.includes('canal') || low.includes('process')) {
+    landmarkZoneUniforms.uLandmarkRadius.value = Math.max(0.006, scaleBase * 0.72);
   } else {
-    landmarkZoneUniforms.uLandmarkRadius.value = 0.035;
+    landmarkZoneUniforms.uLandmarkRadius.value = scaleBase;
   }
 
-  landmarkZoneUniforms.uLandmarkIntensity.value = 0.85;
+  landmarkZoneUniforms.uLandmarkIntensity.value = 0.88;
 }
 
 // --- CONDIVISIONE MATERIALI BASE PER SISTEMA (ZERO CLONAZIONI INUTILI, 60 FPS) ---
@@ -2175,6 +2178,8 @@ function onWindowResize() {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  _forceLabelUpdate = true;
+  if (state.activeLandmarkCoord) updateLandmarkFloatingTag();
   wakeRenderLoop(20);
 }
 
@@ -2299,8 +2304,11 @@ function selectStructure(struct, customTitle = null, customDesc = null) {
     mesh.visible = true;
     const baseMat = state.meshSharedBaseMaterial.get(mesh) || mesh.material;
     const selMat = baseMat.clone();
+    if ((struct.system || mesh.userData?.system) === 'skeletal') {
+      injectSurfaceZoneShader(selMat);
+    }
     selMat.emissive.setHex(0xFFB703);
-    selMat.emissiveIntensity = 0.35;
+    selMat.emissiveIntensity = 0.28;
     mesh.material = selMat;
     state.selectedMeshClones.set(mesh, selMat);
   });
@@ -2343,8 +2351,11 @@ function selectObject(mesh) {
 
   const baseMat = state.meshSharedBaseMaterial.get(mesh) || mesh.material;
   const selMat = baseMat.clone();
+  if ((fallbackStruct.system || mesh.userData?.system) === 'skeletal') {
+    injectSurfaceZoneShader(selMat);
+  }
   selMat.emissive.setHex(0xFFB703);
-  selMat.emissiveIntensity = 0.35;
+  selMat.emissiveIntensity = 0.28;
   mesh.material = selMat;
   state.selectedMeshClones.set(mesh, selMat);
 
@@ -3214,10 +3225,52 @@ function clearClippingPlanes() {
   }
 }
 
-// --- MODULO 3: SNAP-TO-SURFACE MILLIMETRICO DEI 1.228 REPERI OSSEI (BUG 2) ---
-const landmarkSnapCache = new Map();
+// --- MODULO 3: MOTORE MILLIMETRICO REPERI OSSEI (ALLINEAMENTO + BVH SNAP + PIN 3D) ---
+const boneLandmarksCache = new Map(); // uuid -> { items: [...], box, center, size, diag }
+let _landmarksExactIndex = null;
 
-function getExactSnappedLandmarkPoint(rawCoord, boneMesh) {
+function normBoneKey(str) {
+  return (str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+const LANDMARK_NAME_FIXES = {
+  'lateral lip of linea apera': 'Labbro laterale della linea aspra',
+  'medial lip of linea apera': 'Labbro mediale della linea aspra',
+  'lateral lip of linea aspera': 'Labbro laterale della linea aspra',
+  'medial lip of linea aspera': 'Labbro mediale della linea aspra'
+};
+
+function cleanLandmarkDisplayName(str) {
+  if (!str) return '';
+  let s = String(str).trim();
+  // Rimuove parentesi esterne superflue tipo "(Terzo trocantere)" -> "Terzo trocantere"
+  if (s.startsWith('(') && s.endsWith(')') && s.indexOf('(', 1) === -1) {
+    s = s.slice(1, -1).trim();
+  }
+  const fixed = LANDMARK_NAME_FIXES[s.toLowerCase()];
+  return fixed || s;
+}
+
+function getLandmarksExactIndex() {
+  if (_landmarksExactIndex) return _landmarksExactIndex;
+  _landmarksExactIndex = new Map();
+  const exactDB = window.LANDMARKS_EXACT;
+  if (!exactDB) return _landmarksExactIndex;
+  for (const key in exactDB) {
+    if (!Array.isArray(exactDB[key])) continue;
+    _landmarksExactIndex.set(normBoneKey(key), { key, list: exactDB[key] });
+  }
+  return _landmarksExactIndex;
+}
+
+function distPointToBox3(pt, box) {
+  const dx = Math.max(box.min.x - pt.x, 0, pt.x - box.max.x);
+  const dy = Math.max(box.min.y - pt.y, 0, pt.y - box.max.y);
+  const dz = Math.max(box.min.z - pt.z, 0, pt.z - box.max.z);
+  return Math.sqrt(dx * dx + dy * dy + dz * dz);
+}
+
+function getExactSnappedLandmarkPoint(rawCoord, boneMesh, boneCenter = null) {
   if (!boneMesh || !boneMesh.geometry) {
     return {
       contact: rawCoord.clone(),
@@ -3233,29 +3286,51 @@ function getExactSnappedLandmarkPoint(rawCoord, boneMesh) {
   let exactWorldNormal = new THREE.Vector3(0, 1, 0);
 
   if (boneMesh.geometry.boundsTree) {
-    const hitTarget = new THREE.Vector3();
-    const hitNormal = new THREE.Vector3();
-    const hit = boneMesh.geometry.boundsTree.closestPointToPoint(localPt, hitTarget, hitNormal);
+    // Firma corretta three-mesh-bvh: closestPointToPoint(point, targetObj)
+    const hitTarget = { point: new THREE.Vector3(), distance: Infinity, faceIndex: 0 };
+    const hit = boneMesh.geometry.boundsTree.closestPointToPoint(localPt, hitTarget);
 
-    if (hit) {
-      const snappedLocal = (hit.point) ? hit.point.clone() : hitTarget.clone();
-      exactWorldPt = boneMesh.localToWorld(snappedLocal);
+    if (hit && hit.point) {
+      exactWorldPt = boneMesh.localToWorld(hit.point.clone());
 
-      if (hitNormal.lengthSq() > 0.001) {
-        exactWorldNormal = hitNormal.clone().transformDirection(boneMesh.matrixWorld).normalize();
-      } else if (hit.faceIndex !== undefined) {
+      let normalFound = false;
+      if (typeof hit.faceIndex === 'number' && hit.faceIndex >= 0) {
         const indexAttr = boneMesh.geometry.index;
         const posAttr = boneMesh.geometry.attributes.position;
-        const i0 = indexAttr ? indexAttr.getX(hit.faceIndex * 3) : hit.faceIndex * 3;
-        const i1 = indexAttr ? indexAttr.getX(hit.faceIndex * 3 + 1) : hit.faceIndex * 3 + 1;
-        const i2 = indexAttr ? indexAttr.getX(hit.faceIndex * 3 + 2) : hit.faceIndex * 3 + 2;
-        const vA = new THREE.Vector3().fromBufferAttribute(posAttr, i0);
-        const vB = new THREE.Vector3().fromBufferAttribute(posAttr, i1);
-        const vC = new THREE.Vector3().fromBufferAttribute(posAttr, i2);
-        new THREE.Triangle(vA, vB, vC).getNormal(exactWorldNormal);
-        exactWorldNormal.transformDirection(boneMesh.matrixWorld).normalize();
+        if (posAttr) {
+          const baseIdx = hit.faceIndex * 3;
+          const i0 = indexAttr ? indexAttr.getX(baseIdx) : baseIdx;
+          const i1 = indexAttr ? indexAttr.getX(baseIdx + 1) : baseIdx + 1;
+          const i2 = indexAttr ? indexAttr.getX(baseIdx + 2) : baseIdx + 2;
+          if (i0 < posAttr.count && i1 < posAttr.count && i2 < posAttr.count) {
+            const vA = new THREE.Vector3().fromBufferAttribute(posAttr, i0);
+            const vB = new THREE.Vector3().fromBufferAttribute(posAttr, i1);
+            const vC = new THREE.Vector3().fromBufferAttribute(posAttr, i2);
+            const triNormal = new THREE.Vector3();
+            new THREE.Triangle(vA, vB, vC).getNormal(triNormal);
+            if (triNormal.lengthSq() > 1e-8) {
+              exactWorldNormal.copy(triNormal).transformDirection(boneMesh.matrixWorld).normalize();
+              normalFound = true;
+            }
+          }
+        }
+      }
+
+      if (boneCenter) {
+        const radial = exactWorldPt.clone().sub(boneCenter);
+        if (radial.lengthSq() > 1e-8) {
+          radial.normalize();
+          if (!normalFound) {
+            exactWorldNormal.copy(radial);
+          } else if (exactWorldNormal.dot(radial) < -0.1) {
+            exactWorldNormal.negate();
+          }
+        }
       }
     }
+  } else if (boneCenter) {
+    const radial = exactWorldPt.clone().sub(boneCenter);
+    if (radial.lengthSq() > 1e-8) exactWorldNormal.copy(radial).normalize();
   }
 
   return {
@@ -3265,50 +3340,258 @@ function getExactSnappedLandmarkPoint(rawCoord, boneMesh) {
 }
 
 function snapLandmarksToBoneSurfaces() {
-  const exactDB = window.LANDMARKS_EXACT;
-  if (!exactDB) return;
+  // Invalidazione cache al caricamento completo dello scheletro: i reperi vengono
+  // risolti e allineati on-demand per ciascuna specifica mesh (sinistra/destra) in < 2ms.
+  boneLandmarksCache.clear();
+  _landmarksExactIndex = null;
+}
 
-  const skeletalGroup = systemGroups['skeletal'];
-  if (!skeletalGroup) return;
+function lookupRawLandmarksEntry(struct) {
+  const idx = getLandmarksExactIndex();
+  const rawId = (struct.id || '').toLowerCase();
+  const cleanSpaced = rawId.replace(/_/g, ' ').replace(/\.[a-z]$/i, '').trim();
+  const normFull = normBoneKey(rawId);
+  const normBase = normBoneKey(cleanSpaced);
+  const meshNameNorm = struct.meshes?.[0]?.name ? normBoneKey(struct.meshes[0].name) : '';
 
-  const boneMeshMap = new Map();
-  skeletalGroup.traverse(child => {
-    if (child.isMesh && child.geometry && child.geometry.boundsTree) {
-      const cleanName = child.name.toLowerCase().replace(/_/g, ' ').replace(/\.[a-z]$/i, '').trim();
-      boneMeshMap.set(cleanName, child);
-      boneMeshMap.set(child.name.toLowerCase(), child);
-    }
-  });
+  const directCandidates = [
+    normFull,
+    meshNameNorm,
+    normBase + 'r',
+    normBase + 'l',
+    normBase
+  ].filter(Boolean);
 
-  for (const boneKey in exactDB) {
-    const list = exactDB[boneKey];
-    if (!Array.isArray(list)) continue;
-
-    let boneMesh = boneMeshMap.get(boneKey.toLowerCase()) ||
-                   boneMeshMap.get(boneKey.toLowerCase().replace(/\.[a-z]$/i, ''));
-    if (!boneMesh) {
-      for (const [k, m] of boneMeshMap.entries()) {
-        if (boneKey.toLowerCase().includes(k) || k.includes(boneKey.toLowerCase())) {
-          boneMesh = m;
-          break;
-        }
-      }
-    }
-
-    if (boneMesh && boneMesh.geometry.boundsTree) {
-      list.forEach(lm => {
-        if (!lm.contact) return;
-        const worldRaw = new THREE.Vector3(lm.contact[0], lm.contact[1], lm.contact[2]);
-        const snapped = getExactSnappedLandmarkPoint(worldRaw, boneMesh);
-
-        landmarkSnapCache.set(lm.id, {
-          contact: snapped.contact,
-          normal: snapped.normal,
-          parentMesh: boneMesh
-        });
-      });
+  for (const cand of directCandidates) {
+    if (idx.has(cand)) {
+      return { entry: idx.get(cand), isTemplate: false };
     }
   }
+
+  // Template coerenti per coste (es. 1a-12a costa -> sixth rib.r) e vertebre tipiche
+  if (cleanSpaced.includes('rib') && !cleanSpaced.includes('cartilage') && idx.has(normBoneKey('sixth rib.r'))) {
+    return { entry: idx.get(normBoneKey('sixth rib.r')), isTemplate: true };
+  }
+  if (/vertebra\s+t\d+/i.test(cleanSpaced) && idx.has(normBoneKey('vertebra t8'))) {
+    return { entry: idx.get(normBoneKey('vertebra t8')), isTemplate: true };
+  }
+  if (/vertebra\s+l\d+/i.test(cleanSpaced) && idx.has(normBoneKey('vertebra l3'))) {
+    return { entry: idx.get(normBoneKey('vertebra l3')), isTemplate: true };
+  }
+  if (/vertebra\s+c[3-7]/i.test(cleanSpaced) && idx.has(normBoneKey('vertebra c4'))) {
+    return { entry: idx.get(normBoneKey('vertebra c4')), isTemplate: true };
+  }
+  if (cleanSpaced.includes('metacarpal') && idx.has(normBoneKey('third metacarpal bone.r'))) {
+    return { entry: idx.get(normBoneKey('third metacarpal bone.r')), isTemplate: true };
+  }
+  if (cleanSpaced.includes('metatarsal') && idx.has(normBoneKey('third metatarsal bone.r'))) {
+    return { entry: idx.get(normBoneKey('third metatarsal bone.r')), isTemplate: true };
+  }
+
+  return { entry: null, isTemplate: false };
+}
+
+function resolveAlignedLandmarksForBone(struct) {
+  if (!struct || struct.system !== 'skeletal' || !struct.meshes || struct.meshes.length === 0) {
+    return { items: [], box: null, center: new THREE.Vector3(), size: new THREE.Vector3(0.2, 0.2, 0.2), diag: 0.2 };
+  }
+
+  const boneMesh = struct.meshes[0];
+  const cacheKey = `${boneMesh.uuid}::${struct.id}`;
+  if (boneLandmarksCache.has(cacheKey)) {
+    return boneLandmarksCache.get(cacheKey);
+  }
+
+  boneMesh.updateWorldMatrix(true, false);
+  if (!boneMesh.geometry.boundingBox) boneMesh.geometry.computeBoundingBox();
+  const boneBox = new THREE.Box3().copy(boneMesh.geometry.boundingBox).applyMatrix4(boneMesh.matrixWorld);
+  const boneCenter = new THREE.Vector3();
+  const boneSize = new THREE.Vector3();
+  boneBox.getCenter(boneCenter);
+  boneBox.getSize(boneSize);
+  const boneDiag = Math.max(0.03, boneSize.length());
+
+  const rawIdLower = (struct.id || '').toLowerCase();
+  const cleanBoneBase = rawIdLower.replace(/\.[a-z]$/i, '').replace(/_/g, ' ').trim();
+  const normSelfEn = normBoneKey(cleanBoneBase);
+  const normSelfIt = normBoneKey(struct.meta?.name_it || '');
+  const isLeft = rawIdLower.endsWith('.l') || struct.meta?.side === 'left' || boneCenter.x > 0.025;
+  const isUnilateralBone = (boneBox.max.x < 0.015) || (boneBox.min.x > -0.015);
+
+  const { entry, isTemplate } = lookupRawLandmarksEntry(struct);
+  const rawItems = [];
+  const seenNames = new Set();
+
+  if (entry && Array.isArray(entry.list)) {
+    entry.list.forEach((item) => {
+      const cleanEn = cleanLandmarkDisplayName(item.clean_name || item.name_en || item.name || '');
+      const cleanIt = cleanLandmarkDisplayName(item.name_it || cleanEn || item.id);
+      const cleanLa = cleanLandmarkDisplayName(item.name_la || '');
+      // Escludi auto-riferimenti (es. "Femur" dentro Femur.r o "Mandible" dentro Mandible)
+      if (normBoneKey(cleanEn) === normSelfEn || (normSelfIt && normBoneKey(cleanIt) === normSelfIt)) return;
+      const dedupKey = normBoneKey(cleanIt || cleanEn);
+      if (!dedupKey || seenNames.has(dedupKey)) return;
+      seenNames.add(dedupKey);
+
+      rawItems.push({
+        id: item.id,
+        name: cleanEn || item.name || item.id,
+        name_it: cleanIt,
+        name_la: cleanLa,
+        name_en: cleanEn,
+        description: item.description || (state.structures[item.id]?.description) || '',
+        rawContact: Array.isArray(item.contact) && item.contact.length === 3 ? item.contact : null,
+        rawAnchor: Array.isArray(item.anchor) && item.anchor.length === 3 ? item.anchor : null
+      });
+    });
+  }
+
+  // Integra eventuali reperi extra da state.structures con parentBone corrispondente
+  for (const key in state.structures) {
+    const st = state.structures[key];
+    if (!st || !st.isLandmark) continue;
+    const pBoneNorm = normBoneKey((st.parentBone || '').replace(/\.[a-z]$/i, ''));
+    if (!pBoneNorm || pBoneNorm !== normSelfEn) continue;
+    const cleanEn = cleanLandmarkDisplayName(st.name_en || st.base || st.name || key.replace(/\.j$/i, ''));
+    const cleanIt = cleanLandmarkDisplayName(st.name_it || cleanEn);
+    if (normBoneKey(cleanEn) === normSelfEn || (normSelfIt && normBoneKey(cleanIt) === normSelfIt)) continue;
+    const dedupKey = normBoneKey(cleanIt || cleanEn);
+    if (!dedupKey || seenNames.has(dedupKey)) continue;
+    seenNames.add(dedupKey);
+    rawItems.push({
+      id: key,
+      name: cleanEn,
+      name_it: cleanIt,
+      name_la: cleanLandmarkDisplayName(st.name_la || ''),
+      name_en: cleanEn,
+      description: st.description || '',
+      rawContact: Array.isArray(st.contact) && st.contact.length === 3 ? st.contact : null,
+      rawAnchor: Array.isArray(st.anchor) && st.anchor.length === 3 ? st.anchor : null
+    });
+  }
+
+  // Selezione automatica endpoint (contact vs anchor) + mirroring X (destra vs sinistra)
+  // Risolve tutti i 41/53 casi in cui Z-Anatomy aveva contact/anchor invertiti e garantisce lato L/R esatto!
+  const itemsWithCoords = rawItems.filter(it => it.rawContact || it.rawAnchor);
+  let useAnchorAsContact = false;
+  let mirrorX = isLeft;
+  let clusterShift = new THREE.Vector3(0, 0, 0);
+
+  if (itemsWithCoords.length > 0) {
+    const evalMode = (useAnchor, doMirror) => {
+      let sum = 0;
+      let count = 0;
+      const tmp = new THREE.Vector3();
+      for (const it of itemsWithCoords) {
+        const arr = (useAnchor && it.rawAnchor) ? it.rawAnchor : (it.rawContact || it.rawAnchor);
+        if (!arr) continue;
+        tmp.set(doMirror ? -arr[0] : arr[0], arr[1], arr[2]);
+        sum += distPointToBox3(tmp, boneBox);
+        count++;
+      }
+      return count > 0 ? sum / count : 999;
+    };
+
+    const modes = [
+      { useAnchor: false, mirror: false, score: evalMode(false, false) },
+      { useAnchor: false, mirror: true,  score: evalMode(false, true) },
+      { useAnchor: true,  mirror: false, score: evalMode(true, false) },
+      { useAnchor: true,  mirror: true,  score: evalMode(true, true) }
+    ];
+
+    // Tie-breaker gentile (2mm): a parità di distanza, preferisce contact e lato coerente con isLeft
+    modes.sort((a, b) => {
+      const diff = a.score - b.score;
+      if (Math.abs(diff) > 0.002) return diff;
+      const penA = (a.useAnchor ? 0.001 : 0) + (a.mirror === isLeft ? 0 : 0.0015);
+      const penB = (b.useAnchor ? 0.001 : 0) + (b.mirror === isLeft ? 0 : 0.0015);
+      return penA - penB;
+    });
+
+    const bestMode = modes[0];
+    useAnchorAsContact = bestMode.useAnchor;
+    mirrorX = bestMode.mirror;
+
+    // Controllo offset sistematico di cluster (es. coste copiate da template, ossa mano/piede o seni spostati)
+    const rawPts = [];
+    let outsideCount = 0;
+    let avgDist = 0;
+    const paddedBox = boneBox.clone().expandByScalar(0.012);
+    const centroid = new THREE.Vector3();
+
+    for (const it of itemsWithCoords) {
+      const arr = (useAnchorAsContact && it.rawAnchor) ? it.rawAnchor : (it.rawContact || it.rawAnchor);
+      if (!arr) continue;
+      const p = new THREE.Vector3(mirrorX ? -arr[0] : arr[0], arr[1], arr[2]);
+      rawPts.push(p);
+      centroid.add(p);
+      if (!paddedBox.containsPoint(p)) outsideCount++;
+      avgDist += distPointToBox3(p, boneBox);
+    }
+
+    if (rawPts.length > 0) {
+      centroid.divideScalar(rawPts.length);
+      avgDist /= rawPts.length;
+      if (isTemplate || (outsideCount / rawPts.length > 0.45 && avgDist > 0.014)) {
+        clusterShift.copy(boneCenter).sub(centroid);
+      }
+    }
+  }
+
+  // Costruzione finale con snap BVH millimetrico sulla superficie reale dell'osso
+  const resolvedItems = rawItems.map((it) => {
+    const arr = (useAnchorAsContact && it.rawAnchor) ? it.rawAnchor : (it.rawContact || it.rawAnchor);
+    let rawPt;
+    if (arr) {
+      rawPt = new THREE.Vector3(mirrorX ? -arr[0] : arr[0], arr[1], arr[2]).add(clusterShift);
+      // Sicurezza individuale per ossa unilaterali (es. singolo punto con X sul lato opposto)
+      if (isUnilateralBone) {
+        const dOrig = distPointToBox3(rawPt, boneBox);
+        const flipped = new THREE.Vector3(-rawPt.x, rawPt.y, rawPt.z);
+        const dFlip = distPointToBox3(flipped, boneBox);
+        if (dFlip + 0.012 < dOrig) {
+          rawPt.copy(flipped);
+        }
+      }
+    } else {
+      rawPt = computeHeuristicLandmarkCoordinate(it, struct, boneBox, boneCenter, boneSize);
+    }
+
+    const snapped = getExactSnappedLandmarkPoint(rawPt, boneMesh, boneCenter);
+    const P0 = snapped.contact;
+    let faceNormal = snapped.normal;
+    if (faceNormal.lengthSq() < 0.001) {
+      faceNormal = P0.clone().sub(boneCenter).normalize();
+    }
+
+    const anchorDist = THREE.MathUtils.clamp(boneDiag * 0.22, 0.032, 0.11);
+    const P1 = P0.clone().add(faceNormal.clone().multiplyScalar(anchorDist));
+
+    return {
+      id: it.id,
+      name: it.name,
+      name_it: it.name_it,
+      name_la: it.name_la,
+      name_en: it.name_en,
+      description: it.description,
+      contact: P0,
+      anchor: P1,
+      normal: faceNormal
+    };
+  });
+
+  // Ordine alfabetico italiano pulito
+  resolvedItems.sort((a, b) => a.name_it.localeCompare(b.name_it, 'it'));
+
+  const result = {
+    items: resolvedItems,
+    box: boneBox,
+    center: boneCenter,
+    size: boneSize,
+    diag: boneDiag
+  };
+  boneLandmarksCache.set(cacheKey, result);
+  return result;
 }
 
 function openInspectionPanelForStructure(struct, customTitle = null, customDesc = null) {
@@ -3444,86 +3727,184 @@ function openInspectionPanelForStructure(struct, customTitle = null, customDesc 
   document.body.classList.add('panel-open');
 }
 
-// --- 3D LANDMARK POINTER & ANATOMICAL CALLOUTS ---
+// --- 3D LANDMARK POINTER & ANATOMICAL CALLOUTS (PIN 3D + LINEA SVG + BADGE SCHERMO) ---
+let _bonePinsVisible = false;
+
 function createLandmarkPointer() {
-  // Frecce 3D (cono, cilindro, sfera, disco) eliminate completamente per evitare occlusioni
   const group = new THREE.Group();
   group.name = 'LandmarkPointerGroup';
+  group.renderOrder = 999;
+
+  // Nucleo 3D luminoso ancorato sulla superficie ossea
+  const coreGeo = new THREE.SphereGeometry(1, 20, 20);
+  const coreMat = new THREE.MeshBasicMaterial({
+    color: 0xFFD43B,
+    depthTest: false,
+    depthWrite: false,
+    transparent: true,
+    opacity: 1.0
+  });
+  const core = new THREE.Mesh(coreGeo, coreMat);
+  core.renderOrder = 1001;
+  group.add(core);
+
+  // Anello esterno ad alto contrasto (orientato sempre verso la camera)
+  const haloGeo = new THREE.RingGeometry(1.42, 2.05, 32);
+  const haloMat = new THREE.MeshBasicMaterial({
+    color: 0xA855F7,
+    side: THREE.DoubleSide,
+    depthTest: false,
+    depthWrite: false,
+    transparent: true,
+    opacity: 0.95
+  });
+  const halo = new THREE.Mesh(haloGeo, haloMat);
+  halo.name = 'LandmarkPointerHalo';
+  halo.renderOrder = 1000;
+  group.add(halo);
+
+  // Bordo bianco sottile per staccare sempre su osso giallo/chiaro e sfondo scuro
+  const rimGeo = new THREE.RingGeometry(1.05, 1.42, 32);
+  const rimMat = new THREE.MeshBasicMaterial({
+    color: 0xFFFFFF,
+    side: THREE.DoubleSide,
+    depthTest: false,
+    depthWrite: false,
+    transparent: true,
+    opacity: 0.95
+  });
+  const rim = new THREE.Mesh(rimGeo, rimMat);
+  rim.name = 'LandmarkPointerRim';
+  rim.renderOrder = 1000;
+  group.add(rim);
+
   group.visible = false;
   return group;
 }
 
+function ensureLandmarkPointer() {
+  if (!state.landmarkPointer) {
+    state.landmarkPointer = createLandmarkPointer();
+    if (scene) scene.add(state.landmarkPointer);
+  }
+  return state.landmarkPointer;
+}
+
 const _tmpTagProj = new THREE.Vector3();
-const _tmpTagOffset = new THREE.Vector3(0, 0.16, 0);
+
+function clearActiveLandmarkSvg() {
+  const grp = document.getElementById('active-landmark-svg-group');
+  if (grp) grp.innerHTML = '';
+}
+
+function ensureActiveLandmarkSvgElements() {
+  const grp = document.getElementById('active-landmark-svg-group');
+  if (!grp) return null;
+  let line = grp.querySelector('#active-landmark-svg-line');
+  let ring = grp.querySelector('#active-landmark-svg-ring');
+  let dot = grp.querySelector('#active-landmark-svg-dot');
+
+  if (!line) {
+    line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    line.setAttribute('id', 'active-landmark-svg-line');
+    line.setAttribute('class', 'active-landmark-svg-line');
+    grp.appendChild(line);
+  }
+  if (!ring) {
+    ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    ring.setAttribute('id', 'active-landmark-svg-ring');
+    ring.setAttribute('class', 'active-landmark-svg-ring');
+    ring.setAttribute('r', '9');
+    grp.appendChild(ring);
+  }
+  if (!dot) {
+    dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('id', 'active-landmark-svg-dot');
+    dot.setAttribute('class', 'active-landmark-svg-dot');
+    dot.setAttribute('r', '4.2');
+    grp.appendChild(dot);
+  }
+  return { line, ring, dot };
+}
 
 function updateLandmarkFloatingTag() {
   const tag = document.getElementById('landmark-floating-tag');
-  if (!tag || !state.activeLandmarkCoord) {
+  const activeGrp = document.getElementById('active-landmark-svg-group');
+
+  if (!state.activeLandmarkCoord) {
     if (tag && tag.style.display !== 'none') tag.style.display = 'none';
+    if (activeGrp && activeGrp.style.display !== 'none') activeGrp.style.display = 'none';
+    if (state.landmarkPointer) state.landmarkPointer.visible = false;
     return;
   }
 
-  _tmpTagProj.copy(state.activeLandmarkCoord).add(_tmpTagOffset).project(camera);
+  // Aggiorna posizione, scala chirurgica proporzionale alla distanza e billboard del pin 3D
+  const ptr = ensureLandmarkPointer();
+  ptr.position.copy(state.activeLandmarkCoord);
+  ptr.visible = true;
+  const distToCam = camera.position.distanceTo(state.activeLandmarkCoord);
+  const pinScale = THREE.MathUtils.clamp(distToCam * 0.0062, 0.0012, 0.0085);
+  ptr.scale.setScalar(pinScale);
+  const halo = ptr.getObjectByName('LandmarkPointerHalo');
+  const rim = ptr.getObjectByName('LandmarkPointerRim');
+  if (halo) halo.quaternion.copy(camera.quaternion);
+  if (rim) rim.quaternion.copy(camera.quaternion);
+
+  // Proietta esattamente il punto 3D di contatto sulla superficie ossea (ZERO offset in aria!)
+  _tmpTagProj.copy(state.activeLandmarkCoord).project(camera);
 
   if (_tmpTagProj.z > 1) {
-    if (tag.style.display !== 'none') tag.style.display = 'none';
+    if (tag && tag.style.display !== 'none') tag.style.display = 'none';
+    if (activeGrp) activeGrp.style.display = 'none';
     return;
   }
 
-  const x = (_tmpTagProj.x * 0.5 + 0.5) * window.innerWidth;
-  const y = (-(_tmpTagProj.y * 0.5) + 0.5) * window.innerHeight;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const x0 = (_tmpTagProj.x * 0.5 + 0.5) * vw;
+  const y0 = (-(_tmpTagProj.y * 0.5) + 0.5) * vh;
 
-  tag.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-  if (tag.style.display !== 'block') tag.style.display = 'block';
-}
+  if (tag) {
+    if (tag.style.display !== 'flex') tag.style.display = 'flex';
+    const tagW = tag.offsetWidth || 180;
+    const tagH = tag.offsetHeight || 30;
+    const panelOpen = document.body.classList.contains('panel-open');
+    const rightLimit = panelOpen ? Math.max(260, vw - 404) : (vw - 18);
 
-function computeLandmarkCoordinate(subpart, struct) {
-  const isLeft = struct.id.endsWith('.l') || (struct.meta?.side === 'left');
+    // Scegli lato libero del viewport (evita sempre il pannello destro!)
+    const placeLeft = (x0 + 36 + tagW > rightLimit);
+    let tx = placeLeft ? (x0 - 36 - tagW) : (x0 + 36);
+    let ty = y0 - 36 - tagH * 0.5;
+    if (ty < 70) ty = y0 + 26;
 
-  // 1. Direct contact coordinates from subpart object or structures.json
-  const directCoord = subpart.contact || (state.structures[subpart.id]?.contact);
-  if (directCoord && Array.isArray(directCoord) && directCoord.length === 3) {
-    let p = new THREE.Vector3(directCoord[0], directCoord[1], directCoord[2]);
-    if (isLeft) p.x = -p.x;
-    return p;
-  }
+    tx = THREE.MathUtils.clamp(tx, 76, Math.max(76, rightLimit - tagW));
+    ty = THREE.MathUtils.clamp(ty, 68, vh - 96 - tagH);
 
-  // 2. Exact match in window.LANDMARKS_EXACT
-  const exactDB = window.LANDMARKS_EXACT;
-  if (exactDB) {
-    const rawId = struct.id.toLowerCase();
-    const cleanId = rawId.replace(/_/g, ' ').replace(/\.[a-z]$/i, '').trim();
-    const list = exactDB[rawId] || exactDB[cleanId + '.r'] || exactDB[cleanId + '.l'] || exactDB[cleanId];
-    if (list) {
-      const match = list.find(item => 
-        item.id === subpart.id || 
-        (item.name && subpart.name && item.name.toLowerCase() === subpart.name.toLowerCase()) ||
-        (item.name_it && subpart.name_it && item.name_it.toLowerCase() === subpart.name_it.toLowerCase())
+    tag.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+
+    // Aggiorna linea guida SVG dal punto osseo (x0, y0) al bordo esatto del badge
+    const svgEls = ensureActiveLandmarkSvgElements();
+    if (svgEls && activeGrp) {
+      activeGrp.style.display = 'block';
+      const anchorX = placeLeft ? (tx + tagW) : tx;
+      const anchorY = ty + tagH * 0.5;
+      const elbowX = x0 + (anchorX >= x0 ? 18 : -18);
+      svgEls.line.setAttribute(
+        'points',
+        `${x0.toFixed(1)},${y0.toFixed(1)} ${elbowX.toFixed(1)},${anchorY.toFixed(1)} ${anchorX.toFixed(1)},${anchorY.toFixed(1)}`
       );
-      if (match && match.contact) {
-        let p = new THREE.Vector3(match.contact[0], match.contact[1], match.contact[2]);
-        if (isLeft) p.x = -p.x;
-        return p;
-      }
+      svgEls.ring.setAttribute('cx', x0.toFixed(1));
+      svgEls.ring.setAttribute('cy', y0.toFixed(1));
+      svgEls.dot.setAttribute('cx', x0.toFixed(1));
+      svgEls.dot.setAttribute('cy', y0.toFixed(1));
     }
   }
+}
 
-  // 3. Fallback heuristic from bounding box
-  const mesh = struct.meshes && struct.meshes[0];
-  if (!mesh) return new THREE.Vector3(0, 1, 0);
-
-  mesh.geometry.computeBoundingBox();
-  const box = new THREE.Box3().copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld);
-
-  const size = new THREE.Vector3();
-  box.getSize(size);
-  const center = new THREE.Vector3();
-  box.getCenter(center);
-
+function computeHeuristicLandmarkCoordinate(subpart, struct, box, center, size) {
   const n = ((subpart.id || '') + ' ' + (subpart.name_it || '') + ' ' + (subpart.name_la || '') + ' ' + (subpart.name_en || '')).toLowerCase();
   const offset = new THREE.Vector3(0, 0, 0);
 
-  // Y-axis (Vertical / Proximal / Distal)
   if (n.includes('head') || n.includes('capo') || n.includes('testa') || n.includes('superior') || n.includes('superiore') || n.includes('trochanter major') || n.includes('grande trocantere') || n.includes('fovea')) {
     offset.y = size.y * 0.38;
   } else if (n.includes('neck') || n.includes('collo') || n.includes('trochanter minor') || n.includes('piccolo trocantere') || n.includes('tubercolo') || n.includes('tubercle')) {
@@ -3532,12 +3913,9 @@ function computeLandmarkCoordinate(subpart, struct) {
     offset.y = -size.y * 0.38;
   } else if (n.includes('epicondyl') || n.includes('epicondilo')) {
     offset.y = -size.y * 0.32;
-  } else if (n.includes('body') || n.includes('corpo') || n.includes('shaft') || n.includes('diafis')) {
-    offset.y = 0;
   }
 
-  // X-axis (Medial / Lateral)
-  const isRight = struct.id.endsWith('.r');
+  const isRight = (struct.id || '').toLowerCase().endsWith('.r') || center.x < 0;
   const medialSign = isRight ? 1 : -1;
 
   if (n.includes('medial') || n.includes('mediale') || n.includes('head') || n.includes('testa') || n.includes('fovea')) {
@@ -3546,7 +3924,6 @@ function computeLandmarkCoordinate(subpart, struct) {
     offset.x = -size.x * 0.32 * medialSign;
   }
 
-  // Z-axis (Anterior / Posterior)
   if (n.includes('anterior') || n.includes('anteriore') || n.includes('patellar') || n.includes('patellare') || n.includes('trochlea')) {
     offset.z = size.z * 0.35;
   } else if (n.includes('posterior') || n.includes('posteriore') || n.includes('linea aspera') || n.includes('aspra') || n.includes('intercondyl') || n.includes('fossa') || n.includes('trochanter minor') || n.includes('piccolo trocantere')) {
@@ -3556,128 +3933,275 @@ function computeLandmarkCoordinate(subpart, struct) {
   return center.clone().add(offset);
 }
 
+function computeLandmarkCoordinate(subpart, struct) {
+  const resolved = resolveAlignedLandmarksForBone(struct);
+  if (resolved && resolved.items.length > 0) {
+    const targetId = (subpart.id || '').toLowerCase();
+    const targetIt = normBoneKey(subpart.name_it || '');
+    const targetName = normBoneKey(subpart.name || subpart.name_en || '');
+    const match = resolved.items.find(it =>
+      it.id.toLowerCase() === targetId ||
+      (targetIt && normBoneKey(it.name_it) === targetIt) ||
+      (targetName && normBoneKey(it.name_en || it.name) === targetName)
+    );
+    if (match) return match.contact.clone();
+  }
+
+  const mesh = struct.meshes && struct.meshes[0];
+  if (!mesh) return new THREE.Vector3(0, 1, 0);
+  if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+  const box = new THREE.Box3().copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld);
+  const center = new THREE.Vector3();
+  const size = new THREE.Vector3();
+  box.getCenter(center);
+  box.getSize(size);
+  const rawPt = computeHeuristicLandmarkCoordinate(subpart, struct, box, center, size);
+  return getExactSnappedLandmarkPoint(rawPt, mesh, center).contact;
+}
+
+function syncBonePinsToggleUI() {
+  const btn = document.getElementById('btn-toggle-bone-pins');
+  if (!btn) return;
+  btn.classList.toggle('active', _bonePinsVisible);
+  btn.setAttribute('aria-pressed', _bonePinsVisible ? 'true' : 'false');
+  const lbl = btn.querySelector('.pin-toggle-state');
+  if (lbl) lbl.textContent = _bonePinsVisible ? 'ON' : 'OFF';
+}
+
 function populateLandmarksForStructure(struct) {
   const card = document.getElementById('landmarks-card');
   const list = document.getElementById('landmarks-list');
   const countBadge = document.getElementById('landmarks-count');
+  const filterWrap = document.getElementById('landmarks-filter-wrap');
+  const filterInput = document.getElementById('landmarks-filter-input');
+  const pinsBtn = document.getElementById('btn-toggle-bone-pins');
   if (!card || !list) return;
 
   list.innerHTML = '';
 
-  // Fix 2: Solo strutture scheletriche mostrano rilievi e reperi ossei
-  if (struct.system !== 'skeletal') {
+  if (!struct || struct.system !== 'skeletal') {
     card.style.display = 'none';
     return;
   }
 
-  const cleanBase = struct.id.replace(/\.[a-z]$/i, '').replace(/_/g, ' ').toLowerCase().trim();
-  const matched = [];
-  const seen = new Set();
+  const resolved = resolveAlignedLandmarksForBone(struct);
+  const matched = resolved.items || [];
 
-  for (const key in state.structures) {
-    if (key.toLowerCase() === struct.id.toLowerCase() || key.toLowerCase() === cleanBase) continue;
-
-    const item = state.structures[key];
-    const kLower = key.toLowerCase();
-    const itLower = (item.name_it || '').toLowerCase();
-    const enLower = (item.name_en || '').toLowerCase();
-    const pBoneLower = (item.parentBone || '').toLowerCase().replace(/_/g, ' ');
-
-    // Match landmarks belonging to this structure or bone
-    const isChild = (item.isLandmark && pBoneLower && (pBoneLower === cleanBase || cleanBase.includes(pBoneLower) || pBoneLower.includes(cleanBase))) ||
-                    kLower.includes(cleanBase) || 
-                    itLower.includes(cleanBase) || 
-                    enLower.includes(cleanBase) ||
-                    (item.system === struct.system && struct.meta?.name_it && (itLower.includes(struct.meta.name_it.toLowerCase()) || kLower.includes(struct.meta.name_it.toLowerCase())));
-
-    if (isChild) {
-      const displayName = item.name_it || item.name_en || key;
-      if (!seen.has(displayName)) {
-        seen.add(displayName);
-        matched.push({
-          id: key,
-          name: item.base || item.name || key,
-          name_it: item.name_it || key,
-          name_la: item.name_la || item.name_en || '',
-          name_en: item.name_en || '',
-          description: item.description || '',
-          contact: item.contact,
-          anchor: item.anchor
-        });
-      }
-    }
+  if (matched.length === 0) {
+    card.style.display = 'none';
+    return;
   }
 
-  if (matched.length > 0) {
-    card.style.display = 'block';
-    if (countBadge) countBadge.textContent = `${matched.length} parti`;
+  card.style.display = 'block';
+  if (countBadge) {
+    countBadge.textContent = matched.length === 1 ? '1 repere' : `${matched.length} reperi`;
+  }
 
-    matched.forEach(sub => {
-      const itemEl = document.createElement('div');
-      itemEl.className = 'landmark-item';
-      itemEl.innerHTML = `
-        <div class="landmark-item-left">
+  // Configura pulsante "Pin 3D" nella card (attiva/disattiva tutti i pin sull'osso selezionato)
+  if (pinsBtn) {
+    _bonePinsVisible = appState.isIsolated && activeLeaderCallouts.length > 0;
+    syncBonePinsToggleUI();
+    pinsBtn.onclick = (e) => {
+      e.stopPropagation();
+      _bonePinsVisible = !_bonePinsVisible;
+      if (_bonePinsVisible) {
+        showIsolatedLeaderLines(struct);
+        showToast(`Pin 3D attivati su ${struct.meta?.name_it || struct.id}`);
+      } else {
+        clearIsolatedLeaderLines();
+        showToast('Pin 3D nascosti');
+      }
+      syncBonePinsToggleUI();
+      wakeRenderLoop(25);
+    };
+  }
+
+  const renderButtons = (queryText = '') => {
+    list.innerHTML = '';
+    const q = queryText.trim().toLowerCase();
+    // Sinonimi comuni di ricerca anatomica (es. "foro" -> trova anche "forame" / "foramen")
+    const altQueries = [q];
+    if (q === 'foro' || q.startsWith('foro ')) altQueries.push(q.replace(/^foro/, 'foram'));
+    if (q === 'fori') altQueries.push('foram');
+    const filtered = q
+      ? matched.filter(sub => {
+          const hay = `${sub.name_it || ''} ${sub.name_la || ''} ${sub.name_en || ''}`.toLowerCase();
+          return altQueries.some(term => term && hay.includes(term));
+        })
+      : matched;
+
+    if (filtered.length === 0) {
+      const emptyEl = document.createElement('div');
+      emptyEl.className = 'landmarks-empty';
+      emptyEl.textContent = 'Nessun rilievo corrispondente al filtro.';
+      list.appendChild(emptyEl);
+      return;
+    }
+
+    const activeId = state.activeLandmarkSubpart?.id || null;
+
+    filtered.forEach(sub => {
+      const isSelected = activeId && sub.id === activeId;
+      const btnEl = document.createElement('button');
+      btnEl.type = 'button';
+      btnEl.className = `landmark-item-btn${isSelected ? ' active' : ''}`;
+      btnEl.setAttribute('data-landmark-id', sub.id);
+      btnEl.title = `Evidenzia e inquadra ${sub.name_it} sul modello 3D`;
+      btnEl.innerHTML = `
+        <span class="landmark-btn-icon" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.4 7 11.5 7.3 11.8a1 1 0 0 0 1.4 0C13 21.5 20 15.4 20 10a8 8 0 0 0-8-8Z"/></svg>
+        </span>
+        <span class="landmark-btn-text">
           <span class="landmark-item-name">${sub.name_it}</span>
-          <span class="landmark-item-la">${sub.name_la}</span>
-        </div>
-        <span class="landmark-item-arrow">➔</span>
+          ${sub.name_la ? `<span class="landmark-item-la">${sub.name_la}</span>` : ''}
+        </span>
+        <span class="landmark-btn-cta">${isSelected ? 'Attivo' : 'Mostra →'}</span>
       `;
 
-      itemEl.addEventListener('click', (e) => {
+      btnEl.addEventListener('click', (e) => {
         e.stopPropagation();
-        list.querySelectorAll('.landmark-item').forEach(i => i.classList.remove('active'));
-        itemEl.classList.add('active');
+        list.querySelectorAll('.landmark-item-btn').forEach(b => {
+          b.classList.remove('active');
+          const cta = b.querySelector('.landmark-btn-cta');
+          if (cta) cta.textContent = 'Mostra →';
+        });
+        btnEl.classList.add('active');
+        const cta = btnEl.querySelector('.landmark-btn-cta');
+        if (cta) cta.textContent = 'Attivo';
         focusLandmark(sub, struct);
       });
 
-      list.appendChild(itemEl);
+      list.appendChild(btnEl);
     });
-  } else {
-    card.style.display = 'none';
+  };
+
+  if (filterWrap && filterInput) {
+    filterInput.value = '';
+    if (matched.length > 7) {
+      filterWrap.style.display = 'block';
+      filterInput.oninput = () => renderButtons(filterInput.value);
+    } else {
+      filterWrap.style.display = 'none';
+      filterInput.oninput = null;
+    }
   }
+
+  renderButtons('');
 }
 
 function focusLandmark(subpart, struct) {
-  pushHistoryState(`Repere: ${subpart.name_it}`);
+  if (!subpart || !struct) return;
+  pushHistoryState(`Repere: ${subpart.name_it || subpart.name}`);
 
-  // Modulo 3: Snap millimetrico da BVH boundsTree
-  const snapped = landmarkSnapCache.get(subpart.id);
-  const targetCoord = snapped ? snapped.contact.clone() : computeLandmarkCoordinate(subpart, struct);
-  const faceNormal = snapped ? snapped.normal.clone() : new THREE.Vector3(0, 1, 0);
+  // Risolvi dal motore allineato per questa specifica mesh ossea (sinistra o destra!)
+  const resolved = resolveAlignedLandmarksForBone(struct);
+  let matchedItem = null;
+  if (resolved && resolved.items.length > 0) {
+    const tId = (subpart.id || '').toLowerCase();
+    const tIt = normBoneKey(subpart.name_it || '');
+    const tEn = normBoneKey(subpart.name_en || subpart.name || '');
+    matchedItem = resolved.items.find(it =>
+      it.id.toLowerCase() === tId ||
+      (tIt && normBoneKey(it.name_it) === tIt) ||
+      (tEn && normBoneKey(it.name_en || it.name) === tEn)
+    );
+  }
 
-  state.activeLandmarkSubpart = subpart;
+  const finalSub = matchedItem || subpart;
+  const targetCoord = (matchedItem && matchedItem.contact)
+    ? matchedItem.contact.clone()
+    : computeLandmarkCoordinate(subpart, struct);
+  const faceNormal = (matchedItem && matchedItem.normal && matchedItem.normal.lengthSq() > 0.01)
+    ? matchedItem.normal.clone().normalize()
+    : targetCoord.clone().sub(resolved.center || new THREE.Vector3(0, 1, 0)).normalize();
+
+  const cleanTitle = cleanLandmarkDisplayName(finalSub.name_it || finalSub.name || finalSub.id);
+  const cleanLa = cleanLandmarkDisplayName(finalSub.name_la || '');
+
+  state.activeLandmarkSubpart = finalSub;
   state.activeLandmarkCoord = targetCoord;
 
-  // Surface Zone Highlighting morbido sul rilievo osseo (Modulo 3)
-  setSurfaceZoneHighlight(targetCoord, subpart.name_it);
+  // Surface Zone Highlighting proporzionato alle dimensioni reali dell'osso
+  setSurfaceZoneHighlight(targetCoord, cleanTitle, resolved.diag || 0.25);
 
-  // Floating HTML Callout Tag di precisione
+  // Badge fluttuante ancorato con linea guida SVG al punto esatto 3D
   const tag = document.getElementById('landmark-floating-tag');
   if (tag) {
-    tag.textContent = `📍 ${subpart.name_it}`;
-    tag.style.display = 'block';
+    tag.innerHTML = `<span class="tag-pin-dot"></span><span class="tag-pin-label">${cleanTitle}</span>`;
+    tag.style.display = 'flex';
   }
 
-  // Update Inspection Panel con Accordion Anastasi (Modulo 4)
-  document.getElementById('panel-title-it').textContent = subpart.name_it;
-  document.getElementById('panel-title-la').textContent = subpart.name_la || '';
-  const heroCard = document.getElementById('bento-hero-card');
+  // Sincronizza stato attivo nei pulsanti lista e nei callout 3D multipli
+  const list = document.getElementById('landmarks-list');
+  if (list) {
+    list.querySelectorAll('.landmark-item-btn').forEach(b => {
+      const isMatch = b.getAttribute('data-landmark-id') === finalSub.id;
+      b.classList.toggle('active', isMatch);
+      const cta = b.querySelector('.landmark-btn-cta');
+      if (cta) cta.textContent = isMatch ? 'Attivo' : 'Mostra →';
+    });
+  }
+  activeLeaderCallouts.forEach(c => {
+    const isMatch = c.subpart && c.subpart.id === finalSub.id;
+    c.element?.classList.toggle('active', isMatch);
+    c.svgPin?.classList.toggle('active', isMatch);
+  });
+
+  // Aggiorna scheda ispezione (fix ID panel-hero-card + Wikipedia dinamica!)
+  const titleItEl = document.getElementById('panel-title-it');
+  const titleLaEl = document.getElementById('panel-title-la');
+  if (titleItEl) titleItEl.textContent = cleanTitle;
+  if (titleLaEl) titleLaEl.textContent = cleanLa;
+
+  const heroCard = document.getElementById('panel-hero-card');
   if (heroCard) {
-    heroCard.style.backgroundColor = POP_COLORS[struct.system || 'skeletal'] || '#FFFFFF';
-    heroCard.style.color = (struct.system === 'muscular' || struct.system === 'cardiovascular' || struct.system === 'nervous') ? '#FFFFFF' : '#141416';
+    const sysKey = struct.system || 'skeletal';
+    heroCard.style.backgroundColor = POP_COLORS[sysKey] || '#F59E0B';
+    heroCard.style.color = (sysKey === 'skeletal' || sysKey === 'joints' || sysKey === 'lymphatic') ? '#111114' : '#FFFFFF';
   }
 
-  const rawText = subpart.description || (state.structures[subpart.id]?.description) || `${subpart.name_it} (${subpart.name_la}) è un elemento fondamentale di: ${struct.meta?.name_it || struct.id}.`;
-  populateAnastasiAccordion(rawText, subpart.name_it, struct.system || 'skeletal', struct.meta?.region || 'Corpo Umano');
+  const rawText = finalSub.description || (state.structures[finalSub.id]?.description) ||
+    `${cleanTitle}${cleanLa ? ` (${cleanLa})` : ''} è un punto di repere osseo di: ${struct.meta?.name_it || struct.id}.`;
+  populateAnastasiAccordion(rawText, cleanTitle, struct.system || 'skeletal', struct.meta?.region || 'Corpo Umano');
 
-  updateBreadcrumb(struct, subpart.name_it);
+  const wikiCard = document.getElementById('panel-wiki-card');
+  if (wikiCard) {
+    renderWikipediaBox(wikiCard, {
+      nameIt: cleanTitle,
+      nameLa: cleanLa,
+      nameEn: finalSub.name_en || finalSub.name || '',
+      contextHint: 'anatomia'
+    });
+  }
 
+  updateBreadcrumb(struct, cleanTitle);
   document.getElementById('inspection-panel')?.classList.add('open');
+  document.body.classList.add('panel-open');
 
-  const distance = Math.max(0.12, struct.meta?.radius ? struct.meta.radius * 0.55 : 0.20);
-  animateCameraTo(targetCoord, distance);
+  // Inquadratura intelligente sul lato ESTERNO del repere (così non finisce mai dietro l'osso!)
+  const boneDiag = resolved.diag || 0.25;
+  const distance = THREE.MathUtils.clamp(boneDiag * 0.72, 0.11, 0.44);
+  const currentViewDir = camera.position.clone().sub(targetCoord).normalize();
+  const camDir = faceNormal.clone();
 
-  showToast(`Indicato repere: ${subpart.name_it}`);
+  if (camDir.lengthSq() < 0.01) {
+    camDir.copy(currentViewDir);
+  } else if (camDir.dot(currentViewDir) >= 0.35) {
+    // Già sul lato giusto: blend morbido con vista corrente
+    camDir.lerp(currentViewDir, 0.5).normalize();
+  } else {
+    // Lato opposto: ruota la camera verso la normale esterna con lieve elevazione
+    camDir.add(new THREE.Vector3(0, 0.14, 0)).normalize();
+  }
+
+  const camPos = targetCoord.clone().add(camDir.multiplyScalar(distance));
+  animateCameraTo(targetCoord, distance, camPos);
+
+  updateLandmarkFloatingTag();
+  _forceLabelUpdate = true;
+  wakeRenderLoop(50);
+
+  showToast(`Repere: ${cleanTitle}`);
 }
 
 function hideLandmarkPointer() {
@@ -3686,6 +4210,9 @@ function hideLandmarkPointer() {
   }
   state.activeLandmarkCoord = null;
   state.activeLandmarkSubpart = null;
+  clearActiveLandmarkSvg();
+  const activeGrp = document.getElementById('active-landmark-svg-group');
+  if (activeGrp) activeGrp.style.display = 'none';
   const tag = document.getElementById('landmark-floating-tag');
   if (tag) tag.style.display = 'none';
 }
@@ -3732,27 +4259,7 @@ function undoLastAction() {
     }
   });
 
-  // 2. Restore landmark pointer
-  if (prev.activeLandmark && prev.activeLandmarkCoord && prev.selectedStructId) {
-    const parentStruct = state.structuresRegistry.get(prev.selectedStructId);
-    if (parentStruct) {
-      state.activeLandmarkSubpart = prev.activeLandmark;
-      state.activeLandmarkCoord = prev.activeLandmarkCoord;
-      if (state.landmarkPointer) {
-        state.landmarkPointer.position.copy(prev.activeLandmarkCoord);
-        state.landmarkPointer.visible = true;
-      }
-      const tag = document.getElementById('landmark-floating-tag');
-      if (tag) {
-        tag.textContent = `📍 ${prev.activeLandmark.name_it}`;
-        tag.style.display = 'block';
-      }
-    }
-  } else {
-    hideLandmarkPointer();
-  }
-
-  // 3. Restore selection
+  // 2. Restore selection first (selectStructure clears old pointers)
   if (prev.selectedStructId) {
     const struct = state.structuresRegistry.get(prev.selectedStructId);
     if (struct) {
@@ -3764,6 +4271,25 @@ function undoLastAction() {
     } else {
       deselectObject();
     }
+  }
+
+  // 3. Restore landmark pointer after selection
+  if (prev.activeLandmark && prev.activeLandmarkCoord && prev.selectedStructId) {
+    const parentStruct = state.structuresRegistry.get(prev.selectedStructId);
+    if (parentStruct) {
+      state.activeLandmarkSubpart = prev.activeLandmark;
+      state.activeLandmarkCoord = prev.activeLandmarkCoord;
+      const cleanName = cleanLandmarkDisplayName(prev.activeLandmark.name_it || prev.activeLandmark.name || '');
+      const tag = document.getElementById('landmark-floating-tag');
+      if (tag) {
+        tag.innerHTML = `<span class="tag-pin-dot"></span><span class="tag-pin-label">${cleanName}</span>`;
+        tag.style.display = 'flex';
+      }
+      setSurfaceZoneHighlight(prev.activeLandmarkCoord, cleanName);
+      updateLandmarkFloatingTag();
+    }
+  } else {
+    hideLandmarkPointer();
   }
 
   // 4. Restore camera
@@ -3779,134 +4305,60 @@ function clearIsolatedLeaderLines() {
   const container = document.getElementById('leader-callouts-container');
   if (container) container.innerHTML = '';
 
-  const svgOverlay = document.getElementById('landmarks-svg-overlay');
-  if (svgOverlay) svgOverlay.innerHTML = '';
+  const isoGroup = document.getElementById('isolated-landmarks-svg-group');
+  if (isoGroup) {
+    isoGroup.innerHTML = '';
+  } else {
+    const svgOverlay = document.getElementById('landmarks-svg-overlay');
+    if (svgOverlay) {
+      svgOverlay.querySelectorAll('.landmark-svg-line, .landmark-svg-pin').forEach(n => n.remove());
+    }
+  }
 
   activeLeaderCallouts = [];
+  _bonePinsVisible = false;
+  syncBonePinsToggleUI();
 }
 
 function showIsolatedLeaderLines(struct) {
   clearIsolatedLeaderLines();
   if (!struct || !struct.meshes || struct.meshes.length === 0) return;
+  if (struct.system !== 'skeletal') return;
 
-  // FIX 2: Se la struttura selezionata è un muscolo (o non scheletrica), nascondi i reperi ossei!
-  if (struct.system === 'muscular' || struct.system !== 'skeletal') {
-    return;
-  }
+  const resolved = resolveAlignedLandmarksForBone(struct);
+  if (!resolved || !resolved.items || resolved.items.length === 0) return;
 
-  const boneMesh = struct.meshes[0];
-  boneMesh.updateWorldMatrix(true, false);
-  boneMesh.geometry.computeBoundingBox();
-  const box = new THREE.Box3().copy(boneMesh.geometry.boundingBox).applyMatrix4(boneMesh.matrixWorld);
-  const size = new THREE.Vector3();
-  box.getSize(size);
-  const center = new THREE.Vector3();
-  box.getCenter(center);
-
-  const exactDB = window.LANDMARKS_EXACT || null;
-  const rawId = struct.id.toLowerCase();
-  const cleanId = rawId.replace(/_/g, ' ').replace(/\.[a-z]$/i, '').trim();
-  const isLeft = rawId.endsWith('.l') || (struct.meta?.side === 'left');
-
-  let exactList = null;
-  if (exactDB) {
-    exactList = exactDB[rawId] ||
-                exactDB[cleanId + '.r'] ||
-                exactDB[cleanId + '.l'] ||
-                exactDB[cleanId];
-
-    if (!exactList) {
-      for (const k in exactDB) {
-        if (rawId.includes(k) || k.includes(cleanId) || (cleanId.includes('femur') && k.includes('femur')) || (cleanId.includes('rib') && k.includes('rib'))) {
-          exactList = exactDB[k];
-          break;
-        }
-      }
-    }
-  }
-
+  // Seleziona fino a 12 reperi ben distribuiti nello spazio 3D (evita sovraffollamento)
+  const allItems = resolved.items;
+  const maxPins = 12;
   const landmarksToRender = [];
-
-  if (exactList && exactList.length > 0) {
-    // FIX 1 & 2: Coordinate millimetriche con clamping sulla superficie dell'osso in World Space
-    exactList.slice(0, 8).forEach(item => {
-      let rawCoord = new THREE.Vector3(item.contact[0], item.contact[1], item.contact[2]);
-      if (isLeft) rawCoord.x = -rawCoord.x;
-      if (cleanId.includes('rib') && !rawId.includes('sixth rib')) {
-        const templateCenter = new THREE.Vector3(isLeft ? 0.075 : -0.075, 1.261, -0.07);
-        rawCoord.add(center.clone().sub(templateCenter));
-      }
-
-      const snapped = getExactSnappedLandmarkPoint(rawCoord, boneMesh);
-      const P0 = snapped.contact;
-      let faceNormal = snapped.normal;
-      if (faceNormal.lengthSq() < 0.001) faceNormal.subVectors(P0, center).normalize();
-
-      const anchorDistance = Math.max(0.045, size.length() * 0.20);
-      let P1 = P0.clone().add(faceNormal.clone().multiplyScalar(anchorDistance));
-
-      landmarksToRender.push({
-        id: item.id,
-        name_it: item.name_it || item.name,
-        name_la: item.name_la || '',
-        name_en: item.name_en || item.name,
-        contact: P0,
-        anchor: P1,
-        normal: faceNormal
-      });
-    });
+  if (allItems.length <= maxPins) {
+    landmarksToRender.push(...allItems);
   } else {
-    // Fallback generico per altre strutture scheletriche
-    const matched = [];
-    const seen = new Set();
-    for (const key in state.structures) {
-      if (key.toLowerCase() === struct.id.toLowerCase() || key.toLowerCase() === cleanId) continue;
-      const item = state.structures[key];
-      const kLower = key.toLowerCase();
-      const itLower = (item.name_it || '').toLowerCase();
-
-      const isChild = kLower.includes(cleanId) || itLower.includes(cleanId);
-      if (isChild) {
-        const itName = item.name_it || key;
-        if (!seen.has(itName) && !kLower.endsWith('.l') && !kLower.endsWith('.r')) {
-          seen.add(itName);
-          matched.push({
-            id: key,
-            name_it: item.name_it || key,
-            name_la: item.name_la || '',
-            description: item.description || ''
-          });
+    // Campionamento spaziale greedy (Farthest Point Sampling) così i pin coprono tutto l'osso!
+    const chosen = [allItems[0]];
+    const remaining = allItems.slice(1);
+    while (chosen.length < maxPins && remaining.length > 0) {
+      let bestIdx = 0;
+      let bestMinDist = -1;
+      for (let i = 0; i < remaining.length; i++) {
+        let minD = Infinity;
+        for (let j = 0; j < chosen.length; j++) {
+          const d = remaining[i].contact.distanceToSquared(chosen[j].contact);
+          if (d < minD) minD = d;
+        }
+        if (minD > bestMinDist) {
+          bestMinDist = minD;
+          bestIdx = i;
         }
       }
+      chosen.push(remaining.splice(bestIdx, 1)[0]);
     }
-
-    matched.slice(0, 6).forEach((lm, index) => {
-      const rawCoord = computeLandmarkCoordinate(lm, struct);
-      const snapped = getExactSnappedLandmarkPoint(rawCoord, boneMesh);
-      const P0 = snapped.contact;
-      let faceNormal = snapped.normal;
-      if (faceNormal.lengthSq() < 0.001) faceNormal.subVectors(P0, center).normalize();
-
-      const staggerOffset = ((index % 2 === 0 ? 1 : -1) * (0.018 * (index + 1)));
-      const anchorDistance = Math.max(0.045, size.length() * 0.20);
-      const P1 = P0.clone().add(faceNormal.clone().multiplyScalar(anchorDistance)).add(new THREE.Vector3(0, staggerOffset, 0));
-
-      landmarksToRender.push({
-        id: lm.id,
-        name_it: lm.name_it,
-        name_la: lm.name_la,
-        name_en: lm.name_en,
-        contact: P0,
-        anchor: P1,
-        normal: faceNormal
-      });
-    });
+    landmarksToRender.push(...chosen);
   }
-
-  if (landmarksToRender.length === 0) return;
 
   const container = document.getElementById('leader-callouts-container');
-  const svgOverlay = document.getElementById('landmarks-svg-overlay');
+  const svgParent = document.getElementById('isolated-landmarks-svg-group') || document.getElementById('landmarks-svg-overlay');
 
   landmarksToRender.forEach((lm) => {
     const P0 = lm.contact;
@@ -3914,49 +4366,32 @@ function showIsolatedLeaderLines(struct) {
     const normal = lm.normal;
     const title = lm.name_it || lm.name;
 
-    // 1. Elementi SVG 2D: Linea spezzata sottile + punto circolare (r="4")
     let svgLine = null;
     let svgPin = null;
 
-    if (svgOverlay) {
+    if (svgParent) {
       svgLine = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
       svgLine.setAttribute('class', 'landmark-svg-line');
-      svgOverlay.appendChild(svgLine);
+      svgParent.appendChild(svgLine);
 
       svgPin = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       svgPin.setAttribute('class', 'landmark-svg-pin');
-      svgPin.setAttribute('r', '4');
-      svgOverlay.appendChild(svgPin);
+      svgPin.setAttribute('r', '4.2');
+      svgParent.appendChild(svgPin);
     }
 
-    // 2. Pillola compatta (SOLO nome italiano, pulita e leggibile)
     let pill = null;
     if (container) {
-      pill = document.createElement('div');
+      pill = document.createElement('button');
+      pill.type = 'button';
       pill.className = 'leader-callout-pill';
-      pill.innerHTML = `<span>${title}</span>`;
+      pill.innerHTML = `<span class="callout-dot"></span><span>${title}</span>`;
       container.appendChild(pill);
     }
 
     const selectThisLandmark = (e) => {
       e.stopPropagation();
-      container?.querySelectorAll('.leader-callout-pill').forEach(p => p.classList.remove('active'));
-      svgOverlay?.querySelectorAll('.landmark-svg-pin').forEach(p => p.classList.remove('active'));
-      pill?.classList.add('active');
-      svgPin?.classList.add('active');
-
-      // Aggancio e illuminazione morbida del rilievo osseo
-      setSurfaceZoneHighlight(P0, title);
-
-      document.getElementById('panel-title-it').textContent = lm.name_it;
-      document.getElementById('panel-title-la').textContent = lm.name_la || '';
-      const rawText = lm.description || state.structures[lm.id]?.description || `${title} (${lm.name_la}) è un punto di repere fondamentale di: ${struct.meta?.name_it || struct.id}.`;
-      
-      populateAnastasiAccordion(rawText, title, struct.system || 'skeletal', struct.meta?.region || 'Corpo Umano');
-      updateBreadcrumb(struct, title);
-
-      document.getElementById('inspection-panel')?.classList.add('open');
-      animateCameraTo(P0, Math.max(0.12, size.length() * 0.45));
+      focusLandmark(lm, struct);
     };
 
     pill?.addEventListener('click', selectThisLandmark);
@@ -3973,10 +4408,13 @@ function showIsolatedLeaderLines(struct) {
     });
   });
 
+  _bonePinsVisible = activeLeaderCallouts.length > 0;
+  syncBonePinsToggleUI();
   _forceLabelUpdate = true;
+  updateLeaderCalloutPositions();
 }
 
-// --- MODULO 4: OCCLUSION CULLING & RENDERING SVG OVERLAY DEI REPERI ---
+// --- MODULO 4: PROIEZIONE 2D ANTI-SOVRAPPOSIZIONE & SOFT BACKFACE DIMMING ---
 const _lastCameraMatrix = new THREE.Matrix4();
 let _cameraMovedThisFrame = true;
 let _forceLabelUpdate = true;
@@ -3989,47 +4427,30 @@ function updateLeaderCalloutPositions() {
   if (activeLeaderCallouts.length === 0) return;
   if (!_cameraMovedThisFrame && !_forceLabelUpdate) return;
 
-  const widthHalf = window.innerWidth * 0.5;
-  const heightHalf = window.innerHeight * 0.5;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const widthHalf = vw * 0.5;
+  const heightHalf = vh * 0.5;
   const camPos = camera.position;
+  const panelOpen = document.body.classList.contains('panel-open');
+  const rightSafe = panelOpen ? Math.max(260, vw - 404) : (vw - 20);
+  const activeId = state.activeLandmarkSubpart?.id || null;
+
+  // 1. Proietta tutti i pin visibili e calcola lato/visibilità
+  const frontEntries = [];
 
   for (let i = 0; i < activeLeaderCallouts.length; i++) {
     const item = activeLeaderCallouts[i];
     const surfacePt = item.surfacePoint;
     const anchorPt = item.anchorPoint;
     const normal = item.normal || _defaultNormal;
+    const isActive = activeId && item.subpart && item.subpart.id === activeId;
 
-    // 1. Occlusion Culling: verifica dot product vettoriale con vettore verso la camera (dot < 0.15)
-    _tmpSurfaceToCam.subVectors(camPos, surfacePt).normalize();
-    const dot = normal.dot(_tmpSurfaceToCam);
-    if (dot < 0.15) {
-      if (item.element && item.element.style.opacity !== '0') {
-        item.element.style.opacity = '0';
-        item.element.style.pointerEvents = 'none';
-      }
-      if (item.svgPin) item.svgPin.style.display = 'none';
-      if (item.svgLine) item.svgLine.style.display = 'none';
-      continue;
-    }
-
-    // 2. Dynamic Zoom LOD: a distanza media/lontana mostra solo i primi 4 macro-reperi
-    const dist = camPos.distanceTo(surfacePt);
-    if (dist > 1.35 && i >= 4) {
-      if (item.element && item.element.style.opacity !== '0') {
-        item.element.style.opacity = '0';
-        item.element.style.pointerEvents = 'none';
-      }
-      if (item.svgPin) item.svgPin.style.display = 'none';
-      if (item.svgLine) item.svgLine.style.display = 'none';
-      continue;
-    }
-
-    // 3. Proiezione su coordinate schermo 2D con GPU compositing (translate3d)
     _tmpContactProj.copy(surfacePt).project(camera);
     _tmpAnchorProj.copy(anchorPt).project(camera);
 
     if (_tmpContactProj.z > 1 || _tmpAnchorProj.z > 1) {
-      if (item.element && item.element.style.opacity !== '0') {
+      if (item.element) {
         item.element.style.opacity = '0';
         item.element.style.pointerEvents = 'none';
       }
@@ -4040,33 +4461,110 @@ function updateLeaderCalloutPositions() {
 
     const x0 = (_tmpContactProj.x * widthHalf) + widthHalf;
     const y0 = -(_tmpContactProj.y * heightHalf) + heightHalf;
-    const x1 = (_tmpAnchorProj.x * widthHalf) + widthHalf;
-    const y1 = -(_tmpAnchorProj.y * heightHalf) + heightHalf;
+    const x1Raw = (_tmpAnchorProj.x * widthHalf) + widthHalf;
+    const y1Raw = -(_tmpAnchorProj.y * heightHalf) + heightHalf;
 
-    // Linea spezzata con gomito a 45 gradi
-    const signX = (x1 >= x0) ? 1 : -1;
-    const signY = (y1 >= y0) ? 1 : -1;
-    const elbowDist = Math.min(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 0.65;
-    const xElbow = x0 + signX * elbowDist;
-    const yElbow = y0 + signY * elbowDist;
+    _tmpSurfaceToCam.subVectors(camPos, surfacePt).normalize();
+    const dot = normal.dot(_tmpSurfaceToCam);
+
+    // Il repere attivo viene già mostrato dal tag principale #landmark-floating-tag:
+    // teniamo il pin SVG evidenziato senza duplicare la pillola sovrapposta.
+    if (isActive) {
+      if (item.element) {
+        item.element.style.opacity = '0';
+        item.element.style.pointerEvents = 'none';
+      }
+      if (item.svgLine) item.svgLine.style.display = 'none';
+      if (item.svgPin) {
+        item.svgPin.setAttribute('cx', x0.toFixed(1));
+        item.svgPin.setAttribute('cy', y0.toFixed(1));
+        item.svgPin.style.display = 'block';
+        item.svgPin.style.opacity = '1';
+      }
+      continue;
+    }
+
+    // Back-facing: invece di sparire di colpo, mostra un puntino tenue sul retro dell'osso!
+    if (dot < -0.05) {
+      if (item.element) {
+        item.element.style.opacity = '0';
+        item.element.style.pointerEvents = 'none';
+      }
+      if (item.svgLine) item.svgLine.style.display = 'none';
+      if (item.svgPin) {
+        item.svgPin.setAttribute('cx', x0.toFixed(1));
+        item.svgPin.setAttribute('cy', y0.toFixed(1));
+        item.svgPin.style.display = 'block';
+        item.svgPin.style.opacity = '0.28';
+      }
+      continue;
+    }
+
+    const pillW = (item.element && item.element.offsetWidth) || 120;
+    const sideRight = (x1Raw >= x0) && (x0 + 28 + pillW < rightSafe);
+    const tx = sideRight
+      ? THREE.MathUtils.clamp(Math.max(x1Raw, x0 + 24), 76, rightSafe - pillW)
+      : THREE.MathUtils.clamp(Math.min(x1Raw - pillW, x0 - 24 - pillW), 76, Math.max(76, rightSafe - pillW));
+    const ty = THREE.MathUtils.clamp(y1Raw, 76, vh - 126);
+
+    frontEntries.push({
+      item,
+      x0,
+      y0,
+      tx,
+      ty,
+      pillW,
+      sideRight,
+      dot
+    });
+  }
+
+  // 2. Anti-sovrapposizione verticale per lato (sinistra / destra), evitando anche il tag attivo
+  const activeTag = document.getElementById('landmark-floating-tag');
+  const activeRect = (activeTag && activeTag.style.display !== 'none') ? activeTag.getBoundingClientRect() : null;
+  const separateColumn = (list) => {
+    list.sort((a, b) => a.ty - b.ty);
+    const minGap = 30;
+    for (let i = 0; i < list.length; i++) {
+      if (activeRect && activeRect.width > 0) {
+        const horizOverlap = !(list[i].tx + list[i].pillW < activeRect.left - 6 || list[i].tx > activeRect.right + 6);
+        const activeMidY = (activeRect.top + activeRect.bottom) * 0.5;
+        if (horizOverlap && Math.abs(list[i].ty - activeMidY) < 28) {
+          list[i].ty = (list[i].ty >= activeMidY) ? (activeRect.bottom + 18) : (activeRect.top - 18);
+        }
+      }
+      if (i > 0 && list[i].ty - list[i - 1].ty < minGap) {
+        list[i].ty = Math.min(vh - 120, list[i - 1].ty + minGap);
+      }
+    }
+  };
+  separateColumn(frontEntries.filter(e => e.sideRight));
+  separateColumn(frontEntries.filter(e => !e.sideRight));
+
+  // 3. Disegna linee spezzate, pin e pillole con GPU transform
+  for (let i = 0; i < frontEntries.length; i++) {
+    const { item, x0, y0, tx, ty, pillW, sideRight, dot } = frontEntries[i];
+    const anchorX = sideRight ? tx : (tx + pillW);
+    const elbowX = x0 + (sideRight ? 14 : -14);
+    const softOpacity = dot < 0.15 ? '0.68' : '1';
 
     if (item.svgLine) {
-      item.svgLine.setAttribute('points', `${x0.toFixed(1)},${y0.toFixed(1)} ${xElbow.toFixed(1)},${yElbow.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`);
+      item.svgLine.setAttribute('points', `${x0.toFixed(1)},${y0.toFixed(1)} ${elbowX.toFixed(1)},${ty.toFixed(1)} ${anchorX.toFixed(1)},${ty.toFixed(1)}`);
       item.svgLine.style.display = 'block';
+      item.svgLine.style.opacity = softOpacity;
     }
 
     if (item.svgPin) {
       item.svgPin.setAttribute('cx', x0.toFixed(1));
       item.svgPin.setAttribute('cy', y0.toFixed(1));
       item.svgPin.style.display = 'block';
+      item.svgPin.style.opacity = softOpacity;
     }
 
     if (item.element) {
-      item.element.style.transform = `translate3d(${x1.toFixed(1)}px, ${y1.toFixed(1)}px, 0) translateY(-50%)`;
-      if (item.element.style.opacity !== '1') {
-        item.element.style.opacity = '1';
-        item.element.style.pointerEvents = 'auto';
-      }
+      item.element.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) translateY(-50%)`;
+      item.element.style.opacity = softOpacity;
+      item.element.style.pointerEvents = 'auto';
     }
   }
 }
