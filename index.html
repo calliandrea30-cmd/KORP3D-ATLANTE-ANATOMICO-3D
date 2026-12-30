@@ -2,68 +2,672 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vesalio Studio — Atlante Anatomico 3D Gratis Online | Anatomia Umana, Cranio e Suture</title>
-  <meta name="description" content="Atlante anatomico 3D interattivo gratuito online per studenti di Medicina, Odontoiatria, Infermieristica e Professioni Sanitarie, con Studio del Cranio (22 ossa e 18 suture) e fonti Wikipedia integrate.">
-  <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://calliandrea30-cmd.github.io/VESALIO-ATLANTE-ANATOMICO-3D/">
-  <link rel="icon" type="image/png" href="./app/icon.png">
-  <meta http-equiv="refresh" content="0; url=./app/">
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      background: radial-gradient(circle at top, #1d1e26 0%, #111114 65%);
-      color: #F8FAFC;
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
-    }
-    .entry-card {
-      width: 100%;
-      max-width: 460px;
-      background: rgba(24, 24, 30, 0.94);
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      border-radius: 24px;
-      padding: 28px 24px;
-      text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-    }
-    .entry-logo {
-      width: 68px;
-      height: 68px;
-      border-radius: 18px;
-      margin-bottom: 14px;
-    }
-    h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
-    p { font-size: 13.5px; line-height: 1.55; color: #94A3B8; margin-top: 8px; }
-    .entry-btn {
-      display: inline-block;
-      margin-top: 18px;
-      padding: 11px 20px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #F59E0B, #F97316);
-      color: #111114;
-      font-weight: 800;
-      font-size: 13.5px;
-      text-decoration: none;
-    }
-    .entry-foot {
-      margin-top: 14px;
-      font-size: 11px;
-      color: #64748B;
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#070a0d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="KORP3D">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./app/favicon.png">
+  <link rel="apple-touch-icon" href="./app/icon.png">
+
+  <title>KORP3D — Atlante Anatomico 3D Gratuito Online | Anatomia Umana, Cranio, Articolazioni e Reperi</title>
+  <meta name="description" content="KORP3D v2.0 è l'atlante di anatomia umana 3D gratuito e interattivo online per studenti di Medicina, Odontoiatria, Infermieristica e Professioni Sanitarie: corpo intero 3D, Studio del Cranio (22 ossa, 18 suture, Fori e Nervi I-XII), Odontoiatria FDI, Articolazioni, reperi ossei 3D e Wikipedia integrata.">
+  <meta name="keywords" content="KORP3D, atlante anatomico 3D, anatomia umana 3D gratis online, studio del cranio 3D, suture craniche, articolazioni 3D spalla ginocchio anca gomito, odontoiatria FDI 3D, reperi ossei 3D, origini e inserzioni muscolari">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://calliandrea30-cmd.github.io/KORP3D-ATLANTE-ANATOMICO-3D/">
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:site_name" content="KORP3D — Atlante Anatomico 3D">
+  <meta property="og:title" content="KORP3D v2.0 — Atlante di Anatomia Umana 3D Gratuito Online">
+  <meta property="og:description" content="Esplora l'anatomia umana in 3D gratuitamente nel browser: 8 apparati, reperi ossei millimetrici, Studio del Cranio, Odontoiatria FDI & ATM e Articolazioni Chiave. Installabile come App offline.">
+  <meta property="og:url" content="https://calliandrea30-cmd.github.io/KORP3D-ATLANTE-ANATOMICO-3D/">
+  <meta property="og:image" content="https://calliandrea30-cmd.github.io/KORP3D-ATLANTE-ANATOMICO-3D/assets/korp3d-hero.jpg">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="KORP3D — Atlante Anatomico 3D Gratuito Online">
+  <meta name="twitter:description" content="Atlante di anatomia umana 3D gratuito e offline-ready per studenti di Medicina, Odontoiatria e Professioni Sanitarie.">
+  <meta name="twitter:image" content="https://calliandrea30-cmd.github.io/KORP3D-ATLANTE-ANATOMICO-3D/assets/korp3d-hero.jpg">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": ["WebApplication", "LearningResource"],
+    "name": "KORP3D — Atlante Anatomico 3D",
+    "softwareVersion": "2.0",
+    "url": "https://calliandrea30-cmd.github.io/KORP3D-ATLANTE-ANATOMICO-3D/",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Web, macOS, Windows, iPadOS, iOS, Android",
+    "inLanguage": "it",
+    "isAccessibleForFree": true,
+    "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+  }
+  </script>
+
+  <!-- Typography: Figtree (UI & Display) + Spectral (Editorial Serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700;800&family=Spectral:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./landing.css?v=2.0">
 </head>
 <body>
-  <main class="entry-card">
-    <img src="./app/icon.png" alt="Vesalio Studio" class="entry-logo">
-    <h1>Vesalio Studio 3D</h1>
-    <p>Atlante di Anatomia Umana 3D gratuito online con sezione dedicata allo <strong>Studio del Cranio</strong> (22 ossa, 18 suture) e fonti <strong>Wikipedia</strong> integrate.</p>
-    <a class="entry-btn" href="./app/">Apri Atlante 3D →</a>
-    <div class="entry-foot">Caricamento in corso… · Licenza CC BY-NC-SA 4.0 (Z-Anatomy / BodyParts3D)</div>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- ======================================================================
+       HEADER FLOTTANTE LIQUID GLASS (Stile Editoriale Moderno)
+       ====================================================================== -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand-lockup" aria-label="KORP3D Home">
+        <img src="./app/icon-192.png" alt="KORP3D Icona" class="brand-logo">
+        <span class="brand-wordmark"><strong>KORP</strong><span>3D</span></span>
+        <span class="version-pill">v2.0</span>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Sezioni pagina">
+        <a href="#tavole" class="nav-link">Tavole 3D</a>
+        <a href="#funzionalita" class="nav-link">Funzionalità</a>
+        <a href="#app-offline" class="nav-link">App &amp; Offline</a>
+        <a href="#fonti" class="nav-link">Fonti</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <a href="https://ko-fi.com/calliandrea" target="_blank" rel="noopener noreferrer" class="kofi-nav-btn" title="Sostieni il progetto su Ko-fi">
+          <span aria-hidden="true">☕</span>
+          <span>Sostieni</span>
+        </a>
+        <a href="./app/" class="cta-white-pill">
+          <span>Atlante Completo</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ====================================================================
+         HERO SECTION — 2 COLONNE + RICERCA GLOBALE LIVE
+         ==================================================================== -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="kicker">ATLANTE ANATOMICO 3D · GRATUITO &amp; OFFLINE · RELEASE 2.0</div>
+          <h1 class="hero-title">
+            <span class="title-strong">KORP</span><span class="title-accent">3D</span>
+          </h1>
+          <p class="hero-lead">
+            Anatomia umana completa da esplorare, dissezionare e studiare in tre dimensioni.
+            <span class="lead-dim">Corpo intero, cranio, suture, articolazioni, odontoiatria e reperi ossei — gratis nel browser.</span>
+          </p>
+
+          <!-- Ricerca Globale Live (apre direttamente l'atlante 3D sulla struttura cercata) -->
+          <div class="hero-search-wrap" role="search">
+            <div class="hero-search-box glass">
+              <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input
+                type="search"
+                id="landing-search-input"
+                class="hero-search-input"
+                placeholder="Cerca osso, muscolo, nervo, sutura o repere (es. femore, sfenoide, forame)..."
+                autocomplete="off"
+                aria-label="Cerca una struttura anatomica in KORP3D"
+              >
+              <button type="button" id="landing-search-clear" class="search-clear-btn" aria-label="Pulisci ricerca" style="display:none;">✕</button>
+              <button type="button" id="landing-search-go" class="search-go-btn">Cerca</button>
+            </div>
+            <div id="landing-search-dropdown" class="landing-search-dropdown glass" role="listbox" aria-label="Risultati ricerca anatomica"></div>
+            <div class="hero-quick-chips">
+              <span>Suggeriti:</span>
+              <a href="./app/?mode=skull" class="quick-chip">Cranio &amp; Suture</a>
+              <a href="./app/?search=Femur.r" class="quick-chip">Femore &amp; Reperi</a>
+              <a href="./app/?mode=skull&tab=foramina" class="quick-chip">Nervi Cranici I–XII</a>
+              <a href="./app/?mode=joints&joint=knee" class="quick-chip">Ginocchio</a>
+              <a href="./app/?mode=dental" class="quick-chip">Arcate FDI</a>
+            </div>
+          </div>
+
+          <!-- Dual Pill CTAs -->
+          <div class="hero-cta-row">
+            <a href="#tavole" class="cta-white-pill large">
+              <span>Esplora le tavole 3D</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-6-6 6 6 6-6"/></svg>
+            </a>
+            <a href="./app/" class="cta-glass-pill large">
+              <span>Apri Atlante Completo</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Visual Stage: Nuova Illustrazione Anatomica KORP3D -->
+        <div class="hero-visual">
+          <div class="hero-artwork-frame">
+            <img src="./assets/korp3d-hero.jpg" alt="Illustrazione anatomica tridimensionale KORP3D — cranio, encefalo, muscoli, nervi, vasi e cuore" class="hero-artwork-img" width="1024" height="1024">
+            <div class="hero-artwork-vignette" aria-hidden="true"></div>
+          </div>
+
+          <div class="floating-metric metric-top-left glass">
+            <span class="metric-dot cyan"></span>
+            <div>
+              <strong>8 Apparati 3D</strong>
+              <span>Dissezione a 6 strati</span>
+            </div>
+          </div>
+
+          <div class="floating-metric metric-bottom-left glass">
+            <span class="metric-dot gold"></span>
+            <div>
+              <strong>1.200+ Reperi Ossei</strong>
+              <span>Pin BVH millimetrici</span>
+            </div>
+          </div>
+
+          <div class="floating-metric metric-bottom-right glass">
+            <span class="metric-dot emerald"></span>
+            <div>
+              <strong>Wikipedia Live</strong>
+              <span>Fonti su ogni struttura</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PANORAMICA & STATISTICHE REALI ("L'Atlante")
+         ==================================================================== -->
+    <section class="overview-band">
+      <div class="container">
+        <div class="overview-intro">
+          <div class="kicker">L'ATLANTE</div>
+          <h2 class="section-heading">
+            Ogni tavola è un modello 3D vivo, <span class="heading-dim">pronto per l'esame.</span>
+          </h2>
+          <p class="section-lead">
+            Ruota a 360°, sfoglia gli strati anatomici uno per uno, isola singoli organi o studia i rapporti vascolo-nervosi, i rilievi ossei e le suture craniche con schede sistematiche e voci Wikipedia integrate — su PC, Mac, iPad e Smartphone.
+          </p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-num">8</div>
+            <div class="stat-label">Sistemi 3D completi</div>
+            <div class="stat-sub">Scheletro, articolazioni, muscoli, vasi, nervi, visceri, fasce e linfatico</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">1.200<span class="stat-plus">+</span></div>
+            <div class="stat-label">Reperi &amp; rilievi ossei</div>
+            <div class="stat-sub">Agganciati con precisione millimetrica sulla superficie reale di ogni osso</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">22 <span class="stat-plus">/</span> 18</div>
+            <div class="stat-label">Ossa &amp; Suture Cranio</div>
+            <div class="stat-sub">Più 10 Fori della Base, 12 Nervi Cranici (I–XII) e 28 Denti FDI</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">360°</div>
+            <div class="stat-label">Interattivo &amp; Offline</div>
+            <div class="stat-sub">Piani di taglio, bisturi virtuale, Raggi X e installazione PWA senza internet</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         INDICE DELLE TAVOLE & MODULI 3D (Griglia Stile MSK Atlas)
+         ==================================================================== -->
+    <section class="plates-section" id="tavole">
+      <div class="container">
+        <div class="plates-header">
+          <div>
+            <div class="kicker">INDICE DELLE TAVOLE</div>
+            <h2 class="section-heading">Moduli &amp; Tavole 3D</h2>
+            <p class="section-sub">Scegli una tavola tematica mirata oppure entra direttamente nell'atlante completo del corpo umano.</p>
+          </div>
+          <div class="plates-filter-bar" role="tablist" aria-label="Filtra tavole">
+            <button type="button" class="filter-pill active" data-filter="all">Tutte (8)</button>
+            <button type="button" class="filter-pill" data-filter="core">Moduli Principali</button>
+            <button type="button" class="filter-pill" data-filter="joints">Articolazioni</button>
+          </div>
+        </div>
+
+        <div class="plates-grid" id="plates-grid">
+          <!-- 1. Corpo Intero — Atlante Completo -->
+          <a href="./app/?mode=body" class="plate-card featured" data-cat="core">
+            <div class="plate-stage stage-body">
+              <span class="plate-tag-left accent-gold">ATLANTE COMPLETO</span>
+              <span class="plate-tag-right">CORPO INTERO</span>
+              <img src="./assets/korp3d-hero.jpg" alt="Atlante Corpo Intero 3D" class="plate-stage-img">
+            </div>
+            <div class="plate-meta">
+              <div class="plate-meta-text">
+                <h3 class="plate-title">Corpo Intero 3D</h3>
+                <p class="plate-desc">Tutti gli 8 apparati, dissezione 6 strati, bisturi, Raggi X, piani di taglio, origini/inserzioni e reperi ossei 3D.</p>
+                <div class="plate-count">TUTTI GLI APPARATI · VERSIONE COMPLETA</div>
+              </div>
+              <span class="plate-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+
+          <!-- 2. Studio del Cranio & Suture -->
+          <a href="./app/?mode=skull" class="plate-card" data-cat="core">
+            <div class="plate-stage stage-skull">
+              <span class="plate-tag-left accent-cyan">OSTEOLOGIA</span>
+              <span class="plate-tag-right">TESTA</span>
+              <svg class="plate-emblem" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+                <circle cx="80" cy="74" r="46" stroke="url(#gSkull)" stroke-width="2.2" fill="rgba(245,158,11,0.08)"/>
+                <path d="M54 56c8-12 20-18 26-18s18 6 26 18" stroke="#F59E0B" stroke-width="1.6" stroke-dasharray="3 3"/>
+                <path d="M80 28v32m-24 22c7-4 15-4 24 0 9-4 17-4 24 0" stroke="#72B4D0" stroke-width="1.6"/>
+                <circle cx="64" cy="79" r="9" stroke="#eef3f6" stroke-width="1.8" fill="rgba(7,10,13,0.6)"/>
+                <circle cx="96" cy="79" r="9" stroke="#eef3f6" stroke-width="1.8" fill="rgba(7,10,13,0.6)"/>
+                <path d="M75 94l5-8 5 8h-10Z" stroke="#eef3f6" stroke-width="1.5"/>
+                <path d="M58 106c0 12 10 20 22 20s22-8 22-20" stroke="url(#gSkull)" stroke-width="2"/>
+                <path d="M66 112v10m7-9v11m7-11v11m7-11v11m7-10v10" stroke="rgba(238,243,246,0.55)" stroke-width="1.4"/>
+                <circle cx="80" cy="40" r="3.5" fill="#FFD43B"/>
+                <circle cx="48" cy="68" r="3.5" fill="#72B4D0"/>
+                <defs>
+                  <linearGradient id="gSkull" x1="34" y1="28" x2="126" y2="126">
+                    <stop stop-color="#F59E0B"/><stop offset="1" stop-color="#72B4D0"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="plate-meta">
+              <div class="plate-meta-text">
+                <h3 class="plate-title">Studio del Cranio</h3>
+                <p class="plate-desc">22 ossa colorate, 18 suture 3D, esploso cranico 0–100%, apertura calotta e taglio sagittale.</p>
+                <div class="plate-count">22 OSSA · 18 SUTURE · PUNTI CRANIOMETRICI</div>
+              </div>
+              <span class="plate-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+
+          <!-- 3. Fori della Base & Nervi Cranici I-XII -->
+          <a href="./app/?mode=skull&tab=foramina" class="plate-card" data-cat="core">
+            <div class="plate-stage stage-foramina">
+              <span class="plate-tag-left accent-violet">NEUROANATOMIA</span>
+              <span class="plate-tag-right">BASE CRANICA</span>
+              <svg class="plate-emblem" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+                <ellipse cx="80" cy="80" rx="50" ry="38" stroke="rgba(167,139,250,0.6)" stroke-width="2" fill="rgba(139,92,246,0.08)"/>
+                <ellipse cx="80" cy="84" rx="14" ry="18" stroke="#FFD43B" stroke-width="2" fill="rgba(7,10,13,0.75)"/>
+                <circle cx="56" cy="64" r="5" fill="#72B4D0" fill-opacity="0.3" stroke="#72B4D0" stroke-width="1.6"/>
+                <circle cx="104" cy="64" r="5" fill="#72B4D0" fill-opacity="0.3" stroke="#72B4D0" stroke-width="1.6"/>
+                <circle cx="50" cy="84" r="4.5" fill="#A78BFA" fill-opacity="0.35" stroke="#A78BFA" stroke-width="1.6"/>
+                <circle cx="110" cy="84" r="4.5" fill="#A78BFA" fill-opacity="0.35" stroke="#A78BFA" stroke-width="1.6"/>
+                <path d="M56 64 36 44m68 20 20-20M50 84 26 92m84-8 24 8" stroke="#FFD43B" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <text x="80" y="138" text-anchor="middle" fill="#C4B5FD" font-size="11" font-family="Figtree,sans-serif" font-weight="700" letter-spacing="2">CN I — XII</text>
+              </svg>
+            </div>
+            <div class="plate-meta">
+              <div class="plate-meta-text">
+                <h3 class="plate-title">Fori &amp; Nervi Cranici I–XII</h3>
+                <p class="plate-desc">Base endocranica interattiva: fori di emergenza, strutture passanti e i 12 nervi cranici.</p>
+                <div class="plate-count">10 FORI DELLA BASE · 12 NERVI CRANICI</div>
+              </div>
+              <span class="plate-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+
+          <!-- 4. Odontoiatria & ATM -->
+          <a href="./app/?mode=dental" class="plate-card" data-cat="core">
+            <div class="plate-stage stage-dental">
+              <span class="plate-tag-left accent-cyan">ODONTOIATRIA</span>
+              <span class="plate-tag-right">ARCATE &amp; ATM</span>
+              <svg class="plate-emblem" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+                <path d="M40 94c0-32 16-54 40-54s40 22 40 54" stroke="#72B4D0" stroke-width="2" stroke-dasharray="4 4"/>
+                <rect x="44" y="82" width="12" height="16" rx="4" stroke="#eef3f6" stroke-width="1.6" fill="rgba(114,180,208,0.14)"/>
+                <rect x="52" y="64" width="12" height="15" rx="4" stroke="#eef3f6" stroke-width="1.6" fill="rgba(114,180,208,0.14)"/>
+                <rect x="64" y="51" width="12" height="15" rx="4" stroke="#eef3f6" stroke-width="1.6" fill="rgba(114,180,208,0.2)"/>
+                <rect x="84" y="51" width="12" height="15" rx="4" stroke="#eef3f6" stroke-width="1.6" fill="rgba(114,180,208,0.2)"/>
+                <rect x="96" y="64" width="12" height="15" rx="4" stroke="#eef3f6" stroke-width="1.6" fill="rgba(114,180,208,0.14)"/>
+                <rect x="104" y="82" width="12" height="16" rx="4" stroke="#eef3f6" stroke-width="1.6" fill="rgba(114,180,208,0.14)"/>
+                <path d="M36 108c18 14 70 14 88 0" stroke="#FFD43B" stroke-width="1.8" stroke-linecap="round"/>
+                <text x="80" y="138" text-anchor="middle" fill="#72B4D0" font-size="11" font-family="Figtree,sans-serif" font-weight="700" letter-spacing="2">FDI 11–47 · V2/V3</text>
+              </svg>
+            </div>
+            <div class="plate-meta">
+              <div class="plate-meta-text">
+                <h3 class="plate-title">Odontoiatria &amp; ATM</h3>
+                <p class="plate-desc">Odontogramma FDI interattivo sui 28 denti 3D, apertura bocca, disco ATM e Nervo Trigemino V2/V3.</p>
+                <div class="plate-count">28 DENTI FDI · ATM · TRIGEMINO</div>
+              </div>
+              <span class="plate-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+
+          <!-- 5. Spalla -->
+          <a href="./app/?mode=joints&joint=shoulder" class="plate-card" data-cat="joints">
+            <div class="plate-stage stage-joint">
+              <span class="plate-tag-left accent-emerald">ARTICOLAZIONE</span>
+              <span class="plate-tag-right">ARTO SUPERIORE</span>
+              <svg class="plate-emblem" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+                <path d="M38 56c24-8 46-6 66 4" stroke="#eef3f6" stroke-width="2.2" stroke-linecap="round"/>
+                <circle cx="96" cy="82" r="21" stroke="#10B981" stroke-width="2.2" fill="rgba(16,185,129,0.12)"/>
+                <path d="M74 68c-6 10-6 22 0 32" stroke="#72B4D0" stroke-width="3" stroke-linecap="round"/>
+                <path d="M96 103v30" stroke="#eef3f6" stroke-width="6" stroke-linecap="round" opacity="0.25"/>
+                <path d="M88 102v30m16-30v30" stroke="#eef3f6" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M78 72c10 2 18 8 22 18" stroke="#FFD43B" stroke-width="1.6" stroke-dasharray="3 3"/>
+              </svg>
+            </div>
+            <div class="plate-meta">
+              <div class="plate-meta-text">
+                <h3 class="plate-title">Spalla</h3>
+                <p class="plate-desc">Articolazione gleno-omerale, cercine glenoideo, legamenti, capsula apribile e cuffia dei rotatori.</p>
+                <div class="plate-count">CAPSULA APRIBILE · CUFFIA ROTATORI</div>
+              </div>
+              <span class="plate-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+
+          <!-- 6. Ginocchio -->
+          <a href="./app/?mode=joints&joint=knee" class="plate-card" data-cat="joints">
+            <div class="plate-stage stage-joint">
+              <span class="plate-tag-left accent-emerald">ARTICOLAZIONE</span>
+              <span class="plate-tag-right">ARTO INFERIORE</span>
+              <svg class="plate-emblem" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+                <path d="M62 34v34c0 10 8 14 18 14s18-4 18-14V34" stroke="#eef3f6" stroke-width="2" fill="rgba(238,243,246,0.06)"/>
+                <path d="M62 128V96c0-8 8-12 18-12s18 4 18 12v32" stroke="#eef3f6" stroke-width="2" fill="rgba(238,243,246,0.06)"/>
+                <path d="M72 72 88 94M88 72 72 94" stroke="#FFD43B" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M58 84h16m12 0h16" stroke="#10B981" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M54 62v42m52-42v42" stroke="#72B4D0" stroke-width="1.8" stroke-dasharray="4 3"/>
+              </svg>
+            </div>
+            <div class="plate-meta">
+              <div class="plate-meta-text">
+                <h3 class="plate-title">Ginocchio</h3>
+                <p class="plate-desc">Crociati anteriore e posteriore (LCA/LCP), menischi, collaterali, capsula e apparato estensore.</p>
+                <div class="plate-count">LCA · LCP · MENISCHI · COLLATERALI</div>
+              </div>
+              <span class="plate-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+
+          <!-- 7. Anca -->
+          <a href="./app/?mode=joints&joint=hip" class="plate-card" data-cat="joints">
+            <div class="plate-stage stage-joint">
+              <span class="plate-tag-left accent-emerald">ARTICOLAZIONE</span>
+              <span class="plate-tag-right">ARTO INFERIORE</span>
+              <svg class="plate-emblem" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+                <path d="M44 48c16-12 42-10 52 12" stroke="#eef3f6" stroke-width="2" stroke-linecap="round"/>
+                <path d="M62 66a22 22 0 0 1 30 6" stroke="#72B4D0" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="80" cy="84" r="18" stroke="#10B981" stroke-width="2.2" fill="rgba(16,185,129,0.12)"/>
+                <path d="M92 98 110 126" stroke="#eef3f6" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M76 100 94 128" stroke="#eef3f6" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M66 78c10 8 18 14 28 22" stroke="#FFD43B" stroke-width="1.6" stroke-dasharray="3 3"/>
+              </svg>
+            </div>
+            <div class="plate-meta">
+              <div class="plate-meta-text">
+                <h3 class="plate-title">Anca</h3>
+                <p class="plate-desc">Enartrosi coxofemorale, labbro acetabolare, legamento ileofemorale di Bertin e muscoli stabilizzatori.</p>
+                <div class="plate-count">ACETABOLO · LEGAMENTO DI BERTIN</div>
+              </div>
+              <span class="plate-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+
+          <!-- 8. Gomito -->
+          <a href="./app/?mode=joints&joint=elbow" class="plate-card" data-cat="joints">
+            <div class="plate-stage stage-joint">
+              <span class="plate-tag-left accent-emerald">ARTICOLAZIONE</span>
+              <span class="plate-tag-right">ARTO SUPERIORE</span>
+              <svg class="plate-emblem" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+                <path d="M72 34v44m16-44v44" stroke="#eef3f6" stroke-width="2" stroke-linecap="round"/>
+                <ellipse cx="80" cy="82" rx="18" ry="10" stroke="#10B981" stroke-width="2.2" fill="rgba(16,185,129,0.12)"/>
+                <path d="M66 94l-6 34m16-34-4 34m18-34 4 34m12-34 6 34" stroke="#eef3f6" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M60 88c12 4 28 4 40 0" stroke="#FFD43B" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="plate-meta">
+              <div class="plate-meta-text">
+                <h3 class="plate-title">Gomito</h3>
+                <p class="plate-desc">Troclea omerale, capitello radiale, legamento anulare del radio, collaterali ulnare e radiale.</p>
+                <div class="plate-count">ANULARE · COLLATERALI · CAPSULA</div>
+              </div>
+              <span class="plate-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Accesso Rapido per Distretto Topografico -->
+        <div class="regions-strip glass">
+          <div class="regions-strip-label">
+            <span class="kicker">ACCESSO PER DISTRETTO</span>
+            <strong>Entra subito sul distretto anatomico</strong>
+          </div>
+          <div class="regions-strip-links">
+            <a href="./app/?region=head_neck" class="region-pill">Testa e Collo <span>→</span></a>
+            <a href="./app/?region=thorax" class="region-pill">Torace <span>→</span></a>
+            <a href="./app/?region=abdomen_pelvis" class="region-pill">Addome &amp; Pelvi <span>→</span></a>
+            <a href="./app/?region=upper_limb" class="region-pill">Arto Superiore <span>→</span></a>
+            <a href="./app/?region=lower_limb" class="region-pill">Arto Inferiore <span>→</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         FUNZIONALITÀ COMPLETE DELL'ATLANTE
+         ==================================================================== -->
+    <section class="features-section" id="funzionalita">
+      <div class="container">
+        <div class="kicker">STRUMENTI DI STUDIO</div>
+        <h2 class="section-heading">
+          Tutta la potenza di un atlante desktop, <span class="heading-dim">senza abbonamenti.</span>
+        </h2>
+
+        <div class="features-grid">
+          <article class="feature-card glass">
+            <div class="feature-icon cyan">📍</div>
+            <h3>Reperi &amp; Rilievi Ossei Millimetrici</h3>
+            <p>Oltre 1.200 reperi agganciati tramite BVH sulla superficie reale dell'osso (sinistro e destro), con pin 3D, linea guida, filtro rapido e toggle <strong>Pin 3D</strong>.</p>
+          </article>
+
+          <article class="feature-card glass">
+            <div class="feature-icon gold">🔪</div>
+            <h3>Dissezione, Bisturi &amp; Piani di Sezione</h3>
+            <p>Ciclo <code>ON → Ghost → OFF</code> per ogni apparato, dissezione progressiva in 6 strati, bisturi al tocco, Raggi X e piani di taglio Assiale, Coronale, Sagittale e Cardiaco.</p>
+          </article>
+
+          <article class="feature-card glass">
+            <div class="feature-icon coral">💪</div>
+            <h3>Origini, Inserzioni &amp; Rapporti 3D</h3>
+            <p>Isola un intero organo o una singola parte, sovrapponi vasi, nervi e linfatici per studiarne i decorsi e visualizza le aree di origine/inserzione muscolare sullo scheletro.</p>
+          </article>
+
+          <article class="feature-card glass">
+            <div class="feature-icon emerald">📚</div>
+            <h3>Fonti Wikipedia Dinamiche</h3>
+            <p>Ogni singola struttura 3D, osso, sutura, foro cranico, dente o repere osseo richiama automaticamente la voce Wikipedia verificata (IT con fallback EN) con link diretto.</p>
+          </article>
+
+          <article class="feature-card glass">
+            <div class="feature-icon violet">🧠</div>
+            <h3>Moduli Specialistici Dedicati</h3>
+            <p>Studio del Cranio con esploso 3D e 18 suture, Fori della Base &amp; Nervi Cranici I–XII, Odontoiatria con arcate FDI 11–47 e ATM, più 4 Articolazioni Chiave.</p>
+          </article>
+
+          <article class="feature-card glass">
+            <div class="feature-icon slate">⚡</div>
+            <h3>Caricamento Progressivo &amp; Eco GPU</h3>
+            <p>Scheletro e articolazioni interattivi in pochi secondi mentre gli altri apparati si caricano in background; modalità GPU a riposo 0 FPS per preservare la batteria di iPad e laptop.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         APP INSTALLABILE & OFFLINE (Stile MSK Atlas)
+         ==================================================================== -->
+    <section class="pwa-section" id="app-offline">
+      <div class="container pwa-grid">
+        <div class="pwa-copy">
+          <div class="kicker">APP INSTALLABILE · PWA OFFLINE</div>
+          <h2 class="section-heading">
+            Ogni modello, <span class="heading-dim">a portata di mano.</span>
+          </h2>
+          <p class="section-lead">
+            Installando <strong>KORP3D</strong> sulla schermata Home del tuo dispositivo si apre a tutto schermo come un'app nativa e salva i modelli 3D in cache per studiare anche in treno, in aula o senza connessione.
+          </p>
+
+          <div class="pwa-actions-row">
+            <button type="button" id="btn-landing-pwa-install" class="cta-white-pill large">
+              <span>Installa KORP3D App</span>
+            </button>
+            <a href="./app/" class="cta-glass-pill large">
+              <span>Avvia nel Browser →</span>
+            </a>
+          </div>
+          <p id="landing-pwa-status" class="pwa-status-hint">Compatibile con Safari (iPad/iPhone), Chrome (Android/Desktop) ed Edge.</p>
+        </div>
+
+        <div class="pwa-guide-card glass">
+          <div class="pwa-device-tabs" role="tablist" aria-label="Scegli dispositivo">
+            <button type="button" class="device-tab active" data-device="ios">iPhone &amp; iPad</button>
+            <button type="button" class="device-tab" data-device="android">Android</button>
+            <button type="button" class="device-tab" data-device="desktop">Mac &amp; PC</button>
+          </div>
+
+          <div class="device-panel active" data-panel="ios">
+            <ol class="install-steps">
+              <li>Apri <strong>KORP3D</strong> in <strong>Safari</strong>.</li>
+              <li>Tocca il pulsante <strong>Condividi</strong> (quadrato con freccia verso l'alto).</li>
+              <li>Scorri e seleziona <strong>"Aggiungi alla schermata Home"</strong>, poi conferma su <strong>Aggiungi</strong>.</li>
+              <li>Dentro l'app apri il Menu → <strong>Scarica tutto per Offline</strong> per salvare tutti gli 8 modelli 3D.</li>
+            </ol>
+          </div>
+
+          <div class="device-panel" data-panel="android">
+            <ol class="install-steps">
+              <li>Apri <strong>KORP3D</strong> in <strong>Google Chrome</strong>.</li>
+              <li>Tocca il pulsante <strong>Installa KORP3D App</strong> qui a sinistra (oppure il menu <strong>⋮</strong> in alto a destra).</li>
+              <li>Scegli <strong>"Installa app"</strong> o <strong>"Aggiungi a schermata Home"</strong>.</li>
+              <li>Avvia l'icona <strong>KORP3D</strong> a schermo intero anche senza connessione.</li>
+            </ol>
+          </div>
+
+          <div class="device-panel" data-panel="desktop">
+            <ol class="install-steps">
+              <li>Apri <strong>KORP3D</strong> in <strong>Chrome</strong>, <strong>Edge</strong> o <strong>Safari (macOS Sonoma+)</strong>.</li>
+              <li>Clicca sull'icona di <strong>installazione</strong> nella barra indirizzi (o <em>File → Aggiungi al Dock</em> su Safari).</li>
+              <li>Usa le scorciatoie rapide <code>Cmd/Ctrl+K</code> (ricerca), <code>Cmd/Ctrl+Z</code> (annulla) ed <code>Esc</code>.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SUPPORTO & COMMUNITY ("Un atlante che cresce con te")
+         ==================================================================== -->
+    <section class="community-section">
+      <div class="container">
+        <div class="kicker">PROGETTO INDIPENDENTE &amp; GRATUITO</div>
+        <h2 class="section-heading">
+          Un atlante che cresce <span class="heading-dim">con chi studia.</span>
+        </h2>
+
+        <div class="community-grid">
+          <div class="community-card glass kofi-card-accent">
+            <div class="community-card-body">
+              <div class="community-eyebrow">☕ Supporto Volontario</div>
+              <h3>Sostieni KORP3D su Ko-fi</h3>
+              <p>Gli atlanti 3D commerciali costano oltre 40€ l'anno. KORP3D resta <strong>100% gratuito e senza pubblicità</strong>: anche un singolo caffè aiuta a sviluppare nuovi distretti e quiz d'esame.</p>
+              <a href="https://ko-fi.com/calliandrea" target="_blank" rel="noopener noreferrer" class="cta-white-pill">
+                <span>Offri un caffè su Ko-fi ↗</span>
+              </a>
+            </div>
+            <div class="community-qr">
+              <img src="./app/kofi-qr.svg" alt="QR Code Ko-fi calliandrea" width="112" height="112">
+              <span>Scansiona da telefono</span>
+            </div>
+          </div>
+
+          <div class="community-card glass">
+            <div class="community-card-body">
+              <div class="community-eyebrow">Open Source &amp; Feedback</div>
+              <h3>Repository GitHub &amp; Segnalazioni</h3>
+              <p>Vuoi segnalare un miglioramento anatomico, un repere o proporre una nuova sezione specialistica? Il codice e la roadmap sono pubblici su GitHub.</p>
+              <div class="community-links-row">
+                <a href="https://github.com/calliandrea30-cmd/KORP3D-ATLANTE-ANATOMICO-3D" target="_blank" rel="noopener noreferrer" class="cta-glass-pill">
+                  <span>Apri su GitHub ↗</span>
+                </a>
+                <a href="./ATTRIBUTIONS.md" target="_blank" rel="noopener noreferrer" class="text-link">Fonti &amp; Licenze</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
-  <script>window.location.replace('./app/');</script>
+
+  <!-- ======================================================================
+       FOOTER & CREDITI CREATIVE COMMONS
+       ====================================================================== -->
+  <footer class="site-footer" id="fonti">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="brand-lockup">
+            <img src="./app/icon-192.png" alt="KORP3D" class="brand-logo">
+            <span class="brand-wordmark"><strong>KORP</strong><span>3D</span></span>
+            <span class="version-pill">v2.0</span>
+          </div>
+          <p class="footer-bio">
+            Atlante anatomico 3D interattivo, gratuito e open-source in italiano, pensato per studenti di Medicina, Odontoiatria, Infermieristica, Fisioterapia, Osteopatia e Scienze Motorie.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Moduli 3D</h4>
+          <ul>
+            <li><a href="./app/?mode=body">Atlante Corpo Intero</a></li>
+            <li><a href="./app/?mode=skull">Studio del Cranio &amp; Suture</a></li>
+            <li><a href="./app/?mode=skull&tab=foramina">Fori &amp; Nervi Cranici I–XII</a></li>
+            <li><a href="./app/?mode=dental">Odontoiatria FDI &amp; ATM</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Articolazioni &amp; Distretti</h4>
+          <ul>
+            <li><a href="./app/?mode=joints&joint=shoulder">Spalla</a> · <a href="./app/?mode=joints&joint=elbow">Gomito</a></li>
+            <li><a href="./app/?mode=joints&joint=hip">Anca</a> · <a href="./app/?mode=joints&joint=knee">Ginocchio</a></li>
+            <li><a href="./app/?region=head_neck">Testa e Collo</a> · <a href="./app/?region=thorax">Torace</a></li>
+            <li><a href="./app/?region=abdomen_pelvis">Addome &amp; Pelvi</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Progetto</h4>
+          <ul>
+            <li><a href="#app-offline">Installa come App (PWA)</a></li>
+            <li><a href="https://ko-fi.com/calliandrea" target="_blank" rel="noopener noreferrer">Sostieni su Ko-fi ↗</a></li>
+            <li><a href="https://github.com/calliandrea30-cmd/KORP3D-ATLANTE-ANATOMICO-3D" target="_blank" rel="noopener noreferrer">GitHub KORP3D ↗</a></li>
+            <li><a href="#top">Torna in cima ↑</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-credits">
+        <p>
+          <strong>Fonti, Modelli 3D &amp; Licenze:</strong> Basato su <strong>Z-Anatomy</strong> (CC BY-SA 4.0) e <strong>BodyParts3D</strong> (DBCLS, Kousaku Okubo — CC BY-SA 2.1 Japan), con modelli adattati da <em>University of Dundee CAHID</em> (CC BY 4.0 / CC BY-NC-SA 4.0), <em>Brainder / University of Washington</em> e <em>Lissie Cowley</em>; voci enciclopediche collegate dinamicamente da <strong>Wikipedia</strong> (CC BY-SA 4.0); nomenclatura <strong>Terminologia Anatomica (TA2)</strong>.
+          <a href="./LICENSE">Licenza CC BY-NC-SA 4.0</a> · <a href="./ATTRIBUTIONS.md">Attribuzioni complete</a>.
+        </p>
+        <p class="footer-disclaimer">
+          Materiale didattico gratuito non commerciale. Non costituisce dispositivo medico né sostituisce manuali accademici o valutazioni cliniche. · <strong>KORP3D Release v2.0</strong>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Dati leggeri in memoria per la Ricerca Globale istantanea dalla Homepage -->
+  <script src="./app/data/structures.js" defer></script>
+  <script src="./app/data/landmarks_exact.js" defer></script>
+  <script src="./landing.js?v=2.0" defer></script>
 </body>
 </html>

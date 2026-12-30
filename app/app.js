@@ -1101,14 +1101,27 @@ async function init() {
   initClippingTool();
   updateBreadcrumb(null);
 
-  updateLoadingProgress(100, "Vesalio Studio Pronto!");
+  updateLoadingProgress(100, "KORP3D v2.0 Pronto!");
+
+  // Supporto Deep-Link URL completi da Homepage KORP3D v2.0 e shortcut PWA:
+  // ?mode=body|skull|dental|joints & ?joint=shoulder|knee|hip|elbow & ?tab=foramina|sutures|points|bones & ?region=... & ?search=...
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlMode = urlParams.get('mode');
+  const urlJoint = urlParams.get('joint');
+  const urlTab = urlParams.get('tab');
+  const urlRegion = urlParams.get('region');
+  const urlSearch = urlParams.get('search');
+  const hasExplicitDeepLink = Boolean(urlMode || urlJoint || urlRegion || urlSearch);
+
   setTimeout(() => {
     const overlay = document.getElementById('loading-overlay');
     if (overlay) {
       overlay.style.opacity = '0';
       setTimeout(() => {
         overlay.style.display = 'none';
-        maybeShowFirstRunTutorial();
+        if (!hasExplicitDeepLink) {
+          maybeShowFirstRunTutorial();
+        }
       }, 400);
     }
   }, 220);
@@ -1116,17 +1129,33 @@ async function init() {
   syncSceneVisibility();
   resetCamera('anterior');
 
-  // Supporto Deep-Link URL (?mode=skull | ?mode=dental | ?mode=joints) per shortcut PWA e condivisione
-  const urlMode = new URLSearchParams(window.location.search).get('mode');
-  if (urlMode === 'skull') skullStudio?.enter();
-  else if (urlMode === 'dental') specialStudios?.enterDental();
-  else if (urlMode === 'joints') specialStudios?.enterJoints();
+  if (urlMode === 'skull') {
+    skullStudio?.enter();
+    if (urlTab && ['bones', 'sutures', 'foramina', 'points'].includes(urlTab)) {
+      skullStudio?.setTab(urlTab);
+    }
+  } else if (urlMode === 'dental') {
+    specialStudios?.enterDental();
+  } else if (urlMode === 'joints') {
+    specialStudios?.enterJoints(urlJoint || 'knee');
+  } else if (urlRegion) {
+    focusRegion(urlRegion);
+  } else if (urlSearch) {
+    setTimeout(() => {
+      findAndFocusStructure(urlSearch);
+    }, 180);
+  }
 
   // Registra Service Worker PWA per installazione e modalità offline
   initPWAOfflineSupport();
 
   // Fase 2 (Background non bloccante): carica Muscoli, Visceri, Vasi, Nervi senza bloccare l'utente
-  loadBackgroundSystems(backgroundSystems);
+  loadBackgroundSystems(backgroundSystems).then(() => {
+    // Se l'utente aveva cercato da homepage una struttura di un sistema caricato in background (muscolo/nervo/vaso/organo), inquadrala ora!
+    if (urlSearch && !appState.selectedStructure) {
+      findAndFocusStructure(urlSearch);
+    }
+  });
 }
 
 async function ensureSystemLoaded(key) {
@@ -1165,7 +1194,7 @@ async function loadBackgroundSystems(keys) {
   for (const key of keys) {
     await ensureSystemLoaded(key);
   }
-  console.log('[Vesalio] Tutti i sistemi anatomici principali pronti.');
+  console.log('[KORP3D] Tutti i sistemi anatomici principali pronti.');
 }
 
 function registerStructureAlias(alias, canonicalName) {
@@ -5819,7 +5848,7 @@ function initPWAOfflineSupport() {
     navigator.serviceWorker.register('./sw.js').then(() => {
       if (statusEl) statusEl.textContent = 'Modalità offline pronta: i modelli visitati vengono salvati in cache.';
     }).catch((err) => {
-      console.warn('[Vesalio PWA] SW non registrato:', err);
+      console.warn('[KORP3D PWA] SW non registrato:', err);
     });
 
     navigator.serviceWorker.addEventListener('message', (event) => {
@@ -5849,7 +5878,7 @@ function initPWAOfflineSupport() {
       const choice = await _deferredInstallPrompt.userChoice;
       _deferredInstallPrompt = null;
       if (choice?.outcome === 'accepted') {
-        showToast('Vesalio Studio installata come App!');
+        showToast('KORP3D installata come App!');
       }
     } else {
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -5907,7 +5936,7 @@ function isAnyBlockingModalOpen() {
 function ensureKofiIframeLoaded() {
   const wrap = document.getElementById('kofi-embed-container');
   if (!wrap || wrap.querySelector('iframe')) return;
-  wrap.innerHTML = `<iframe src="https://ko-fi.com/${KOFI_USERNAME}/?hidefeed=true&widget=true&embed=true" title="Sostieni Vesalio Studio su Ko-fi" allow="payment"></iframe>`;
+  wrap.innerHTML = `<iframe src="https://ko-fi.com/${KOFI_USERNAME}/?hidefeed=true&widget=true&embed=true" title="Sostieni KORP3D su Ko-fi" allow="payment"></iframe>`;
 }
 
 function openKofiModal() {
@@ -5966,7 +5995,7 @@ function initKofiSupportBanners() {
     try {
       localStorage.setItem(KOFI_SUPPORTER_KEY, String(Date.now() + 7 * 24 * 3600 * 1000));
     } catch (_) {}
-    showToast('Grazie di cuore per il tuo supporto a Vesalio Studio! ♥', 3500);
+    showToast('Grazie di cuore per il tuo supporto a KORP3D! ♥', 3500);
   });
 
   // Contatore di utilizzo effettivo (non perde mai il trigger se l'utente sta leggendo il tutorial!)

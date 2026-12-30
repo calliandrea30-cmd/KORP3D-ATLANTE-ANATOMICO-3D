@@ -1,6 +1,6 @@
 # Fonti, Licenze e Attribuzioni (Attributions)
 
-**Vesalio Studio — Atlante di Anatomia Umana 3D** integra modelli anatomici 3D open-source, nomenclature ufficiali e librerie web nel pieno rispetto delle rispettive licenze Creative Commons e Open Source.
+**KORP3D — Atlante di Anatomia Umana 3D (v2.0)** integra modelli anatomici 3D open-source, nomenclature ufficiali e librerie web nel pieno rispetto delle rispettive licenze Creative Commons e Open Source.
 
 ---
 

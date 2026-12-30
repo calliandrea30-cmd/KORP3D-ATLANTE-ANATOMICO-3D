@@ -1,0 +1,47 @@
+{
+  "name": "KORP3D — Atlante Anatomico 3D",
+  "short_name": "KORP3D",
+  "description": "Atlante di Anatomia Umana 3D gratuito e offline-ready: corpo intero, Studio del Cranio (22 ossa, 18 suture, Fori & Nervi I-XII), Odontoiatria FDI & ATM, Articolazioni Chiave e Reperi Ossei 3D.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070a0d",
+  "theme_color": "#070a0d",
+  "categories": ["education", "medical"],
+  "icons": [
+    {
+      "src": "./app/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./app/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Atlante Completo 3D",
+      "short_name": "Corpo 3D",
+      "url": "./app/?mode=body",
+      "icons": [{ "src": "./app/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Studio del Cranio",
+      "short_name": "Cranio",
+      "url": "./app/?mode=skull",
+      "icons": [{ "src": "./app/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Articolazioni Chiave",
+      "short_name": "Articolazioni",
+      "url": "./app/?mode=joints&joint=knee",
+      "icons": [{ "src": "./app/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

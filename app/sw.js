@@ -1,12 +1,12 @@
 // ============================================================================
-// VESALIO STUDIO — SERVICE WORKER (PWA INSTALLABILE & MODALITÀ OFFLINE)
-// - Core UI: Stale-While-Revalidate (aggiornamenti rapidi da GitHub Pages)
-// - Modelli 3D (.glb) & Database (.js): Cache-First persistente (veloce & offline!)
+// KORP3D v2.0 — SERVICE WORKER (PWA INSTALLABILE & MODALITÀ OFFLINE)
+// - Core UI: Network-First con fallback cache (aggiornamenti rapidi da GitHub Pages)
+// - Modelli 3D (.glb): Cache-First persistente (veloce & offline!)
 // - API Wikipedia: Network-First (non blocca mai se offline)
 // ============================================================================
 
-const CORE_CACHE = 'vesalio-core-v7';
-const MODELS_CACHE = 'vesalio-models-v1';
+const CORE_CACHE = 'korp3d-core-v2.0';
+const MODELS_CACHE = 'korp3d-models-v1';
 
 const CORE_ASSETS = [
   './',
@@ -14,6 +14,7 @@ const CORE_ASSETS = [
   './style.css',
   './bundle.js',
   './icon.png',
+  './icon-192.png',
   './favicon.png',
   './kofi-qr.svg',
   './manifest.webmanifest',
