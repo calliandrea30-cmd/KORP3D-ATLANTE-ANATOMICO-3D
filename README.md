@@ -1,87 +1,79 @@
 <div align="center">
 
-<img src="app/icon.png" alt="KORP3D Logo" width="108" height="108" style="border-radius: 24px;" />
+<img src="app/icon.png" alt="KORP3D Logo" width="96" height="96" />
 
-# KORP3D v2.0 — Atlante Anatomico 3D Gratuito Online
+# KORP3D — Atlante di Anatomia Umana 3D
 
-**Atlante interattivo di Anatomia Umana 3D in italiano per studenti di Medicina, Odontoiatria, Infermieristica, Fisioterapia, Osteopatia e Scienze Motorie.**  
-*Zero installazioni · Funziona su PC, Mac, iPad e Smartphone · Con Portale Tavole 3D, Studio del Cranio, Odontoiatria FDI, Articolazioni Chiave, Reperi Ossei BVH e Wikipedia integrata.*
+**Atlante anatomico 3D gratuito e bilingue (IT / EN) utilizzabile direttamente dal browser, pensato per studenti di Medicina, Odontoiatria, Infermieristica, Fisioterapia, Osteopatia e Scienze Motorie.**  
+Permette di esplorare gli 8 apparati del corpo umano, oltre 1.200 reperi ossei, lo Studio del Cranio, le arcate dentarie FDI e i moduli dedicati ai singoli organi su PC, Mac, iPad e smartphone senza installare programmi.
 
-<br/>
-
-[![Apri KORP3D v2.0 Online](https://img.shields.io/badge/▶_APRI_KORP3D_v2.0_ONLINE-GitHub_Pages-72B4D0?style=for-the-badge&logo=githubpages&logoColor=white)](https://calliandrea30-cmd.github.io/KORP3D-ATLANTE-ANATOMICO-3D/)
-[![Sostieni su Ko-fi](https://img.shields.io/badge/☕_Sostieni_il_Progetto-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/calliandrea)
-[![Release v2.0](https://img.shields.io/badge/Release-v2.0-F59E0B?style=for-the-badge)](https://github.com/calliandrea30-cmd/KORP3D-ATLANTE-ANATOMICO-3D/releases)
-[![Licenza CC BY-NC-SA 4.0](https://img.shields.io/badge/Licenza-CC%20BY--NC--SA%204.0-3B82F6?style=for-the-badge)](./LICENSE)
-[![Fonti & Attribuzioni](https://img.shields.io/badge/Fonti-Z--Anatomy_%2B_BodyParts3D_%2B_Wikipedia-10B981?style=for-the-badge)](./ATTRIBUTIONS.md)
-
-<br/><br/>
-
-> ### ☕ Ti è utile KORP3D per preparare gli esami?
-> Questo atlante anatomico 3D è **100% gratuito, senza pubblicità e senza abbonamenti** per aiutare tutti gli studenti di Medicina, Odontoiatria, Infermieristica e Professioni Sanitarie.  
-> Se vuoi contribuire volontariamente allo sviluppo di nuovi moduli e al mantenimento del progetto, **offrimi un caffè su Ko-fi**:
->
-> [![Offri un caffè su Ko-fi](https://storage.ko-fi.com/cdn/kofi3.png?v=3)](https://ko-fi.com/calliandrea)
->
-> **👉 https://ko-fi.com/calliandrea**
+[![Apri KORP3D Online](https://img.shields.io/badge/Apri_KORP3D_Online-GitHub_Pages-1D5BFF?style=for-the-badge&logo=githubpages&logoColor=white)](https://calliandrea30-cmd.github.io/KORP3D-ATLANTE-ANATOMICO-3D/)
+[![Attribuzioni e Licenze](https://img.shields.io/badge/Fonti-Z--Anatomy_%2B_BodyParts3D_%2B_Wikipedia-10B981?style=for-the-badge)](./ATTRIBUTIONS.md)
+[![Licenza](https://img.shields.io/badge/Licenza-CC_BY--SA_/_NC--SA_4.0-334155?style=for-the-badge)](./LICENSE)
+[![Sostieni su Ko-fi](https://img.shields.io/badge/Sostieni_su_Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/calliandrea)
 
 </div>
 
 ---
 
-## Novità Release v2.0
+## Funzionalità principali
 
-- **Nuova Identità `KORP3D` & Artwork Anatomico ufficiale** (`v1.0` conservata come tag Git di sicurezza).
-- **Portale Web Editoriale (`index.html`) in stile Dark Obsidian & Liquid Glass**:
-  - **Ricerca Globale live** dalla homepage su strutture anatomiche, reperi ossei, suture, fori cranici e articolazioni con accesso diretto al punto 3D.
-  - **Indice delle Tavole & Moduli 3D**: accesso mirato in 1 clic a *Corpo Intero*, *Studio del Cranio*, *Fori & Nervi Cranici I–XII*, *Odontoiatria FDI & ATM*, *Spalla*, *Ginocchio*, *Anca*, *Gomito* e *5 Distretti Topografici*.
-  - **Guida Installazione App PWA** dedicata per *iPhone/iPad*, *Android* e *Mac/PC*.
-- **Motore Reperi & Rilievi Ossei 3D Millimetrico**: snap BVH corretto su tutte le ossa (sinistra/destra), pin 3D luminoso + linea guida SVG, pulsante `Pin 3D ON/OFF`, pulsanti tattili con filtro rapido nella scheda.
-
----
-
-## Panoramica delle Funzionalità
-
-| Area | Funzionalità |
+| Modulo | Cosa include |
 | :--- | :--- |
-| **Atlante 3D Completo (`Corpo`)** | Esplorazione interattiva di **Scheletro, Articolazioni, Muscoli, Sistema Circolatorio, Sistema Nervoso, Visceri**, più livelli attivabili per **Fasce, Sistema Linfatico e Origini/Inserzioni muscolari**. |
-| **Reperi & Rilievi Ossei 3D** | Oltre **1.200 reperi** agganciati sulla superficie reale di ciascun osso con pin 3D, evidenziazione areale proporzionale, linea guida SVG, filtro rapido e toggle `Pin 3D`. |
-| **Studio del Cranio (`Cranio`)** | Sezione dedicata all'osteologia cranica con le **22 ossa del cranio** (+ Ioide), **18 suture e articolazioni**, **10 Fori della Base & 12 Nervi Cranici (I–XII)** in 3D, mappa cliccabile dei **rapporti articolari**, **esploso cranico 3D (0–100%)**, rimozione calotta e sezione sagittale. |
-| **Odontoiatria & ATM (`Odonto`)** | **Odontogramma interattivo FDI (11–47)** collegato ai 28 denti 3D, slider **Apri Bocca**, **Trigemino V2/V3** in trasparenza e schede complete di **ATM**. |
-| **Articolazioni Chiave (`Articolazioni`)** | Tavole dedicate a **Ginocchio**, **Spalla**, **Anca** e **Gomito** con toggle **Apri Capsula** e **Muscoli Motori**. |
-| **PWA Installabile & Offline** | Web App installabile su **iPad, iPhone, Mac, Windows e Android** con **Service Worker** e cache persistente dei modelli 3D per studiare anche **offline**. |
-| **Fonti Wikipedia Dinamiche** | Ogni singola struttura 3D, osso, sutura, foro, dente o repere osseo richiama automaticamente **Wikipedia (IT con fallback EN)**. |
-| **Dissezione & Studio Attivo** | Ciclo rapido **`ON → Ghost → OFF`**, isolamento intero organo o singola parte con sovrapposizione rapporti, **Bisturi virtuale**, **Piani di Sezione** e **Dissezione a Strati (1–6)**. |
+| **Corpo Intero (8 Apparati)** | Esplorazione di **Scheletro, Articolazioni, Muscoli, Circolatorio, Nervoso, Visceri**, più livelli attivabili per **Fasce connettivali, Sistema linfatico e Origini/Inserzioni muscolari**. Ciclo rapido `ON → Ghost → OFF`, isolamento di organo o singola parte, bisturi, dissezione a 6 strati e piani di sezione (assiale, coronale, sagittale, cardiaco). |
+| **Studio Apparati & Organi** | Moduli dedicati a **Cuore e morfologia interna** (4 camere, valvole aortica/polmonare/mitrale/tricuspide, muscoli papillari, coronarie), **Polmoni e albero bronchiale** (trachea, bronchi principali, lobari e segmentali BI–BX), **Apparato Digerente** (fegato negli 8 segmenti di Couinaud, stomaco e mucosa, vie biliari, pancreas, colon), **Apparato Urinario** (reni con pelvi interne, surreni, ureteri, vescica) e **Apparato Genitale**, con controllo **Apri Cavità**, vista **Esplodi (0–100%)** e sovrapposizione di scheletro, arterie, vene e nervi. |
+| **Studio del Cranio** | Tutte le **22 ossa craniche** (+ ioide), **18 suture**, **10 fori della base cranica e nervi cranici I–XII**, punti craniometrici, esploso continuo, apertura calotta e sezione sagittale. |
+| **Odontoiatria FDI & ATM** | **Odontogramma interattivo FDI (11–47)** collegato ai 28 denti 3D, apertura mandibolare dinamica, disco e legamenti dell'ATM e percorsi del trigemino (V2/V3). |
+| **Reperi Ossei & Distretti** | Oltre **1.200 rilievi e reperi ossei** evidenziabili sulla superficie delle ossa con inquadratura automatica e isolamento rapido dei 5 distretti topografici (*Testa e Collo*, *Torace*, *Addome e Pelvi*, *Arto Superiore*, *Arto Inferiore*). |
+| **Nomenclatura TA2 & Wikipedia** | Interfaccia bilingue **Italiano / Inglese** con terminologia latina ufficiale **TA2** e collegamento automatico alle voci di **Wikipedia**. |
+| **Installazione Offline (PWA)** | Salvabile sulla schermata Home di iPad, iPhone, Android, Mac e Windows con cache locale dei modelli 3D per consultazione anche senza connessione. |
 
 ---
 
-## Sviluppo & Test in Locale
+## Struttura del repository e stack tecnico
+
+- **Homepage (`index.html`, `landing.css`, `landing.js`)**: dashboard di accesso rapido con anteprime WebP leggere estratte dai modelli 3D reali e link diretti a ciascuno studio (nessun canvas WebGL pesante in homepage).
+- **Applicazione 3D (`app/`)**: visualizzatore interattivo basato su **Three.js**, **three-mesh-bvh** (raycasting accelerato), **esbuild** (bundle `app/bundle.js`) e Service Worker (`app/sw.js`).
+- **Modelli 3D (`app/models/*.glb`)**: caricamento progressivo e differito per ridurre i tempi di avvio e il consumo di memoria quando si apre direttamente uno studio specifico.
+
+### Avvio e build in locale
+
+Prerequisiti: **Node.js** (18+) e **Python 3** (o qualsiasi server HTTP statico).
 
 ```bash
 # 1. Installa le dipendenze (Three.js, three-mesh-bvh, esbuild)
 npm install
 
-# 2. Compila il bundle di produzione (app/bundle.js)
+# 2. Rigenera il bundle dell'applicazione (app/bundle.js)
 npm run build
 
-# 3. Avvia il server locale dalla root (Homepage + App 3D)
+# 3. Avvia un server statico dalla root del repository (Homepage + /app/)
 python3 -m http.server 8080
 ```
 
+Apri quindi `http://localhost:8080/` nel browser (o `http://localhost:8080/app/` per il visualizzatore 3D).
+
 ---
 
-## Fonti, Licenze e Conformità Legale
+## Sostegno al progetto
 
-Questo progetto è un'opera derivata **esclusivamente educativa e non commerciale**, realizzata nel pieno rispetto delle licenze open-source e Creative Commons delle fonti originali:
+KORP3D è gratuito e privo di pubblicità. Chi desidera sostenere volontariamente il mantenimento e lo sviluppo di nuovi moduli può farlo su Ko-fi: [ko-fi.com/calliandrea](https://ko-fi.com/calliandrea).
 
-- 📄 **Licenza completa:** [`LICENSE`](./LICENSE) · [`License.txt`](./License.txt)
-- 📚 **Tutte le fonti, autori e librerie:** [`ATTRIBUTIONS.md`](./ATTRIBUTIONS.md)
+---
 
-### Attribuzioni Principali
-- **BodyParts3D** — *The Database Center for Life Science (DBCLS)*, Kousaku Okubo · **CC BY-SA 2.1 Japan**
-- **Z-Anatomy** — *The libre 3D atlas of anatomy* (Gauthier Kervyn, Marcin Zielinski, Lluis Vinent; traduzione italiana: Paola Perin, Daniele Cossellu, Elisa Vivado) · **CC BY-SA 4.0**
-- **Modelli adattati inclusi tramite Z-Anatomy:** *Brainder & White matter* (University of Washington), *Cranial Nerves and Foramina* (University of Dundee, CAHID — **CC BY 4.0**), *Anatomy of the Inner Ear* (University of Dundee School of Medicine — **CC BY-NC-SA 4.0**), *Kidney* (Lissie Cowley — **CC BY-NC 4.0**)
-- **Wikipedia** — Voci collegate dinamicamente tramite MediaWiki / REST API · **CC BY-SA 4.0**
-- **Terminologia Anatomica (TA2)** (FIPAT / IFAA) · **Three.js**, **three-mesh-bvh**, **esbuild** (**MIT**)
+## Fonti, Licenze e Attribuzioni
 
-> *Nota didattica: KORP3D è destinato esclusivamente allo studio universitario e divulgativo; non è un dispositivo medico certificato e non sostituisce manuali accademici o valutazioni cliniche professionali.*
+Questo progetto utilizza modelli 3D, terminologie e librerie open-source nel rispetto delle rispettive licenze. L'elenco completo con autori e collegamenti alle fonti è disponibile in [`ATTRIBUTIONS.md`](./ATTRIBUTIONS.md) e nei file di licenza [`LICENSE`](./LICENSE) e [`License.txt`](./License.txt).
+
+- **Z-Anatomy** (*Gauthier Kervyn, Marcin Zielinski, Lluis Vinent*; traduzione italiana: *Paola Perin, Daniele Cossellu, Elisa Vivado*) — **CC BY-SA 4.0**
+- **BodyParts3D / DBCLS** (*Kousaku Okubo*) — **CC BY-SA 2.1 Japan**
+- **Modelli specifici inclusi tramite Z-Anatomy**:
+  - *Cranial Nerves and Foramina* (University of Dundee, CAHID) — **CC BY 4.0**
+  - *Anatomy of the Inner Ear* (University of Dundee School of Medicine) — **CC BY-NC-SA 4.0**
+  - *Kidney* (Lissie Cowley) — **CC BY-NC 4.0**
+  - *Brainder* e *White matter* (University of Washington) — inclusi tramite Z-Anatomy
+- **Wikipedia** — voci collegate dinamicamente tramite MediaWiki / REST API (**CC BY-SA 3.0 / 4.0**)
+- **Terminologia Anatomica (TA2)** — FIPAT / IFAA
+- **Librerie e font**: Three.js, three-mesh-bvh, esbuild (**MIT**); Plus Jakarta Sans, Inter, JetBrains Mono (**SIL OFL 1.1**)
+
+> **Avviso didattico e medico-legale:** KORP3D è realizzato esclusivamente a scopo educativo, universitario e informativo (non commerciale). Non è un dispositivo medico certificato e non sostituisce manuali accademici ufficiali, diagnosi o consulenze cliniche professionali.

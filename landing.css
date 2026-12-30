@@ -1300,17 +1300,28 @@ body {
 
 .shell-footer {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   flex-wrap: wrap;
-  padding-top: 12px;
+  padding-top: 14px;
   border-top: 1px solid rgba(15, 23, 42, 0.08);
   font-size: 0.76rem;
   color: var(--ink-muted);
 }
-.shell-footer p { margin: 0; }
-.footer-copy { font-family: var(--font-mono); font-weight: 700; }
+.footer-legal-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-width: 960px;
+}
+.shell-footer p { margin: 0; line-height: 1.5; }
+.shell-footer a { color: var(--accent-blue); text-decoration: underline; }
+.footer-disclaimer {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.footer-copy { font-family: var(--font-mono); font-weight: 700; white-space: nowrap; }
 
 /* ============================================================================
    RESPONSIVE: IPAD & TABLET (<= 1120px)

@@ -183,10 +183,10 @@ export const APP_I18N = {
     tip_reset: 'Ripristina vista iniziale',
     tip_skull_reset: 'Ripristina vista cranio',
     // Loading screen
-    load_subtitle: 'Atlante di Anatomia Umana 3D · Edition 05',
-    load_step1: 'Database TA2',
-    load_step2: 'Mesh 3D & BVH',
-    load_step3: 'Studio PBR & Reperi',
+    load_subtitle: 'Atlante di Anatomia Umana 3D',
+    load_step1: 'Nomenclatura TA2',
+    load_step2: 'Modelli 3D',
+    load_step3: 'Reperi & Studio',
     load_tip: 'Suggerimento: doppio clic su un organo per isolarlo, oppure apri lo Studio Cranio in alto.',
     // Drawer extra items
     drawer_dental_title: 'Odontoiatria & ATM',
@@ -372,10 +372,10 @@ export const APP_I18N = {
     tip_reset: 'Reset initial view',
     tip_skull_reset: 'Reset skull view',
     // Loading screen
-    load_subtitle: 'Interactive 3D Human Anatomy Atlas · Edition 05',
-    load_step1: 'TA2 Database',
-    load_step2: '3D Mesh & BVH',
-    load_step3: 'Studio PBR & Pins',
+    load_subtitle: 'Interactive 3D Human Anatomy Atlas',
+    load_step1: 'TA2 Terminology',
+    load_step2: '3D Models',
+    load_step3: 'Landmarks & Studio',
     load_tip: 'Tip: double-click any organ to isolate it, or switch to Skull Studio in the top bar.',
     // Drawer extra items
     drawer_dental_title: 'Dentistry & TMJ',
