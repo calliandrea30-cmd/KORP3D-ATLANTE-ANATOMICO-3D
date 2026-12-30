@@ -7,11 +7,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="KORP3D">
-  <meta name="theme-color" content="#070a0d">
+  <meta name="theme-color" content="#080809">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon.png">
   <title>KORP3D — Atlante Anatomico 3D Gratis Online | Anatomia Umana, Cranio e Suture</title>
-  <meta name="description" content="KORP3D v2.0 — Atlante anatomico 3D interattivo gratuito online per studenti di Medicina, Odontoiatria, Infermieristica, Fisioterapia e Scienze Motorie. Esplora scheletro, muscoli, vasi, nervi, organi, reperi ossei 3D e lo Studio del Cranio con le 22 ossa e 18 suture.">
+  <meta name="description" content="KORP3D v4.0 — Atlante anatomico 3D interattivo gratuito online per studenti di Medicina, Odontoiatria, Infermieristica, Fisioterapia e Scienze Motorie. Esplora scheletro, muscoli, vasi, nervi, organi, reperi ossei 3D e lo Studio del Cranio con le 22 ossa e 18 suture.">
   <meta name="keywords" content="KORP3D, atlante anatomico 3D, atlante di anatomia umana online gratis, anatomia 3D medicina, anatomia odontoiatria, anatomia infermieristica, studio del cranio 3D, suture craniche, ossa del cranio 3D, origini e inserzioni muscolari, reperi ossei 3D">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="author" content="KORP3D — basato su Z-Anatomy e BodyParts3D (CC BY-SA 4.0)">
@@ -21,7 +21,7 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="it_IT">
   <meta property="og:site_name" content="KORP3D — Atlante Anatomico 3D">
-  <meta property="og:title" content="KORP3D v2.0 — Atlante Anatomico 3D Gratis Online per Medicina e Odontoiatria">
+  <meta property="og:title" content="KORP3D v4.0 — Atlante Anatomico 3D Gratis Online per Medicina e Odontoiatria">
   <meta property="og:description" content="Esplora l'anatomia umana in 3D gratis dal browser: tutti gli apparati, reperi ossei 3D, origini e inserzioni muscolari e Studio del Cranio (22 ossa, 18 suture, Fori e Nervi I-XII).">
   <meta property="og:url" content="https://calliandrea30-cmd.github.io/KORP3D-ATLANTE-ANATOMICO-3D/app/">
   <meta property="og:image" content="https://calliandrea30-cmd.github.io/KORP3D-ATLANTE-ANATOMICO-3D/assets/korp3d-hero.jpg">
@@ -39,7 +39,7 @@
     "@type": ["WebApplication", "LearningResource"],
     "name": "KORP3D — Atlante Anatomico 3D",
     "alternateName": ["KORP3D", "Atlante di Anatomia Umana 3D Online"],
-    "softwareVersion": "2.0",
+    "softwareVersion": "4.0",
     "url": "https://calliandrea30-cmd.github.io/KORP3D-ATLANTE-ANATOMICO-3D/",
     "applicationCategory": "EducationalApplication",
     "operatingSystem": "Web, macOS, Windows, iPadOS, iOS, Android",
@@ -63,12 +63,12 @@
   </script>
   <link rel="icon" type="image/png" href="favicon.png">
 
-  <!-- Typography -->
+  <!-- Typography: Editorial Instrument Serif + Inter + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=3.0">
+  <link rel="stylesheet" href="style.css?v=5.0">
 
   <!-- Preloaded In-Memory Data for Zero-CORS & Fast Offline/Web Loading -->
   <script src="data/structures.js"></script>
@@ -79,40 +79,21 @@
   <!-- 3D Viewport Canvas -->
   <canvas id="canvas3d"></canvas>
 
-  <!-- Loading Overlay (KORP3D v3.0 Cinematic Studio Boot) -->
+  <!-- Loading Overlay (KORP3D v4.0 Minimalist Dark Studio Boot) -->
   <div id="loading-overlay">
-    <div class="loading-grid-bg" aria-hidden="true"></div>
-    <div class="loading-card">
-      <div class="loading-emblem">
-        <div class="loading-orbit" aria-hidden="true"></div>
-        <img src="icon.png" class="loading-logo-img" alt="KORP3D Logo">
-      </div>
-      <div class="loading-wordmark-row">
+    <div class="loading-minimal">
+      <div class="loading-brand-row">
+        <img src="icon-192.png" class="loading-logo-img" alt="KORP3D" width="36" height="36">
         <div class="loading-title">KORP<span>3D</span></div>
-        <span class="loading-ver-pill">v3.0</span>
+        <span class="loading-ver-pill">ED. 05</span>
       </div>
-      <div class="loading-subtitle" data-i18n="load_subtitle">Atlante di Anatomia Umana 3D · v3.0</div>
-
-      <div class="loading-steps" aria-hidden="true">
-        <div class="load-step active" id="load-step-1">
-          <span class="load-step-dot"></span>
-          <span data-i18n="load_step1">Database TA2</span>
-        </div>
-        <div class="load-step" id="load-step-2">
-          <span class="load-step-dot"></span>
-          <span data-i18n="load_step2">Mesh 3D &amp; BVH</span>
-        </div>
-        <div class="load-step" id="load-step-3">
-          <span class="load-step-dot"></span>
-          <span data-i18n="load_step3">Studio PBR &amp; Reperi</span>
-        </div>
-      </div>
+      <div class="loading-subtitle" data-i18n="load_subtitle">Atlante di Anatomia Umana 3D · v5.0</div>
 
       <div class="loading-progress-meta">
         <span class="loading-status" id="loading-status">Inizializzazione modelli anatomici...</span>
         <span class="loading-pct" id="loading-pct">0%</span>
       </div>
-      <div class="progress-bar-container">
+      <div class="progress-bar-container" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <div class="progress-bar-fill" id="progress-bar-fill"></div>
       </div>
       <div class="loading-tip" data-i18n="load_tip">Suggerimento: doppio clic su un organo per isolarlo, oppure apri lo Studio Cranio in alto.</div>
@@ -120,20 +101,20 @@
   </div>
 
   <!-- ======================================================================
-       HEADER SUPERIORE PULITO & ADATTIVO (Liquid Glass v2.0)
+       HEADER SUPERIORE PULITO & ADATTIVO (KORP3D v4.0)
        ====================================================================== -->
   <header id="top-bar">
     <div class="top-bar-left">
       <a href="../" class="home-back-btn" title="Torna alla Home &amp; Indice delle Tavole KORP3D" aria-label="Home">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
         <span class="home-back-label" data-i18n="home">Home</span>
       </a>
 
       <button class="icon-btn" id="btn-toggle-sidebar" title="Menu" aria-label="Menu">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
 
-      <a href="../" class="brand-badge" title="KORP3D v2.2">
+      <a href="../" class="brand-badge" title="KORP3D v4.0">
         <img src="icon-192.png" class="brand-icon" alt="KORP3D">
         <span class="brand-text"><strong>KORP</strong><em>3D</em></span>
       </a>
@@ -163,9 +144,12 @@
     <div class="top-bar-center">
       <div class="search-container-center">
         <div class="search-input-wrapper">
-          <svg class="search-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <svg class="search-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           <input type="text" id="global-search-input" class="search-input" placeholder="Cerca struttura, osso o sutura..." data-i18n-placeholder="search_ph" autocomplete="off" autocorrect="off">
-          <span id="search-clear-btn" class="search-clear" title="Clear">✕</span>
+          <kbd class="app-search-kbd" aria-hidden="true">⌘K</kbd>
+          <button type="button" id="search-clear-btn" class="search-clear" title="Cancella" aria-label="Cancella ricerca">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
         </div>
         <div id="search-results-dropdown" class="search-results-dropdown"></div>
       </div>
@@ -178,12 +162,6 @@
         <button type="button" class="app-lang-btn active" data-app-lang="it" aria-pressed="true">IT</button>
         <button type="button" class="app-lang-btn" data-app-lang="en" aria-pressed="false">EN</button>
       </div>
-
-      <!-- Bannerino fisso in alto sempre presente: Offrimi un caffè (Ko-fi) -->
-      <button class="kofi-top-pill" id="btn-kofi-top-pill" title="Ko-fi">
-        <span class="kofi-top-cup" aria-hidden="true">☕</span>
-        <span class="kofi-top-label" data-i18n="kofi_pill">Offrimi un caffè</span>
-      </button>
 
       <!-- Preset Camera: Corpo Intero -->
       <div class="camera-presets-group body-only-ui">
@@ -217,7 +195,7 @@
   <div id="region-isolation-banner" class="region-isolation-banner body-only-ui" style="display:none;" role="status">
     <span class="region-banner-dot" aria-hidden="true"></span>
     <span class="region-banner-text"><span data-i18n="region_isolated_prefix">Distretto isolato:</span> <strong id="region-isolation-label">Torace</strong></span>
-    <button type="button" class="region-banner-exit" id="btn-exit-region-isolation" data-i18n="show_full_body">Mostra Corpo Intero ✕</button>
+    <button type="button" class="region-banner-exit" id="btn-exit-region-isolation" data-i18n="show_full_body">Mostra Corpo Intero</button>
   </div>
 
   <!-- ======================================================================
@@ -339,7 +317,9 @@
       <div class="drawer-header-title">
         <span class="drawer-title-text" data-i18n="drawer_title">Menu &amp; Navigazione</span>
       </div>
-      <button class="bento-close-btn small" id="btn-close-sidebar" title="Close">✕</button>
+      <button class="bento-close-btn small" id="btn-close-sidebar" title="Chiudi" aria-label="Chiudi menu">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
     </div>
 
     <!-- Moduli di Studio Specialistico -->
@@ -438,16 +418,19 @@
         <button class="drawer-mini-action" id="btn-toggle-fps-hud" data-i18n="drawer_fps">Mostra FPS</button>
       </div>
       <button class="drawer-credits-btn kofi-drawer-cta" id="btn-open-kofi-drawer">
-        <span data-i18n="drawer_kofi">☕ Sostieni KORP3D su Ko-fi</span>
-        <span aria-hidden="true">→</span>
+        <span class="drawer-btn-with-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
+          <span data-i18n="drawer_kofi">Sostieni KORP3D su Ko-fi</span>
+        </span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
       </button>
       <button class="drawer-credits-btn" id="btn-open-tutorial">
         <span data-i18n="drawer_tutorial">Guida Rapida &amp; Tutorial</span>
-        <span aria-hidden="true">→</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
       </button>
       <button class="drawer-credits-btn" id="btn-open-credits">
         <span data-i18n="drawer_credits">Fonti, Licenze &amp; Attribuzioni (CC BY-SA 4.0)</span>
-        <span aria-hidden="true">→</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
       </button>
     </div>
   </aside>
@@ -491,7 +474,7 @@
   <aside id="dental-studio-panel" class="bento-panel-dark skull-panel dental-only-ui" aria-label="Dental & TMJ Panel">
     <div class="skull-panel-header">
       <div>
-        <div class="skull-panel-eyebrow" style="color:#38BDF8;" data-i18n="dental_eyebrow">Odontoiatria &amp; Gnatologia</div>
+        <div class="skull-panel-eyebrow" data-i18n="dental_eyebrow">Odontoiatria &amp; Gnatologia</div>
         <h2 class="skull-panel-heading" data-i18n="dental_heading">Arcate FDI &amp; ATM</h2>
       </div>
       <button class="skull-exit-btn" id="btn-exit-dental-panel" data-i18n="full_body_btn">Corpo Intero</button>
@@ -536,7 +519,7 @@
   <aside id="joints-studio-panel" class="bento-panel-dark skull-panel joints-only-ui" aria-label="Key Joints Panel">
     <div class="skull-panel-header">
       <div>
-        <div class="skull-panel-eyebrow" style="color:#10B981;" data-i18n="joints_eyebrow">Artrologia &amp; Biomeccanica</div>
+        <div class="skull-panel-eyebrow" data-i18n="joints_eyebrow">Artrologia &amp; Biomeccanica</div>
         <h2 class="skull-panel-heading" data-i18n="joints_heading">Articolazioni Chiave</h2>
       </div>
       <button class="skull-exit-btn" id="btn-exit-joints-panel" data-i18n="full_body_btn">Corpo Intero</button>
@@ -587,7 +570,9 @@
           <span class="bento-pill-badge badge-system" id="panel-badge-system">Scheletrico</span>
           <span class="bento-pill-badge badge-region" id="panel-badge-region">Arto Inferiore</span>
         </div>
-        <button class="bento-close-btn" id="btn-close-panel" title="Chiudi scheda">✕</button>
+        <button class="bento-close-btn" id="btn-close-panel" title="Chiudi scheda" aria-label="Chiudi scheda">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
       <h2 class="bento-title-it" id="panel-title-it">Struttura Anatomica</h2>
       <div class="bento-title-la" id="panel-title-la">Terminus anatomicus</div>
@@ -656,7 +641,7 @@
         Isola Origini &amp; Inserzioni sullo Scheletro
       </button>
       <button class="exit-insertions-btn" id="btn-exit-muscle-insertions" style="display: none;" data-i18n="oi_exit">
-        ✕ Ripristina Vista Muscolare Completa
+        Ripristina Vista Muscolare Completa
       </button>
       <div id="muscle-attachment-details" class="attachment-list"></div>
     </div>
@@ -732,7 +717,9 @@
   <div id="clipping-control-panel" class="bento-card clipping-panel" style="display:none;">
     <div class="clipping-header">
       <span class="clipping-title" data-i18n="clip_title">Piano di Sezione</span>
-      <button class="bento-close-btn small" id="btn-close-clipping">✕</button>
+      <button class="bento-close-btn small" id="btn-close-clipping" aria-label="Chiudi piano di sezione">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
     </div>
     <div class="clipping-presets">
       <button class="clip-preset-btn active" data-plane="none" data-i18n="clip_none">Nessuno</button>
@@ -825,21 +812,27 @@
 
         <div class="kofi-pro-pillars">
           <div class="kofi-pillar">
-            <div class="kofi-pillar-icon">🧠</div>
+            <div class="kofi-pillar-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            </div>
             <div>
               <strong data-i18n="kofi_p1_t">Nuovi moduli 3D e Quiz d'esame</strong>
               <span data-i18n="kofi_p1_d">Il tuo caffè finanzia lo sviluppo di Quiz 3D, nuovi distretti e schede accademiche.</span>
             </div>
           </div>
           <div class="kofi-pillar">
-            <div class="kofi-pillar-icon">⚡</div>
+            <div class="kofi-pillar-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+            </div>
             <div>
               <strong data-i18n="kofi_p2_t">Sempre gratuito, zero pubblicità</strong>
               <span data-i18n="kofi_p2_d">Nessun paywall, nessun abbonamento nascosto e modalità offline per iPad e PC.</span>
             </div>
           </div>
           <div class="kofi-pillar">
-            <div class="kofi-pillar-icon">☕</div>
+            <div class="kofi-pillar-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
+            </div>
             <div>
               <strong data-i18n="kofi_p3_t">Anche un solo caffè fa la differenza</strong>
               <span data-i18n="kofi_p3_d">Donazione rapida e sicura via Apple Pay, Google Pay, carta o PayPal su Ko-fi.</span>
@@ -859,7 +852,7 @@
 
         <div class="kofi-pro-footer">
           <button class="kofi-continue-btn" id="btn-kofi-later" data-i18n="kofi_later">Continua gratis senza donare</button>
-          <button class="kofi-already-btn" id="btn-kofi-already" data-i18n="kofi_already">Ho già sostenuto ♥</button>
+          <button class="kofi-already-btn" id="btn-kofi-already" data-i18n="kofi_already">Ho già sostenuto</button>
         </div>
         <div class="kofi-legal-note" data-i18n="kofi_legal">
           Contributo volontario allo sviluppo dell'app educativa gratuita · Licenze CC BY-SA / NC-SA.
@@ -883,7 +876,7 @@
         <div class="onboarding-brand">
           <img src="icon.png" alt="KORP3D" class="onboarding-logo">
           <div>
-            <div class="skull-panel-eyebrow">Guida Rapida · v2.0</div>
+            <div class="skull-panel-eyebrow">Guida Rapida · ED. 05</div>
             <h2 id="onboarding-title" class="onboarding-heading">Benvenuto in KORP3D</h2>
           </div>
         </div>
@@ -985,7 +978,9 @@
           <div class="skull-panel-eyebrow">Conformità Legale & Open Source</div>
           <h2 id="credits-modal-title" class="credits-modal-title">Fonti, Licenze & Attribuzioni</h2>
         </div>
-        <button class="bento-close-btn small" id="btn-close-credits" title="Chiudi">✕</button>
+        <button class="bento-close-btn small" id="btn-close-credits" title="Chiudi" aria-label="Chiudi crediti">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
       <div class="credits-modal-body">
         <p class="credits-lead">
@@ -1031,7 +1026,7 @@
   </div>
 
   <!-- Universal Bundled Engine -->
-  <script src="bundle.js?v=3.0"></script>
+  <script src="bundle.js?v=5.0"></script>
   <noscript>
     <main style="max-width:760px;margin:40px auto;padding:24px;color:#F8FAFC;font-family:Inter,sans-serif;">
       <h1>KORP3D — Atlante Anatomico 3D Online Gratuito</h1>

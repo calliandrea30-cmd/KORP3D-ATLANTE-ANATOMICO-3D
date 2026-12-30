@@ -1,5 +1,5 @@
 // ============================================================================
-// KORP3D v2.2 — CONNETTORE WIKIPEDIA DINAMICO BILINGUE (IT ↔ EN + LATINO)
+// KORP3D v4.0 — CONNETTORE WIKIPEDIA DINAMICO BILINGUE (IT ↔ EN + LATINO)
 // Usa le API pubbliche MediaWiki / REST (CORS origin=*, nessuna API key)
 // ============================================================================
 import { getAppLang, tApp } from './i18n.js';

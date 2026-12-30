@@ -1,5 +1,5 @@
 // ============================================================================
-// KORP3D v2.2 — RIGOROUS MEDICAL i18n ENGINE (ITALIAN ↔ ENGLISH)
+// KORP3D v4.0 — RIGOROUS MEDICAL i18n ENGINE (ITALIAN ↔ ENGLISH)
 // Shared across app.js, skull_studio.js, special_studios.js & wiki_service.js
 // ============================================================================
 
@@ -59,7 +59,7 @@ export const APP_I18N = {
     filter_oi: 'Origini & Inserzioni',
     filter_lymph: 'Sistema Linfatico',
     region_isolated_prefix: 'Distretto isolato:',
-    show_full_body: 'Mostra Corpo Intero ✕',
+    show_full_body: 'Mostra Corpo Intero',
     full_body_btn: 'Corpo Intero',
     // Skull dock & panel
     skull_eyebrow: 'Osteologia Cranica',
@@ -107,11 +107,11 @@ export const APP_I18N = {
     overlays_hint: 'Attiva un sistema per studiarne il decorso attorno alla struttura isolata:',
     oi_title: 'Origini & Inserzioni 3D',
     oi_btn: 'Isola Origini & Inserzioni sullo Scheletro',
-    oi_exit: '✕ Ripristina Vista Muscolare Completa',
+    oi_exit: 'Ripristina Vista Muscolare Completa',
     lm_title: 'Rilievi & Reperi Ossei',
     lm_subtitle: 'Clicca un pulsante per evidenziare e inquadrare il repere sul modello 3D:',
     lm_filter_ph: 'Filtra rilievi (es. trocantere, forame, condilo)...',
-    lm_show: 'Mostra →',
+    lm_show: 'Mostra',
     lm_active: 'Attivo',
     lm_pins: 'Pin 3D',
     acc_overview: 'Inquadramento & Sede',
@@ -140,7 +140,7 @@ export const APP_I18N = {
     drawer_pwa_offline: 'Scarica tutti i modelli 3D per Offline',
     drawer_index: 'Indice Rapido Strutture',
     drawer_controls: 'Comandi & Prestazioni',
-    drawer_kofi: '☕ Sostieni KORP3D su Ko-fi',
+    drawer_kofi: 'Sostieni KORP3D su Ko-fi',
     drawer_tutorial: 'Guida Rapida & Tutorial',
     drawer_credits: 'Fonti, Licenze & Attribuzioni (CC BY-SA 4.0)',
     // Extra structure card inside specialist studios
@@ -160,7 +160,7 @@ export const APP_I18N = {
     kofi_title_html: 'Ti sta aiutando a preparare gli esami? <span>Aiutaci a tenerlo gratis.</span>',
     kofi_lead_html: 'Gli atlanti anatomici 3D professionali costano oltre <strong>40€ l’anno</strong>. KORP3D è e resta <strong>completamente gratuito e senza pubblicità</strong> per ogni studente di Medicina, Odontoiatria, Infermieristica e Professioni Sanitarie.',
     kofi_later: 'Continua gratis senza donare',
-    kofi_already: 'Ho già sostenuto ♥',
+    kofi_already: 'Ho già sostenuto',
     kofi_appname: 'KORP3D · Atlante 3D',
     kofi_p1_t: 'Nuovi moduli 3D e Quiz d\'esame',
     kofi_p1_d: 'Il tuo caffè finanzia lo sviluppo di Quiz 3D, nuovi distretti e schede accademiche.',
@@ -180,7 +180,7 @@ export const APP_I18N = {
     tip_reset: 'Ripristina vista iniziale',
     tip_skull_reset: 'Ripristina vista cranio',
     // Loading screen
-    load_subtitle: 'Atlante di Anatomia Umana 3D · v3.0',
+    load_subtitle: 'Atlante di Anatomia Umana 3D · Edition 05',
     load_step1: 'Database TA2',
     load_step2: 'Mesh 3D & BVH',
     load_step3: 'Studio PBR & Reperi',
@@ -245,7 +245,7 @@ export const APP_I18N = {
     filter_oi: 'Origins & Insertions',
     filter_lymph: 'Lymphatic System',
     region_isolated_prefix: 'Isolated region:',
-    show_full_body: 'Show Full Body ✕',
+    show_full_body: 'Show Full Body',
     full_body_btn: 'Full Body',
     // Skull dock & panel
     skull_eyebrow: 'Cranial Osteology',
@@ -293,11 +293,11 @@ export const APP_I18N = {
     overlays_hint: 'Toggle a system to study its course around the isolated structure:',
     oi_title: '3D Origins & Insertions',
     oi_btn: 'Isolate Origins & Insertions on Skeleton',
-    oi_exit: '✕ Restore Full Muscular View',
+    oi_exit: 'Restore Full Muscular View',
     lm_title: 'Bony Landmarks & Reliefs',
     lm_subtitle: 'Click any button to highlight and frame the landmark on the 3D bone:',
     lm_filter_ph: 'Filter landmarks (e.g. trochanter, foramen, condyle)...',
-    lm_show: 'Show →',
+    lm_show: 'Show',
     lm_active: 'Active',
     lm_pins: '3D Pins',
     acc_overview: 'Overview & Location',
@@ -326,7 +326,7 @@ export const APP_I18N = {
     drawer_pwa_offline: 'Download all 3D models for Offline',
     drawer_index: 'Quick Structure Index',
     drawer_controls: 'Controls & Performance',
-    drawer_kofi: '☕ Support KORP3D on Ko-fi',
+    drawer_kofi: 'Support KORP3D on Ko-fi',
     drawer_tutorial: 'Quick Guide & Tutorial',
     drawer_credits: 'Sources, Licenses & Attributions (CC BY-SA 4.0)',
     // Extra structure card inside specialist studios
@@ -346,7 +346,7 @@ export const APP_I18N = {
     kofi_title_html: 'Helping you ace your anatomy exams? <span>Help keep it free.</span>',
     kofi_lead_html: 'Commercial 3D anatomy apps charge <strong>€40+/year</strong>. KORP3D stays <strong>100% free and ad-free</strong> for Medical, Dental, Nursing, and Health Sciences students worldwide.',
     kofi_later: 'Continue for free',
-    kofi_already: 'Already supported ♥',
+    kofi_already: 'Already supported',
     kofi_appname: 'KORP3D · 3D Atlas',
     kofi_p1_t: 'New 3D Modules & Exam Quizzes',
     kofi_p1_d: 'Your coffee funds 3D quizzes, new anatomical regions, and clinical dossiers.',
@@ -366,7 +366,7 @@ export const APP_I18N = {
     tip_reset: 'Reset initial view',
     tip_skull_reset: 'Reset skull view',
     // Loading screen
-    load_subtitle: 'Interactive 3D Human Anatomy Atlas · v3.0',
+    load_subtitle: 'Interactive 3D Human Anatomy Atlas · Edition 05',
     load_step1: 'TA2 Database',
     load_step2: '3D Mesh & BVH',
     load_step3: 'Studio PBR & Pins',

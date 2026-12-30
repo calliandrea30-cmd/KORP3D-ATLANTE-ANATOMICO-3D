@@ -130,7 +130,6 @@ const ORGAN_DEFINITIONS = [
     id: 'organ_heart',
     name_it: 'Cuore',
     name_la: 'Cor',
-    icon: '🫀',
     system: 'cardiovascular',
     match: (nodeName, sys) => {
       const n = nodeName.toLowerCase();
@@ -151,7 +150,6 @@ const ORGAN_DEFINITIONS = [
     id: 'organ_brain',
     name_it: 'Encefalo / Cervello',
     name_la: 'Encephalon',
-    icon: '🧠',
     system: 'nervous',
     match: (nodeName, sys) => {
       const n = nodeName.toLowerCase();
@@ -176,7 +174,6 @@ const ORGAN_DEFINITIONS = [
     id: 'organ_liver',
     name_it: 'Fegato',
     name_la: 'Hepar',
-    icon: '🪵',
     system: 'visceral',
     match: (nodeName, sys) => {
       const n = nodeName.toLowerCase();
@@ -187,7 +184,6 @@ const ORGAN_DEFINITIONS = [
     id: 'organ_stomach',
     name_it: 'Stomaco',
     name_la: 'Gaster',
-    icon: '🥣',
     system: 'visceral',
     match: (nodeName, sys) => {
       const n = nodeName.toLowerCase();
@@ -198,7 +194,6 @@ const ORGAN_DEFINITIONS = [
     id: 'organ_kidney_l',
     name_it: 'Rene Sinistro',
     name_la: 'Ren sinister',
-    icon: '🫘',
     system: 'visceral',
     match: (nodeName, sys) => {
       const n = nodeName.toLowerCase();
@@ -209,7 +204,6 @@ const ORGAN_DEFINITIONS = [
     id: 'organ_kidney_r',
     name_it: 'Rene Destro',
     name_la: 'Ren dexter',
-    icon: '🫘',
     system: 'visceral',
     match: (nodeName, sys) => {
       const n = nodeName.toLowerCase();
@@ -220,7 +214,6 @@ const ORGAN_DEFINITIONS = [
     id: 'organ_lung_l',
     name_it: 'Polmone Sinistro',
     name_la: 'Pulmo sinister',
-    icon: '🫁',
     system: 'visceral',
     match: (nodeName, sys) => {
       const n = nodeName.toLowerCase();
@@ -231,7 +224,6 @@ const ORGAN_DEFINITIONS = [
     id: 'organ_lung_r',
     name_it: 'Polmone Destro',
     name_la: 'Pulmo dexter',
-    icon: '🫁',
     system: 'visceral',
     match: (nodeName, sys) => {
       const n = nodeName.toLowerCase();
@@ -242,7 +234,6 @@ const ORGAN_DEFINITIONS = [
     id: 'organ_eyeball_l',
     name_it: 'Bulbo Oculare Sinistro',
     name_la: 'Bulbus oculi sinister',
-    icon: '👁️',
     system: 'nervous',
     match: (nodeName, sys) => {
       const n = nodeName.toLowerCase();
@@ -253,7 +244,6 @@ const ORGAN_DEFINITIONS = [
     id: 'organ_eyeball_r',
     name_it: 'Bulbo Oculare Destro',
     name_la: 'Bulbus oculi dexter',
-    icon: '👁️',
     system: 'nervous',
     match: (nodeName, sys) => {
       const n = nodeName.toLowerCase();
@@ -1307,9 +1297,9 @@ async function init() {
   initClippingTool();
   updateBreadcrumb(null);
 
-  updateLoadingProgress(100, "KORP3D v2.0 Pronto!");
+  updateLoadingProgress(100, "KORP3D v4.0 Pronto!");
 
-  // Supporto Deep-Link URL completi da Homepage KORP3D v2.0 e shortcut PWA:
+  // Supporto Deep-Link URL completi da Homepage KORP3D v4.0 e shortcut PWA:
   // ?mode=body|skull|dental|joints & ?joint=shoulder|knee|hip|elbow & ?tab=foramina|sutures|points|bones & ?region=... & ?search=...
   const urlParams = new URLSearchParams(window.location.search);
   const urlMode = urlParams.get('mode');
@@ -1472,7 +1462,10 @@ function updateLoadingProgress(pct, statusText) {
   const status = document.getElementById('loading-status');
   const pctEl = document.getElementById('loading-pct');
   const p = Math.max(0, Math.min(100, Math.round(pct)));
-  if (bar) bar.style.width = `${p}%`;
+  if (bar) {
+    bar.style.transform = `scaleX(${p / 100})`;
+    bar.parentElement?.setAttribute('aria-valuenow', String(p));
+  }
   if (pctEl) pctEl.textContent = `${p}%`;
   if (status) {
     const isEn = getAppLang() === 'en';
@@ -1481,19 +1474,14 @@ function updateLoadingProgress(pct, statusText) {
         .replace('Caricamento database anatomico...', 'Loading anatomical TA2 database...')
         .replace('Caricamento Scheletro', 'Loading Skeleton')
         .replace('Caricamento Articolazioni', 'Loading Joints')
-        .replace('KORP3D v2.0 Pronto!', 'KORP3D v3.0 Ready!')
-        .replace('KORP3D v3.0 Pronto!', 'KORP3D v3.0 Ready!');
+        .replace('KORP3D v4.0 Pronto!', 'KORP3D v4.0 Ready!')
+        .replace('KORP3D v3.0 Pronto!', 'KORP3D v4.0 Ready!')
+        .replace('KORP3D v2.0 Pronto!', 'KORP3D v4.0 Ready!');
       status.textContent = enTxt;
     } else {
       status.textContent = statusText;
     }
   }
-  const s1 = document.getElementById('load-step-1');
-  const s2 = document.getElementById('load-step-2');
-  const s3 = document.getElementById('load-step-3');
-  if (s1) { s1.classList.toggle('done', p >= 20); s1.classList.toggle('active', p < 20); }
-  if (s2) { s2.classList.toggle('done', p >= 85); s2.classList.toggle('active', p >= 20 && p < 85); }
-  if (s3) { s3.classList.toggle('done', p >= 100); s3.classList.toggle('active', p >= 85 && p < 100); }
 }
 
 function loadSystemModel(systemKey, filePath, onProgressCallback) {
@@ -1700,8 +1688,10 @@ function setFasciaVisibility(visible) {
 
   const tBtn = document.getElementById('toggle-fascia');
   if (tBtn) {
-    tBtn.textContent = visible ? '👁️' : '🕶️';
-    tBtn.style.opacity = visible ? '1' : '0.4';
+    tBtn.innerHTML = visible
+      ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>'
+      : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M1 1l22 22"/></svg>';
+    tBtn.style.opacity = visible ? '1' : '0.45';
   }
 
   const topBtn = document.getElementById('btn-toggle-fascia');
@@ -1869,7 +1859,7 @@ function createMuscleOICallouts(struct, oiData) {
       pill = document.createElement('div');
       pill.className = `leader-callout-pill active ${isOrigin ? 'origin-pill' : 'insertion-pill'}`;
       pill.style.borderColor = isOrigin ? '#EF4444' : '#3B82F6';
-      pill.innerHTML = `<span>${isOrigin ? '🔴 Origine: ' : '🔵 Inserzione: '}${labelText}</span>`;
+      pill.innerHTML = `<span class="callout-dot" style="background:${isOrigin ? '#EF4444' : '#3B82F6'}"></span><span>${isOrigin ? 'Origine: ' : 'Inserzione: '}${labelText}</span>`;
       container.appendChild(pill);
     }
 
@@ -1933,7 +1923,7 @@ function updateDrawerHierarchy() {
   container.innerHTML = slice.map(it => `
     <div class="hierarchy-item" data-id="${it.id}">
       <span class="hierarchy-name">${it.dispName}</span>
-      <span class="hierarchy-arrow">➔</span>
+      <svg class="hierarchy-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
     </div>
   `).join('');
 
@@ -2053,7 +2043,7 @@ function initUI() {
             <span class="system-name">${sys.label}</span>
           </div>
           <div class="system-actions">
-            <button class="toggle-icon-btn" id="toggle-${key}" title="Mostra/Nascondi">👁️</button>
+            <button class="toggle-icon-btn" id="toggle-${key}" title="Mostra/Nascondi" aria-label="Mostra o nascondi"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
         </div>
         <div class="opacity-slider-row">
@@ -2070,8 +2060,10 @@ function initUI() {
         } else {
           sys.visible = !sys.visible;
           systemGroups[key].visible = sys.visible;
-          tBtn.textContent = sys.visible ? '👁️' : '🕶️';
-          tBtn.style.opacity = sys.visible ? '1' : '0.4';
+          tBtn.innerHTML = sys.visible
+            ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>'
+            : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M1 1l22 22"/></svg>';
+          tBtn.style.opacity = sys.visible ? '1' : '0.45';
         }
       });
 
@@ -2880,26 +2872,25 @@ function updateBreadcrumb(struct, landmarkName = null) {
 
   const sysKey = struct.system || struct.meta?.system || 'skeletal';
   const sysLabel = tApp(`sys_${sysKey}`) || state.systems[sysKey]?.label || sysKey;
-  const sysIcons = { skeletal: '💀', joints: '🔗', muscular: '💪', cardiovascular: '🫀', nervous: '🧠', visceral: '🫁', lymphatic: '🟢' };
-  const icon = sysIcons[sysKey] || '✨';
+  const sysColor = POP_COLORS[sysKey] || '#2dd4bf';
 
   const region = struct.meta?.region || (isEn ? 'Human Body' : 'Corpo Umano');
   const structName = getLocalizedStructName(struct, struct.id.replace(/_/g, ' '));
 
   let html = `
     <button class="breadcrumb-pill root" data-level="root">${tApp('full_body_btn')}</button>
-    <span class="breadcrumb-sep">›</span>
-    <button class="breadcrumb-pill system-${sysKey}" data-level="system">${icon} ${sysLabel}</button>
-    <span class="breadcrumb-sep">›</span>
+    <span class="breadcrumb-sep">/</span>
+    <button class="breadcrumb-pill system-${sysKey}" data-level="system"><span class="bc-sys-dot" style="background:${sysColor}"></span>${sysLabel}</button>
+    <span class="breadcrumb-sep">/</span>
     <button class="breadcrumb-pill" data-level="region">${region}</button>
-    <span class="breadcrumb-sep">›</span>
+    <span class="breadcrumb-sep">/</span>
     <button class="breadcrumb-pill active" data-level="struct">${structName}</button>
   `;
 
   if (landmarkName) {
     html += `
-      <span class="breadcrumb-sep">›</span>
-      <button class="breadcrumb-pill landmark-active" data-level="landmark">📍 ${landmarkName}</button>
+      <span class="breadcrumb-sep">/</span>
+      <button class="breadcrumb-pill landmark-active" data-level="landmark">${landmarkName}</button>
     `;
   }
 
@@ -3239,7 +3230,7 @@ function toggleFasciaVisibility(forceState = null) {
   }
 
   syncSceneVisibility();
-  showToast(isVis ? "🩹 Fasce connettivali: VISIBILI (ON)" : "🩹 Fasce connettivali: NASCOSTE (OFF)");
+  showToast(isVis ? "Fasce connettivali visibili" : "Fasce connettivali nascoste");
 }
 
 function toggleOriginsInsertionsVisibility(forceState = null) {
@@ -3272,7 +3263,7 @@ function toggleOriginsInsertionsVisibility(forceState = null) {
   }
 
   syncSceneVisibility();
-  showToast(isVis ? "📍 Origini & Inserzioni: VISIBILI (ON)" : "📍 Origini & Inserzioni: NASCOSTE (OFF)");
+  showToast(isVis ? "Origini e inserzioni visibili" : "Origini e inserzioni nascoste");
 }
 
 function toggleLymphaticVisibility(forceState = null) {
@@ -3300,7 +3291,7 @@ function toggleLymphaticVisibility(forceState = null) {
   }
 
   syncSceneVisibility();
-  showToast(isVis ? "🟢 Sistema Linfatico: VISIBILE (ON)" : "🟢 Sistema Linfatico: NASCOSTO (OFF)");
+  showToast(isVis ? "Sistema linfatico visibile" : "Sistema linfatico nascosto");
 }
 
 // --- MODULO 2: APRI CAVITÀ INTERNE ORGANI CAVI (CUORE, VENTRICOLI, ATRI) ---
@@ -4056,7 +4047,7 @@ function openInspectionPanelForStructure(struct, customTitle = null, customDesc 
       const organTitle = document.getElementById('organ-box-title');
       if (organTitle) {
         const organName = getAppLang() === 'en' ? (organ.name_en || organ.id || organ.name_it) : organ.name_it;
-        organTitle.textContent = `${organ.icon || '🫀'} ${getAppLang() === 'en' ? 'Organ' : 'Organo'}: ${organName}`;
+        organTitle.textContent = `${getAppLang() === 'en' ? 'Organ' : 'Organo'}: ${organName}`;
       }
       const btnWhole = document.getElementById('btn-isolate-whole-organ');
       const btnSub = document.getElementById('btn-isolate-subpart');
@@ -6158,8 +6149,8 @@ function initPerfHud() {
     hud.classList.toggle('eco-active', _isEcoMode);
     wakeRenderLoop(30);
     showToast(_isEcoMode 
-      ? "🌱 Risparmio Energetico Attivato (30 FPS, Minimo Consumo Batteria)" 
-      : "⚡ Prestazioni Elevate Attivate (60 FPS, Massima Fluidità)", 3000);
+      ? "Risparmio energetico attivo (30 FPS)" 
+      : "Prestazioni elevate attive (60 FPS)", 3000);
   });
 }
 
@@ -6176,7 +6167,7 @@ function updatePerformanceHUD(now) {
         : triangles >= 1000 
           ? `${Math.round(triangles / 1000)}k` 
           : triangles;
-      _hudElement.innerHTML = `FPS: ${fps} | Calls: ${calls} | Triangoli: ${triStr} | ${_isEcoMode ? '🌱 Eco 30' : '⚡ 60FPS'}`;
+      _hudElement.innerHTML = `FPS: ${fps} · Calls: ${calls} · Tri: ${triStr} · ${_isEcoMode ? 'ECO 30' : '60 FPS'}`;
     }
     _hudFrames = 0;
     _hudLastTime = now;
@@ -6234,7 +6225,7 @@ function animate(now) {
     _isRenderSleeping = true;
     if (!_hudElement) _hudElement = document.getElementById('perf-hud');
     if (_hudElement) {
-      _hudElement.innerHTML = `<span style="color:#10B981;font-weight:700;">⚡ GPU a Riposo (0 FPS)</span> | ${_isEcoMode ? 'Eco 30' : '60 FPS'} | Clicca per Eco`;
+      _hudElement.innerHTML = `<span style="color:#2dd4bf;font-weight:600;">GPU Idle (0 FPS)</span> · ${_isEcoMode ? 'ECO 30' : '60 FPS'}`;
     }
   }
 }
@@ -6497,7 +6488,7 @@ function initKofiSupportBanners() {
     try {
       localStorage.setItem(KOFI_SUPPORTER_KEY, String(Date.now() + 7 * 24 * 3600 * 1000));
     } catch (_) {}
-    showToast('Grazie di cuore per il tuo supporto a KORP3D! ♥', 3500);
+    showToast('Grazie per il supporto a KORP3D.', 3500);
   });
 
   // Contatore di utilizzo effettivo (non perde mai il trigger se l'utente sta leggendo il tutorial!)

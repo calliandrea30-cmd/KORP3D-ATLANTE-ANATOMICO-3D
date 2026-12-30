@@ -1,11 +1,11 @@
 // ============================================================================
-// KORP3D v2.0 — SERVICE WORKER (PWA INSTALLABILE & MODALITÀ OFFLINE)
+// KORP3D v4.0 — SERVICE WORKER (PWA INSTALLABILE & MODALITÀ OFFLINE)
 // - Core UI: Network-First con fallback cache (aggiornamenti rapidi da GitHub Pages)
 // - Modelli 3D (.glb): Cache-First persistente (veloce & offline!)
 // - API Wikipedia: Network-First (non blocca mai se offline)
 // ============================================================================
 
-const CORE_CACHE = 'korp3d-core-v3.0';
+const CORE_CACHE = 'korp3d-core-v5.0';
 const MODELS_CACHE = 'korp3d-models-v1';
 
 const CORE_ASSETS = [

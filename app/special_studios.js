@@ -271,7 +271,7 @@ export class SpecialStudiosController {
           <h3 class="skull-detail-title">${title}</h3>
           ${latin ? `<div class="skull-detail-latin">${latin}</div>` : ''}
         </div>
-        <button class="bento-close-btn small" id="extra-clear-sel" title="${tApp('extra_back_btn')}">✕</button>
+        <button class="bento-close-btn small" id="extra-clear-sel" title="${tApp('extra_back_btn')}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <p class="skull-detail-desc">${desc}</p>
       <div class="extra-struct-actions">
@@ -741,7 +741,7 @@ export class SpecialStudiosController {
             <h3 class="skull-detail-title">${toothDisplayName(t)}</h3>
             <div class="skull-detail-latin">${t.name_la}</div>
           </div>
-          <button class="bento-close-btn small" id="dental-clear-sel">✕</button>
+          <button class="bento-close-btn small" id="dental-clear-sel"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
         ${isEn
           ? `<div class="dental-meta-list">
@@ -779,7 +779,7 @@ export class SpecialStudiosController {
             <h3 class="skull-detail-title">${itemTitle}</h3>
             <div class="skull-detail-latin">${item.name_la}</div>
           </div>
-          <button class="bento-close-btn small" id="dental-clear-sel">✕</button>
+          <button class="bento-close-btn small" id="dental-clear-sel"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
         <p class="skull-detail-desc">${itemDesc}</p>
         <div class="wiki-source-card compact" id="dental-wiki-box"></div>
@@ -1095,7 +1095,7 @@ export class SpecialStudiosController {
             <h3 class="skull-detail-title">${pName}</h3>
             <div class="skull-detail-latin">${sel.name_la}</div>
           </div>
-          <button class="bento-close-btn small" id="joint-clear-sel">✕</button>
+          <button class="bento-close-btn small" id="joint-clear-sel"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
         <p class="skull-detail-desc">${pDesc}</p>
         <div class="wiki-source-card compact" id="joint-wiki-box"></div>

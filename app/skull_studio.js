@@ -2400,7 +2400,7 @@ export class SkullStudioController {
             <h3 class="skull-detail-title">${title}</h3>
             ${latin ? `<div class="skull-detail-latin">${latin}</div>` : ''}
           </div>
-          <button class="bento-close-btn small" id="skull-extra-clear">✕</button>
+          <button class="bento-close-btn small" id="skull-extra-clear"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
         <p class="skull-detail-desc">${desc}</p>
         <div class="extra-struct-actions">
@@ -2452,7 +2452,7 @@ export class SkullStudioController {
             <h3 class="skull-detail-title">${this._sutureName(s)}</h3>
             <div class="skull-detail-latin">${s.name_la}</div>
           </div>
-          <button class="bento-close-btn small" id="skull-clear-sel" title="${isEn ? 'Show full skull' : 'Mostra tutto il cranio'}">✕</button>
+          <button class="bento-close-btn small" id="skull-clear-sel" title="${isEn ? 'Show full skull' : 'Mostra tutto il cranio'}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
 
         <div class="skull-pair-legend">
@@ -2524,7 +2524,7 @@ export class SkullStudioController {
             <h3 class="skull-detail-title">${this._boneName(b)}</h3>
             <div class="skull-detail-latin">${b.name_la}</div>
           </div>
-          <button class="bento-close-btn small" id="skull-clear-sel" title="${isEn ? 'Show full skull' : 'Mostra tutto il cranio'}">✕</button>
+          <button class="bento-close-btn small" id="skull-clear-sel" title="${isEn ? 'Show full skull' : 'Mostra tutto il cranio'}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
 
         <p class="skull-detail-desc">${bDesc}</p>
@@ -2617,7 +2617,7 @@ export class SkullStudioController {
             <h3 class="skull-detail-title">${this._foramenName(f)}</h3>
             <div class="skull-detail-latin">${f.name_la}</div>
           </div>
-          <button class="bento-close-btn small" id="skull-clear-sel" title="${isEn ? 'Show full skull' : 'Mostra tutto il cranio'}">✕</button>
+          <button class="bento-close-btn small" id="skull-clear-sel" title="${isEn ? 'Show full skull' : 'Mostra tutto il cranio'}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
         <p class="skull-detail-desc">${fDesc}</p>
         <div class="skull-rel-header"><span>${isEn ? 'Transmitted Structures' : 'Strutture che lo attraversano'}</span></div>
@@ -2666,7 +2666,7 @@ export class SkullStudioController {
             <h3 class="skull-detail-title">${this._nerveName(n)}</h3>
             <div class="skull-detail-latin">${n.name_la}</div>
           </div>
-          <button class="bento-close-btn small" id="skull-clear-sel" title="${isEn ? 'Show full skull' : 'Mostra tutto il cranio'}">✕</button>
+          <button class="bento-close-btn small" id="skull-clear-sel" title="${isEn ? 'Show full skull' : 'Mostra tutto il cranio'}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
         <p class="skull-detail-desc">${nDesc}</p>
         <div class="skull-detail-actions">
@@ -2707,7 +2707,7 @@ export class SkullStudioController {
             <h3 class="skull-detail-title">${this._pointName(p)}</h3>
             <div class="skull-detail-latin">${this._pointSub(p)}</div>
           </div>
-          <button class="bento-close-btn small" id="skull-clear-sel" title="${isEn ? 'Show full skull' : 'Mostra tutto il cranio'}">✕</button>
+          <button class="bento-close-btn small" id="skull-clear-sel" title="${isEn ? 'Show full skull' : 'Mostra tutto il cranio'}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
 
         <p class="skull-detail-desc">${pDesc}</p>
