@@ -598,7 +598,7 @@ export class SpecialStudiosController {
 
       const isTooth = this.toothNormToFdi.has(norm);
       const isTmjLig = /temporomandibular|sphenomandibular|stylomandibular/i.test(raw);
-      let col = isTooth ? 0xFAF8F3 : (isTmjLig ? 0x38BDF8 : 0xF3EFE6);
+      let col = isTooth ? 0xF4F1EA : (isTmjLig ? 0xB8C7D4 : 0xDDD3C2);
       let emissive = 0x000000;
       let emissiveInt = 0;
       let opacity = 1.0;
@@ -951,7 +951,7 @@ export class SpecialStudiosController {
     this.jointBoneMeshes.forEach(mesh => {
       const mat = this._getStudioMat(mesh);
       mesh.material = mat;
-      mat.color.setHex(0xF4F0E7);
+      mat.color.setHex(0xDDD3C2);
       if (mat.emissive) mat.emissiveIntensity = 0;
       const op = selectedPart ? 0.32 : 0.92;
       mat.transparent = op < 0.99;

@@ -1323,7 +1323,7 @@ export class SkullStudioController {
     const splitNormA = selectedSuture?.singleBoneSplit ? normMeshKey(selectedSuture.singleBoneSplit[0]) : null;
     const splitNormB = selectedSuture?.singleBoneSplit ? normMeshKey(selectedSuture.singleBoneSplit[1]) : null;
 
-    const boneNaturalColor = new THREE.Color(0xF5F2EA);
+    const boneNaturalColor = new THREE.Color(0xDDD3C2);
     const toothColor = new THREE.Color(0xF8F5EE);
     const tmjColor = new THREE.Color(0x7DD3FC);
 

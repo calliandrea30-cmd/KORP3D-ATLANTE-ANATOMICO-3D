@@ -592,28 +592,28 @@ function isOriginInsertionMesh(node, canonicalName, meta = null) {
   return classifyMesh(node, canonicalName, meta).isOriginInsertion;
 }
 
-// --- PROCEDURAL BONE TEXTURES (NATURAL CORTICAL BONE IVORY + FINE OSTEON GRAIN) ---
+// --- PROCEDURAL BONE TEXTURES (ORGANIC SATIN BONE GRAIN FOR LIGHT STUDIO #F2F4F7) ---
 function createBoneTexture() {
   const c = document.createElement('canvas');
   c.width = 512;
   c.height = 512;
   const ctx = c.getContext('2d');
-  // Natural clean bone ivory (never muddy yellow-sand when lit in ACES Filmic)
-  ctx.fillStyle = '#efeae0';
+  // Neutral luminous base so material albedo (#DDD3C2) controls exact warm bone tone without double-darkening
+  ctx.fillStyle = '#f5f2eb';
   ctx.fillRect(0, 0, 512, 512);
 
-  // Subtle longitudinal Haversian / cortical bone grain
-  for (let s = 0; s < 140; s++) {
+  // Delicate longitudinal cortical bone / osteon striations
+  for (let s = 0; s < 150; s++) {
     const x = Math.random() * 512;
     const w = 1 + Math.random() * 3.0;
-    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255, 254, 250, 0.22)' : 'rgba(202, 195, 182, 0.16)';
+    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255, 253, 248, 0.22)' : 'rgba(196, 188, 174, 0.18)';
     ctx.fillRect(x, 0, w, 512);
   }
 
   const imgData = ctx.getImageData(0, 0, 512, 512);
   const d = imgData.data;
   for (let i = 0; i < d.length; i += 4) {
-    const n = (Math.random() - 0.5) * 14;
+    const n = (Math.random() - 0.5) * 16;
     d[i] = Math.min(255, Math.max(0, d[i] + n));
     d[i+1] = Math.min(255, Math.max(0, d[i+1] + n));
     d[i+2] = Math.min(255, Math.max(0, d[i+2] + n * 0.96));
@@ -729,7 +729,7 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = false;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.96;
+renderer.toneMappingExposure = 0.92;
 
 // Studio Image-Based Lighting (RoomEnvironment via PMREM — calibrato per zero bruciature sulle ossa!)
 try {
@@ -783,35 +783,35 @@ controls.addEventListener('end', () => {
   }, 120);
 });
 
-// --- STUDIO LIGHTING SETUP (PBR Medical 3-Point + Rim + Camera Headlamp) ---
-const ambientLight = new THREE.AmbientLight(0xdce6f2, 0.14);
+// --- STUDIO LIGHTING SETUP (Apple Spatial Light Studio — Section 8 Calibrated) ---
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.12);
 scene.add(ambientLight);
 
-const hemiLight = new THREE.HemisphereLight(0xeef5ff, 0x1a202a, 0.46);
+const hemiLight = new THREE.HemisphereLight(0xffffff, 0xb8b2a6, 0.60);
 hemiLight.position.set(0, 6, 0);
 scene.add(hemiLight);
 
-const keyLight = new THREE.DirectionalLight(0xfffaf2, 1.34);
-keyLight.position.set(2.4, 4.4, 3.0);
+const keyLight = new THREE.DirectionalLight(0xfffdf8, 1.12);
+keyLight.position.set(2.8, 3.8, 2.8);
 keyLight.castShadow = false;
 scene.add(keyLight);
 
-const fillLight = new THREE.DirectionalLight(0x7cb6d4, 0.48);
-fillLight.position.set(-3.2, 1.6, 1.8);
+const fillLight = new THREE.DirectionalLight(0xeef4fb, 0.40);
+fillLight.position.set(-3.0, 1.6, 2.0);
 fillLight.castShadow = false;
 scene.add(fillLight);
 
-const rimLight = new THREE.DirectionalLight(0xcbe8f8, 0.92);
-rimLight.position.set(-0.4, 2.8, -3.6);
+const rimLight = new THREE.DirectionalLight(0xffffff, 0.46);
+rimLight.position.set(-0.5, 2.5, -3.4);
 rimLight.castShadow = false;
 scene.add(rimLight);
 
-const bounceLight = new THREE.DirectionalLight(0x3f4c5e, 0.28);
+const bounceLight = new THREE.DirectionalLight(0xc4bdb0, 0.24);
 bounceLight.position.set(0.0, -3.2, 1.2);
 bounceLight.castShadow = false;
 scene.add(bounceLight);
 
-const camLight = new THREE.DirectionalLight(0xfff8ee, 0.34);
+const camLight = new THREE.DirectionalLight(0xffffff, 0.16);
 camLight.position.set(0.35, 0.45, 1.0);
 camLight.castShadow = false;
 camera.add(camLight);
@@ -872,11 +872,11 @@ function injectSurfaceZoneShader(material) {
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <dithering_fragment>',
       `#include <dithering_fragment>
-       // Micro-sculpting osteologico: approfondisce solchi, creste e condili mantenendo il colore avorio osseo naturale
+       // Micro-sculpting osteologico: esalta suture, coste, vertebre e condili anche su sfondo chiaro #F2F4F7
        vec3 boneViewDir = normalize(cameraPosition - vWorldPosition);
        float boneNdotV = clamp(abs(dot(normalize(vBoneWorldNormal), boneViewDir)), 0.0, 1.0);
-       float contourAO = mix(0.84, 1.04, smoothstep(0.05, 0.72, boneNdotV));
-       gl_FragColor.rgb *= vec3(contourAO, contourAO * 0.997, contourAO * 0.992);
+       float contourAO = mix(0.80, 1.00, smoothstep(0.05, 0.72, boneNdotV));
+       gl_FragColor.rgb *= vec3(contourAO, contourAO * 0.996, contourAO * 0.988);
 
        if (uLandmarkIntensity > 0.001) {
          float dist = distance(vWorldPosition, uLandmarkCenter);
@@ -912,33 +912,33 @@ function setSurfaceZoneHighlight(coord, landmarkName = '', boneDiagLength = 0.25
 // --- CONDIVISIONE MATERIALI PBR ANATOMICI REALISTICI (ZERO CLONAZIONI, 60 FPS) ---
 const sharedMaterials = {
   skeletal: new THREE.MeshStandardMaterial({
-    color: 0xf7f4ec,
+    color: 0xddd3c2,
     roughness: 0.62,
     metalness: 0.0,
-    envMapIntensity: 0.42,
+    envMapIntensity: 0.60,
     map: sharedBoneMap,
     bumpMap: sharedBoneBumpMap,
-    bumpScale: 0.008,
+    bumpScale: 0.009,
     transparent: false,
     opacity: 1.0,
     depthWrite: true
   }),
   cartilage: new THREE.MeshPhysicalMaterial({
-    color: 0xd0dce6,
-    roughness: 0.36,
+    color: 0xb8c7d4,
+    roughness: 0.45,
     metalness: 0.0,
-    clearcoat: 0.34,
-    clearcoatRoughness: 0.24,
-    envMapIntensity: 0.38,
-    transparent: false,
-    opacity: 1.0,
+    clearcoat: 0.22,
+    clearcoatRoughness: 0.32,
+    envMapIntensity: 0.48,
+    transparent: true,
+    opacity: 0.85,
     depthWrite: true
   }),
   suture: new THREE.MeshStandardMaterial({
-    color: 0xc2b9a7,
-    roughness: 0.85,
+    color: 0xb8ae9c,
+    roughness: 0.82,
     metalness: 0.0,
-    envMapIntensity: 0.28,
+    envMapIntensity: 0.40,
     transparent: false,
     opacity: 1.0,
     depthWrite: true
@@ -955,14 +955,14 @@ const sharedMaterials = {
     depthWrite: true
   }),
   joints: new THREE.MeshPhysicalMaterial({
-    color: 0xaab7c4,
-    roughness: 0.54,
+    color: 0xb8c7d4,
+    roughness: 0.45,
     metalness: 0.0,
-    clearcoat: 0.18,
+    clearcoat: 0.16,
     clearcoatRoughness: 0.38,
-    envMapIntensity: 0.32,
-    transparent: false,
-    opacity: 1.0,
+    envMapIntensity: 0.45,
+    transparent: true,
+    opacity: 0.85,
     depthWrite: true
   }),
   muscular: new THREE.MeshPhysicalMaterial({
