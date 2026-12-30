@@ -56,86 +56,153 @@ export const TMJ_STRUCTURES = [
 ];
 
 // ============================================================================
-// 2. STUDIO ARTICOLAZIONI CHIAVE (SPALLA, GINOCCHIO, ANCA, GOMITO)
+// 2. STUDIO APPARATI & ORGANI (CUORE, POLMONI, DIGERENTE, URINARIO, GENITALE)
 // ============================================================================
-export const KEY_JOINTS = {
-  knee: {
-    id: 'knee',
-    name_it: 'Ginocchio',
-    name_la: 'Articulatio genus',
-    type: 'Ginglimo angolare modificato (Trocleartrosi)',
-    summary: 'La più grande e complessa articolazione del corpo umano: combina stabilità di carico e flesso-estensione grazie ai legamenti crociati, ai collaterali e ai due menischi fibrocartilaginei.',
-    boneNames: ['Femur.r', 'Tibia.r', 'Fibula.r', 'Patella.r'],
-    capsuleRe: /articular capsule of knee joint\.?r$/i,
-    ligamentRe: /(anterior cruciate|posterior cruciate|medial meniscus|lateral meniscus|tibial collateral|fibular collateral|meniscopatellar|transverse ligament of knee|infrapatellar fat pad|meniscotibial).*\.?r$/i,
-    muscleRe: /(rectus femoris|vastus |long head of biceps femoris|short head of biceps femoris|semitendinosus).*\.?r$/i,
-    cameraOffset: [-0.26, 0.06, 0.30],
+export const ORGAN_SYSTEMS = {
+  heart: {
+    id: 'heart',
+    name_it: 'Cuore & Morfologia Interna',
+    name_en: 'Heart & Internal Morphology',
+    name_la: 'Cor · Valvae et Cavitas cordis',
+    type_it: 'Apparato Cardiovascolare · Studio d’Organo',
+    type_en: 'Cardiovascular System · Organ Studio',
+    summary_it: 'Studia in 3D le 4 camere cardiache, i lembi delle valvole aortica, polmonare, mitrale e tricuspide, i muscoli papillari, il circolo coronarico e i grandi vasi. Attiva "Apri Cavità" per osservare la morfologia interna.',
+    summary_en: 'Inspect all 4 cardiac chambers, aortic, pulmonary, mitral and tricuspid valve leaflets, papillary muscles, coronary vessels, and great vessels in 3D. Toggle "Open Cavity" to reveal internal morphology.',
+    requiredSystems: ['cardiovascular'],
+    defaultOpenCavity: true,
+    explodeScale: 0.065,
+    cameraOffset: [0.06, 0.04, 0.30],
+    includeRe: /^(right atrium|left atrium|right ventricle|left ventricle|ascending aorta|pulmonary trunk|bifurcation of pulmonary trunk|right pulmonary artery|left pulmonary artery|superior vena cava|inferior vena cava \(thoracic part\)|left coronary artery|right coronary artery|circumflex artery of heart|coronary sinus|left superior pulmonary vein|left inferior pulmonary vein|right superior pulmonary vein|right inferior pulmonary vein|left coronary leaflet|right coronary leaflet|non-coronary leaflet|anterior semilunar leaflet of pulmonary valve|left semilunar leaflet of pulmonary valve|right semilunar leaflet of pulmonary valve|posterior leaflet of left atrioventricular valve|inferior leaflet of right atrioventricular valve|septal leaflet of right atrioventricular valve|anterior papillary muscle of right ventricle|inferior papillary muscle of right ventricle|septal papillary muscle of right ventricle|inferior papillary muscle of left ventricle|inferior vein of left ventricle|right inferolateral branch of right coronary artery)/i,
+    cavityWallRe: /^(right atrium|left atrium|right ventricle|left ventricle)$/i,
+    cavityInnerRe: /(leaflet|valve|papillary muscle)/i,
     parts: [
-      { id: 'acl', name_it: 'Legamento Crociato Anteriore (LCA)', name_la: 'Ligamentum cruciatum anterius', matchRe: /anterior cruciate ligament\.?r$/i, color: '#EF4444', desc: 'Impedisce lo scivolamento anteriore della tibia rispetto al femore e controlla la rotazione. Test clinici: Lachman e cassetto anteriore.' },
-      { id: 'pcl', name_it: 'Legamento Crociato Posteriore (LCP)', name_la: 'Ligamentum cruciatum posterius', matchRe: /posterior cruciate ligament\.?r$/i, color: '#F97316', desc: 'Più robusto dell’LCA: impedisce la traslazione posteriore della tibia rispetto al femore (lesione tipica "da cruscotto").' },
-      { id: 'med_men', name_it: 'Menisco Mediale', name_la: 'Meniscus medialis', matchRe: /medial meniscus\.?r$/i, color: '#38BDF8', desc: 'A forma di "C" aperta, aderente al legamento collaterale mediale (LCM): meno mobile del laterale e quindi più soggetto a lesioni.' },
-      { id: 'lat_men', name_it: 'Menisco Laterale', name_la: 'Meniscus lateralis', matchRe: /lateral meniscus\.?r$/i, color: '#22D3EE', desc: 'A forma di "O" quasi chiusa, più mobile e non aderente al collaterale laterale.' },
-      { id: 'mcl', name_it: 'Legamento Collaterale Mediale (LCM)', name_la: 'Ligamentum collaterale tibiale', matchRe: /tibial collateral ligament\.?r$/i, color: '#A855F7', desc: 'Stabilizza il ginocchio contro stress in valgo; la sua parte profonda si inserisce sul menisco mediale.' },
-      { id: 'lcl', name_it: 'Legamento Collaterale Laterale (LCL)', name_la: 'Ligamentum collaterale fibulare', matchRe: /fibular collateral ligament\.?r$/i, color: '#10B981', desc: 'Cordoniforme, teso dall’epicondilo laterale del femore alla testa del perone: resiste allo stress in varo.' }
+      { id: 'right_chambers', name_it: 'Atrio & Ventricolo Destro', name_en: 'Right Atrium & Ventricle', name_la: 'Atrium et Ventriculus dexter', matchRe: /^(right atrium|right ventricle)$/i, color: '#3B82F6', desc_it: 'Ricevono sangue venoso dalle vene cave superiore e inferiore e dal seno coronarico, pompando verso il tronco polmonare attraverso la valvola tricuspide e la valvola polmonare.', desc_en: 'Receive deoxygenated blood from superior/inferior venae cavae and coronary sinus, pumping into the pulmonary trunk via the tricuspid and pulmonary valves.' },
+      { id: 'left_chambers', name_it: 'Atrio & Ventricolo Sinistro', name_en: 'Left Atrium & Ventricle', name_la: 'Atrium et Ventriculus sinister', matchRe: /^(left atrium|left ventricle)$/i, color: '#EF4444', desc_it: 'Ricevono sangue ossigenato dalle 4 vene polmonari; il ventricolo sinistro possiede la parete miocardica più spessa per sostenere la pressione della circolazione sistemica.', desc_en: 'Receive oxygenated blood from the 4 pulmonary veins; the left ventricle has the thickest myocardium to drive systemic circulation.' },
+      { id: 'aortic_valve', name_it: 'Valvola Aortica (3 Lembi)', name_en: 'Aortic Valve (3 Leaflets)', name_la: 'Valva aortae', matchRe: /^(left coronary leaflet|right coronary leaflet|non-coronary leaflet)$/i, color: '#F59E0B', desc_it: 'Valvola semilunare composta dai lembi coronarico destro, coronarico sinistro e non-coronarico (seni di Valsalva da cui originano le arterie coronarie).', desc_en: 'Semilunar valve formed by right coronary, left coronary, and non-coronary leaflets (sinuses of Valsalva giving rise to the coronary arteries).' },
+      { id: 'pulm_valve', name_it: 'Valvola Polmonare (3 Lembi)', name_en: 'Pulmonary Valve (3 Leaflets)', name_la: 'Valva trunci pulmonalis', matchRe: /semilunar leaflet of pulmonary valve/i, color: '#06B6D4', desc_it: 'Posta all’emergenza del cono arterioso del ventricolo destro: composta dai lembi semilunari anteriore, destro e sinistro.', desc_en: 'Located at the right ventricular outflow tract: composed of anterior, right, and left semilunar cusps.' },
+      { id: 'av_valves', name_it: 'Valvole Mitrale & Tricuspide', name_en: 'Mitral & Tricuspid Valves', name_la: 'Valvae atrioventriculares', matchRe: /atrioventricular valve/i, color: '#8B5CF6', desc_it: 'Apparati valvolari atrioventricolari ancorati ai muscoli papillari tramite corde tendinee per impedire il prolasso dei lembi in sistole.', desc_en: 'Atrioventricular valves anchored to papillary muscles via chordae tendineae to prevent systolic leaflet prolapse.' },
+      { id: 'papillary', name_it: 'Muscoli Papillari (Dx & Sx)', name_en: 'Papillary Muscles (R & L)', name_la: 'Musculi papillares', matchRe: /papillary muscle/i, color: '#EC4899', desc_it: 'Estroflessioni muscolari coniche dell’endocardio ventricolare che tendono le corde tendinee durante la contrazione sistolica.', desc_en: 'Conical muscular projections from ventricular walls that tension chordae tendineae during systole.' },
+      { id: 'great_arteries', name_it: 'Aorta Ascendente & Arterie Polmonari', name_en: 'Ascending Aorta & Pulmonary Trunk', name_la: 'Aorta ascendens · Truncus pulmonalis', matchRe: /^(ascending aorta|pulmonary trunk|bifurcation of pulmonary trunk|right pulmonary artery|left pulmonary artery)$/i, color: '#DC2626', desc_it: 'Grandi tronchi arteriosi della base cardiaca: il tronco polmonare incrocia anteriormente l’aorta ascendente prima di biforcarsi.', desc_en: 'Great arterial trunks at the cardiac base: the pulmonary trunk crosses anterior to the ascending aorta before bifurcating.' },
+      { id: 'great_veins', name_it: 'Vene Cave & Vene Polmonari', name_en: 'Venae Cavae & Pulmonary Veins', name_la: 'Venae cavae · Venae pulmonales', matchRe: /^(superior vena cava|inferior vena cava \(thoracic part\)|.*pulmonary vein)$/i, color: '#2563EB', desc_it: 'Ritorno venoso sistemico nell’atrio destro (VCS/VCI) e ritorno ossigenato dalle 4 vene polmonari nell’atrio sinistro.', desc_en: 'Systemic venous return into the right atrium (SVC/IVC) and oxygenated return via 4 pulmonary veins into the left atrium.' },
+      { id: 'coronaries', name_it: 'Arterie Coronarie & Seno Coronarico', name_en: 'Coronary Arteries & Coronary Sinus', name_la: 'Arteriae coronariae · Sinus coronarius', matchRe: /(coronary artery|circumflex artery|coronary sinus|inferior vein of left ventricle)/i, color: '#F97316', desc_it: 'Vascolarizzazione nutritizia del miocardio: arteria coronaria destra, sinistra, ramo circonflesso e drenaggio venoso nel seno coronarico.', desc_en: 'Myocardial blood supply: right and left coronary arteries, circumflex branch, and venous drainage via the coronary sinus.' }
     ]
   },
-  shoulder: {
-    id: 'shoulder',
-    name_it: 'Spalla (Gleno-omerale)',
-    name_la: 'Articulatio humeri',
-    type: 'Enartrosi (Articolazione sferica)',
-    summary: 'L’articolazione più mobile del corpo umano: sacrifica parte della congruenza ossea a favore della mobilità, affidando la stabilità al cercine glenoideo, ai legamenti gleno-omerali e alla cuffia dei rotatori.',
-    boneNames: ['Scapula.r', 'Humerus.r', 'Clavicle.r'],
-    capsuleRe: /articular capsule of (glenohumeral|acromioclavicular) joint\.?r$/i,
-    ligamentRe: /(glenoid labrum|coracohumeral|glenohumeral ligament|acromioclavicular ligament|articular disc of acromioclavicular).*\.?r$/i,
-    muscleRe: /(supraspinatus|infraspinatus|teres minor|subscapularis|deltoid).*\.?r$/i,
-    cameraOffset: [-0.28, 0.08, 0.30],
+
+  respiratory: {
+    id: 'respiratory',
+    name_it: 'Polmoni & Albero Bronchiale',
+    name_en: 'Lungs & Bronchial Tree',
+    name_la: 'Systema respiratorium · Arbor bronchialis',
+    type_it: 'Apparato Respiratorio · Studio d’Organo',
+    type_en: 'Respiratory System · Organ Studio',
+    summary_it: 'Esplora trachea, bronchi principali, lobari e tutti i bronchi segmentali (BI–BX) immersi nei lobi polmonari e nella pleura. Attiva "Apri Cavità" per rendere traslucidi i polmoni e studiare l’intero albero bronchiale in 3D.',
+    summary_en: 'Explore the trachea, main, lobar, and all segmental bronchi (BI–BX) inside the pulmonary lobes and pleura. Toggle "Open Cavity" to make the lung lobes translucent and inspect the 3D bronchial tree.',
+    requiredSystems: ['visceral'],
+    defaultOpenCavity: true,
+    explodeScale: 0.085,
+    cameraOffset: [0.0, 0.04, 0.50],
+    includeRe: /^(trachea|epiglottis|nasopharynx|oropharynx|laryngopharynx|pleura|superior lobe of right lung|middle lobe of right lung|inferior lobe of right lung|superior lobe of left lung|inferior lobe of left lung|right main bronchus|left main bronchus|right superior lobar bronchus|intermediate bronchus\.r|middle lobar bronchus\.r|right inferior lobar bronchus|left superior lobar bronchus|left inferior lobar bronchus|.*segmental bronchus.*)/i,
+    cavityWallRe: /(lobe of (right|left) lung|^pleura$)/i,
+    cavityInnerRe: /(bronchus|^trachea$)/i,
     parts: [
-      { id: 'labrum', name_it: 'Cercine (Labbro) Glenoideo', name_la: 'Labrum glenoidale', matchRe: /glenoid labrum\.?r$/i, color: '#38BDF8', desc: 'Anello fibrocartilagineo che approfondisce la cavità glenoidea della scapola (lesioni SLAP e Bankart nelle lussazioni).' },
-      { id: 'coracohum', name_it: 'Legamento Coraco-Omerale', name_la: 'Ligamentum coracohumerale', matchRe: /coracohumeral ligament\.?r$/i, color: '#F59E0B', desc: 'Robusto legamento superiore che sospende la testa omerale e limita la rotazione esterna in adduzione.' },
-      { id: 'ighl', name_it: 'Legamenti Gleno-Omerali (Sup/Med/Inf)', name_la: 'Ligamenta glenohumeralia', matchRe: /glenohumeral ligament\.?r$/i, color: '#EF4444', desc: 'Rinforzano la capsula anteriormente: il fascio inferiore è il principale freno contro la lussazione anteriore in abduzione-extrarotazione.' },
-      { id: 'acromioclav', name_it: 'Legamento Acromio-Clavicolare', name_la: 'Ligamentum acromioclaviculare', matchRe: /acromioclavicular ligament\.?r$/i, color: '#A855F7', desc: 'Stabilizza orizzontalmente l’articolazione tra acromion scapolare ed estremità laterale della clavicola.' }
+      { id: 'trachea', name_it: 'Trachea & Vie Aeree Superiori', name_en: 'Trachea & Upper Airway', name_la: 'Trachea · Pharynx · Epiglottis', matchRe: /^(trachea|epiglottis|nasopharynx|oropharynx|laryngopharynx)$/i, color: '#0EA5E9', desc_it: 'Condotto aero-cartilagineo di 10–12 cm (16–20 anelli a C incompleti posteriormente) che si biforca alla carena (T4–T5) nei bronchi principali.', desc_en: '10–12 cm fibrocartilaginous airway (16–20 C-shaped rings) bifurcating at the carina (T4–T5) into the main bronchi.' },
+      { id: 'main_bronchi', name_it: 'Bronchi Principali (Dx & Sx)', name_en: 'Main Bronchi (Right & Left)', name_la: 'Bronchi principales dexter et sinister', matchRe: /^(right main bronchus|left main bronchus)$/i, color: '#F59E0B', desc_it: 'Il bronco principale destro è più corto, largo e verticale (sede più frequente di corpi estranei inalati); il sinistro è più lungo e orizzontale sotto l’arco aortico.', desc_en: 'The right main bronchus is shorter, wider, and more vertical (common site for aspirated foreign bodies); the left passes longer under the aortic arch.' },
+      { id: 'lobar_bronchi', name_it: 'Bronchi Lobari & Intermedio', name_en: 'Lobar & Intermediate Bronchi', name_la: 'Bronchi lobares', matchRe: /(lobar bronchus|intermediate bronchus)/i, color: '#8B5CF6', desc_it: 'Tre bronchi lobari a destra (superiore, medio, inferiore tramite bronco intermedio) e due a sinistra (superiore e inferiore).', desc_en: 'Three lobar bronchi on the right (via intermediate bronchus) and two on the left supplying each pulmonary lobe.' },
+      { id: 'seg_right', name_it: 'Bronchi Segmentali Destri (BI–BX)', name_en: 'Right Segmental Bronchi (BI–BX)', name_la: 'Bronchi segmentales dextri (BI–BX)', matchRe: /segmental bronchus of right lung/i, color: '#10B981', desc_it: 'Dieci bronchi segmentali terziari che ventilano i 10 segmenti broncopolmonari autonomi del polmone destro (unità chirurgiche).', desc_en: 'Ten tertiary segmental bronchi supplying the 10 surgically independent bronchopulmonary segments of the right lung.' },
+      { id: 'seg_left', name_it: 'Bronchi Segmentali Sinistri (BI–BX)', name_en: 'Left Segmental Bronchi (BI–BX)', name_la: 'Bronchi segmentales sinistri (BI–BX)', matchRe: /segmental bronchus of left lung/i, color: '#14B8A6', desc_it: 'Bronchi segmentali del polmone sinistro inclusi apicoposteriore (BI+BII), lingulari superiore/inferiore (BIV–BV) e basali.', desc_en: 'Segmental bronchi of the left lung including apicoposterior (BI+BII), superior/inferior lingular (BIV–BV), and basal branches.' },
+      { id: 'right_lung', name_it: 'Polmone Destro (3 Lobi)', name_en: 'Right Lung (3 Lobes)', name_la: 'Pulmo dexter (Lobi sup., med., inf.)', matchRe: /lobe of right lung/i, color: '#F472B6', desc_it: 'Diviso in lobo superiore, medio e inferiore dalle scissure obliqua e orizzontale; lievemente più corto per la cupola epatica sottostante.', desc_en: 'Divided into superior, middle, and inferior lobes by the oblique and horizontal fissures.' },
+      { id: 'left_lung', name_it: 'Polmone Sinistro (2 Lobi & Lingula)', name_en: 'Left Lung (2 Lobes & Lingula)', name_la: 'Pulmo sinister (Lobi sup., inf.)', matchRe: /lobe of left lung/i, color: '#FB7185', desc_it: 'Composto da lobo superiore (con incisura cardiaca e lingula) e lobo inferiore separati dalla scissura obliqua.', desc_en: 'Composed of superior lobe (with cardiac notch and lingula) and inferior lobe separated by the oblique fissure.' },
+      { id: 'pleura', name_it: 'Pleura & Sacchi Pleurici', name_en: 'Pleura & Pleural Sacs', name_la: 'Pleura', matchRe: /^pleura$/i, color: '#60A5FA', desc_it: 'Membrana sierosa a doppio foglietto (viscerale e parietale) che avvolge ciascun polmone mantenendo la pressione negativa necessaria all’espansione.', desc_en: 'Double-layered serous membrane enclosing each lung and maintaining negative intrapleural pressure.' }
     ]
   },
-  hip: {
-    id: 'hip',
-    name_it: 'Anca (Coxo-femorale)',
-    name_la: 'Articulatio coxae',
-    type: 'Enartrosi profonda',
-    summary: 'Articolazione sferica ad altissima congruenza e stabilità per il carico bipodalico: la testa femorale è avvolta dall’acetabolo, dal labbro acetabolare e da tre potentissimi legamenti capsulari a spirale.',
-    boneNames: ['Hip bone.r', 'Femur.r', 'Sacrum'],
-    capsuleRe: /articular capsule of hip joint\.?r$/i,
-    ligamentRe: /(acetabular labrum|iliofemoral|ischiofemoral|pubofemoral|transverse acetabular).*\.?r$/i,
-    muscleRe: /(gluteus maximus|gluteus medius|psoas major|piriformis).*\.?r$/i,
-    cameraOffset: [-0.30, 0.08, 0.34],
+
+  digestive: {
+    id: 'digestive',
+    name_it: 'Apparato Digerente & Ghiandole',
+    name_en: 'Digestive System & Glands',
+    name_la: 'Systema digestorium',
+    type_it: 'Apparato Digerente · Studio d’Organo',
+    type_en: 'Digestive System · Organ Studio',
+    summary_it: 'Dal tratto esofageo allo stomaco con mucosa interna, fegato suddiviso negli 8 segmenti di Couinaud (I–VIII), vie biliari, pancreas con dotti pancreatici, duodeno, digiuno, colon e omenti.',
+    summary_en: 'From esophagus to stomach with internal mucosa, liver with all 8 Couinaud segments (I–VIII), biliary tract, pancreas with ducts, duodenum, jejunum, colon, and omenta.',
+    requiredSystems: ['visceral'],
+    defaultOpenCavity: false,
+    explodeScale: 0.11,
+    cameraOffset: [0.0, 0.02, 0.72],
+    includeRe: /^(tongue|oesophagus|stomach|mucosa of stomach|liver|.*segment of liver.*|gallbladder|bile duct|pancreas|pancreatic duct|accessory pancreatic duct|duodenum|jejunum|ascending colon|transverse colon|descending colon|sigmoid colon|vermiform appendix|greater omentum|lesser omentum|mesocolon|meso-appendix|free taenia|mesocolic taenia|omental taenia|parotid gland|submandibular gland|sublingual gland)/i,
+    cavityWallRe: /^(liver|stomach|greater omentum|pancreas)$/i,
+    cavityInnerRe: /(mucosa of stomach|segment of liver|bile duct|pancreatic duct|gallbladder)/i,
     parts: [
-      { id: 'iliofem', name_it: 'Legamento Ileofemorale (a Y di Bertin)', name_la: 'Ligamentum iliofemorale', matchRe: /iliofemoral ligament\.?r$/i, color: '#EF4444', desc: 'Il legamento più forte del corpo umano: limita l’iperestensione dell’anca permettendo la stazione eretta con minimo dispendio muscolare.' },
-      { id: 'pubofem', name_it: 'Legamento Pubofemorale', name_la: 'Ligamentum pubofemorale', matchRe: /pubofemorale? ligament\.?r$/i, color: '#F59E0B', desc: 'Decorre antero-inferiormente: limita l’eccessiva abduzione e l’estensione dell’anca.' },
-      { id: 'ischiofem', name_it: 'Legamento Ischiofemorale', name_la: 'Ligamentum ischiofemorale', matchRe: /ischiofemoral ligament\.?r$/i, color: '#A855F7', desc: 'Rinforzo posteriore a spirale: limita l’intrarotazione e l’adduzione.' },
-      { id: 'acetab_labrum', name_it: 'Labbro Acetabolare', name_la: 'Labrum acetabuli', matchRe: /acetabular labrum\.?r$/i, color: '#38BDF8', desc: 'Fibrocartilagine periferica che aumenta la copertura della testa femorale creando un effetto sigillo a ventosa.' }
+      { id: 'salivary', name_it: 'Lingua & Ghiandole Salivari', name_en: 'Tongue & Salivary Glands', name_la: 'Lingua · Glandulae salivariae', matchRe: /^(tongue|parotid gland|submandibular gland|sublingual gland)/i, color: '#EC4899', desc_it: 'Parotide (dotto di Stenone), sottomandibolare (dotto di Wharton) e sottolinguale insieme alla lingua per masticazione e digestione iniziale.', desc_en: 'Parotid, submandibular, and sublingual glands together with the tongue initiating mastication and enzymatic digestion.' },
+      { id: 'oesophagus', name_it: 'Esofago', name_en: 'Esophagus', name_la: 'Oesophagus', matchRe: /^oesophagus$/i, color: '#F97316', desc_it: 'Condotto muscolare di ~25 cm che attraversa il mediastino posteriore e lo iato esofageo del diaframma (T10) fino al cardias gastrico.', desc_en: '25 cm muscular tube descending through the posterior mediastinum and esophageal hiatus (T10) to the gastric cardia.' },
+      { id: 'stomach', name_it: 'Stomaco & Mucosa Gastrica', name_en: 'Stomach & Gastric Mucosa', name_la: 'Gaster · Tunica mucosa', matchRe: /^(stomach|mucosa of stomach)$/i, color: '#EF4444', desc_it: 'Fondo, corpo e antro pilorico con pliche mucose interne visibili attivando "Apri Cavità".', desc_en: 'Fundus, body, and pyloric antrum with internal gastric rugae visible when "Open Cavity" is active.' },
+      { id: 'liver', name_it: 'Fegato & 8 Segmenti (I–VIII)', name_en: 'Liver & 8 Couinaud Segments (I–VIII)', name_la: 'Hepar · Segmenta hepatis I–VIII', matchRe: /^(liver|.*segment of liver.*)$/i, color: '#B45309', desc_it: 'La più grande ghiandola del corpo umano, suddivisa anatomicamente e chirurgicamente negli 8 segmenti funzionali di Couinaud.', desc_en: 'Largest visceral gland divided anatomically and surgically into 8 independent Couinaud functional segments.' },
+      { id: 'biliary', name_it: 'Cistifellea & Dotto Biliare', name_en: 'Gallbladder & Bile Duct', name_la: 'Vesica biliaris · Ductus choledochus', matchRe: /^(gallbladder|bile duct)$/i, color: '#10B981', desc_it: 'Serbatoio e concentrazione della bile; il coledoco sbocca nella papilla duodenale maggiore (di Vater) insieme al dotto di Wirsung.', desc_en: 'Stores and concentrates bile; the common bile duct drains into the major duodenal papilla alongside the main pancreatic duct.' },
+      { id: 'pancreas', name_it: 'Pancreas & Dotti Pancreatici', name_en: 'Pancreas & Pancreatic Ducts', name_la: 'Pancreas · Ductus pancreaticus', matchRe: /^(pancreas|pancreatic duct|accessory pancreatic duct)$/i, color: '#F59E0B', desc_it: 'Ghiandola retroperitoneale esocrina ed endocrina con dotto principale (Wirsung) e accessorio (Santorini) visibili aprendo la cavità.', desc_en: 'Retroperitoneal exocrine/endocrine gland containing the main (Wirsung) and accessory (Santorini) ducts.' },
+      { id: 'small_intestine', name_it: 'Duodeno & Digiuno', name_en: 'Duodenum & Jejunum', name_la: 'Duodenum · Jejunum', matchRe: /^(duodenum|jejunum)$/i, color: '#EAB308', desc_it: 'Il duodeno a C abbraccia la testa del pancreas ricevendo bile e succo pancreatico; il digiuno è sede del massimo assorbimento.', desc_en: 'C-shaped duodenum framing the pancreatic head and jejunum responsible for primary nutrient absorption.' },
+      { id: 'colon', name_it: 'Colon & Appendice Vermiforme', name_en: 'Colon & Vermiform Appendix', name_la: 'Colon · Appendix vermiformis', matchRe: /^(ascending colon|transverse colon|descending colon|sigmoid colon|vermiform appendix|.*taenia)$/i, color: '#8B5CF6', desc_it: 'Intestino crasso con tenie coliche, appendice vermiforme e cornice colica ascendente, trasversa, discendente e sigmoidea.', desc_en: 'Large intestine with taeniae coli, vermiform appendix, and ascending, transverse, descending, and sigmoid segments.' },
+      { id: 'peritoneum', name_it: 'Omenti & Mesocolon', name_en: 'Omenta & Mesocolon', name_la: 'Omentum majus/minus · Mesocolon', matchRe: /^(greater omentum|lesser omentum|mesocolon|meso-appendix)$/i, color: '#06B6D4', desc_it: 'Ripiegamenti peritoneali che sospendono, vascolarizzano e proteggono i visceri addominali.', desc_en: 'Peritoneal folds suspending, vascularizing, and protecting the abdominal viscera.' }
     ]
   },
-  elbow: {
-    id: 'elbow',
-    name_it: 'Gomito',
-    name_la: 'Articulatio cubiti',
-    type: 'Complesso Omero-Ulnare, Omero-Radiale, Radio-Ulnare',
-    summary: 'Unica capsula che racchiude tre articolazioni: consente flesso-estensione dell’avambraccio (troclea omero-ulnare) e prono-supinazione (capitello radiale e legamento anulare).',
-    boneNames: ['Humerus.r', 'Radius.r', 'Ulna.r'],
-    capsuleRe: /articular capsule of elbow joint\.?r$/i,
-    ligamentRe: /(annular ligament of radius|ulnar collateral ligament|radial collateral ligament)\.?r$/i,
-    muscleRe: /(biceps brachii|brachialis|triceps brachii).*\.?r$/i,
-    cameraOffset: [-0.24, 0.05, 0.28],
+
+  urinary: {
+    id: 'urinary',
+    name_it: 'Apparato Urinario & Reni',
+    name_en: 'Urinary System & Kidneys',
+    name_la: 'Systema urinarium',
+    type_it: 'Apparato Urinario · Studio d’Organo',
+    type_en: 'Urinary System · Organ Studio',
+    summary_it: 'Isola reni destro e sinistro, pelvi renali interne, ghiandole surrenali, ureteri, vescica urinaria e uretra. Usa "Apri Cavità" per vedere le pelvi renali all’interno del parenchima renale.',
+    summary_en: 'Isolate right and left kidneys, internal renal pelves, adrenal glands, ureters, urinary bladder, and urethra. Toggle "Open Cavity" to inspect the renal pelves inside both kidneys.',
+    requiredSystems: ['visceral'],
+    defaultOpenCavity: true,
+    explodeScale: 0.08,
+    cameraOffset: [0.0, 0.03, 0.56],
+    includeRe: /^(kidney\.[lr]|renal pelvis\.[lr]|suprarenal gland\.[lr]|ureter\.[lr]|urinary bladder|urethra)$/i,
+    cavityWallRe: /^kidney\.[lr]$/i,
+    cavityInnerRe: /^renal pelvis\.[lr]$/i,
     parts: [
-      { id: 'annular', name_it: 'Legamento Anulare del Radio', name_la: 'Ligamentum anulare radii', matchRe: /annular ligament of radius\.?r$/i, color: '#38BDF8', desc: 'Abbraccia a collare la testa del radio mantenendola nell’incisura radiale dell’ulna durante prono-supinazione (sublussazione nel "gomito della balia").' },
-      { id: 'ucl', name_it: 'Legamento Collaterale Ulnare (Mediale)', name_la: 'Ligamentum collaterale ulnare', matchRe: /ulnar collateral ligament\.?r$/i, color: '#EF4444', desc: 'Principale stabilizzatore in valgo del gomito (molto sollecitato negli sport di lancio).' },
-      { id: 'rcl', name_it: 'Legamento Collaterale Radiale (Laterale)', name_la: 'Ligamentum collaterale radiale', matchRe: /radial collateral ligament\.?r$/i, color: '#10B981', desc: 'Stabilizza il compartimento laterale fondendosi con il legamento anulare del radio.' }
+      { id: 'kidneys', name_it: 'Reni (Destro & Sinistro)', name_en: 'Kidneys (Right & Left)', name_la: 'Renes dexter et sinister', matchRe: /^kidney\.[lr]$/i, color: '#DC2626', desc_it: 'Organi retroperitoneali (T12–L3): il rene destro è posizionato leggermente più in basso per la presenza del fegato.', desc_en: 'Retroperitoneal bean-shaped organs (T12–L3); the right kidney sits slightly lower beneath the liver.' },
+      { id: 'renal_pelvis', name_it: 'Pelvi Renali (Dx & Sx)', name_en: 'Renal Pelves (Right & Left)', name_la: 'Pelvis renalis', matchRe: /^renal pelvis\.[lr]$/i, color: '#F59E0B', desc_it: 'Imbuto collettore del seno renale formato dalla confluenza dei calici maggiori che continua nell’uretere.', desc_en: 'Funnel-shaped collector in the renal sinus formed by major calyces tapering into the ureter.' },
+      { id: 'adrenals', name_it: 'Ghiandole Surrenali', name_en: 'Suprarenal (Adrenal) Glands', name_la: 'Glandulae suprarenales', matchRe: /^suprarenal gland\.[lr]$/i, color: '#EAB308', desc_it: 'Ghiandole endocrine appoggiate al polo supero-mediale dei reni (corticale steroidea e midollare catecolaminergica).', desc_en: 'Endocrine glands capping the superomedial pole of each kidney (steroid cortex and catecholamine medulla).' },
+      { id: 'ureters', name_it: 'Ureteri (Destro & Sinistro)', name_en: 'Ureters (Right & Left)', name_la: 'Ureteres', matchRe: /^ureter\.[lr]$/i, color: '#10B981', desc_it: 'Condotti retroperitoneali di ~25–30 cm con tre restringimenti fisiologici (giunto pielo-ureterale, incrocio iliaci, sbocco vescicale).', desc_en: '25–30 cm muscular ducts with three classic physiological constrictions (UPJ, iliac vessels, UVJ).' },
+      { id: 'bladder', name_it: 'Vescica Urinaria', name_en: 'Urinary Bladder', name_la: 'Vesica urinaria', matchRe: /^urinary bladder$/i, color: '#3B82F6', desc_it: 'Organo muscolare cavo sottoperitoneale retropubico con muscolo detrusore e trigono vescicale.', desc_en: 'Subperitoneal hollow muscular reservoir behind the pubic symphysis containing the detrusor muscle and trigone.' },
+      { id: 'urethra', name_it: 'Uretra', name_en: 'Urethra', name_la: 'Urethra', matchRe: /^urethra$/i, color: '#8B5CF6', desc_it: 'Canale terminale di svuotamento vescicale che attraversa prostata, diaframma urogenitale e corpo spongioso.', desc_en: 'Terminal excretory conduit traversing the prostate, urogenital diaphragm, and corpus spongiosum.' }
+    ]
+  },
+
+  genital: {
+    id: 'genital',
+    name_it: 'Apparato Genitale & Pelvi',
+    name_en: 'Genital System & Pelvis',
+    name_la: 'Systema genitale',
+    type_it: 'Apparato Genitale · Studio d’Organo',
+    type_en: 'Genital System · Organ Studio',
+    summary_it: 'Esplora testicoli, epididimi, dotti deferenti, vescicole seminali, prostata, dotti eiaculatori, corpi cavernosi, corpo spongioso e uretra con vista esplosa e apertura cavità.',
+    summary_en: 'Explore testes, epididymides, ductus deferens, seminal glands, prostate, ejaculatory ducts, corpora cavernosa, corpus spongiosum, and urethra with 3D explode and cavity cutaway.',
+    requiredSystems: ['visceral'],
+    defaultOpenCavity: false,
+    explodeScale: 0.06,
+    cameraOffset: [0.08, 0.02, 0.34],
+    includeRe: /^(testis\.[lr]|epididymis\.[lr]|ductus deferens\.[lr]|seminal gland\.[lr]|ejaculatory duct\.[lr]|prostate|corpus cavernosum of penis|corpus spongiosum of penis|glans penis|urethra)$/i,
+    cavityWallRe: /^(prostate|corpus cavernosum of penis|corpus spongiosum of penis)$/i,
+    cavityInnerRe: /(ejaculatory duct|urethra|ductus deferens)/i,
+    parts: [
+      { id: 'testes', name_it: 'Testicoli (Dx & Sx)', name_en: 'Testes (Right & Left)', name_la: 'Testes', matchRe: /^testis\.[lr]$/i, color: '#EC4899', desc_it: 'Gonadi pari deputate alla spermatogenesi (tubuli seminiferi) e alla secrezione endocrina di testosterone (cellule di Leydig).', desc_en: 'Paired gonads responsible for spermatogenesis and testosterone secretion.' },
+      { id: 'epididymis', name_it: 'Epididimi (Testa, Corpo, Coda)', name_en: 'Epididymides', name_la: 'Epididymis', matchRe: /^epididymis\.[lr]$/i, color: '#F97316', desc_it: 'Organo tubulare appoggiato al margine postero-superiore del testicolo dove gli spermatozoi maturano e acquisiscono motilità.', desc_en: 'Coiled duct along the posterosuperior testis where spermatozoa mature and gain motility.' },
+      { id: 'vas_deferens', name_it: 'Dotti Deferenti', name_en: 'Ductus Deferens', name_la: 'Ductus deferens', matchRe: /^ductus deferens\.[lr]$/i, color: '#10B981', desc_it: 'Risalgono nel funicolo spermatico attraverso il canale inguinale fino alla faccia posteriore della vescica formando l’ampolla deferenziale.', desc_en: 'Ascend through the inguinal canal inside the spermatic cord to the posterior bladder wall.' },
+      { id: 'seminal', name_it: 'Vescicole Seminali & Dotti Eiaculatori', name_en: 'Seminal Glands & Ejaculatory Ducts', name_la: 'Glandulae vesiculosae · Ductus ejaculatorii', matchRe: /^(seminal gland\.[lr]|ejaculatory duct\.[lr])$/i, color: '#F59E0B', desc_it: 'Producono la maggior parte del liquido seminale alcalino ricco di fruttosio; i dotti eiaculatori attraversano la prostata fino all’uretra.', desc_en: 'Produce fructose-rich seminal fluid; ejaculatory ducts traverse the prostate into the prostatic urethra.' },
+      { id: 'prostate', name_it: 'Prostata', name_en: 'Prostate Gland', name_la: 'Prostata', matchRe: /^prostate$/i, color: '#3B82F6', desc_it: 'Ghiandola fibromuscolare posta sotto il collo vescicale che circonda l’uretra prostatica (zone periferica, centrale e di transizione).', desc_en: 'Fibromuscular gland inferior to the bladder neck surrounding the prostatic urethra.' },
+      { id: 'erectile', name_it: 'Corpi Cavernosi, Spongioso & Glande', name_en: 'Corpora Cavernosa, Spongiosum & Glans', name_la: 'Corpus cavernosum · Corpus spongiosum · Glans', matchRe: /^(corpus cavernosum of penis|corpus spongiosum of penis|glans penis|urethra)$/i, color: '#8B5CF6', desc_it: 'Tessuti vascolari erettili percorsi ventralmente dall’uretra spongiosa fino al meato uretrale esterno sul glande.', desc_en: 'Vascular erectile tissues with the spongy urethra running ventrally to the external urethral meatus.' }
     ]
   }
 };
 
+// Backward-compatible export alias
+export const KEY_JOINTS = ORGAN_SYSTEMS;
+
 // ============================================================================
-// CONTROLLER UNIFICATO PER STUDIO ODONTOIATRIA & STUDIO ARTICOLAZIONI CHIAVE
+// CONTROLLER UNIFICATO PER STUDIO ODONTOIATRIA & STUDIO APPARATI/ORGANI
 // ============================================================================
 export class SpecialStudiosController {
   constructor(deps) {
@@ -151,26 +218,27 @@ export class SpecialStudiosController {
     this.ensureSystemLoaded = deps.ensureSystemLoaded;
     this.exitSkullStudio = deps.exitSkullStudio;
 
-    this.mode = null; // null | 'dental' | 'joints'
+    this.mode = null; // null | 'dental' | 'joints' (internal key 'joints' powers Studio Apparati!)
 
     // Dental state
-    this.dentalTab = 'teeth'; // 'teeth' | 'tmj'
+    this.dentalTab = 'teeth';
     this.selectedToothFdi = null;
     this.selectedTmjId = null;
     this.showTrigeminal = false;
     this.showDentalMuscles = false;
     this.showDentalArteries = false;
     this.showDentalVeins = false;
-    this.mouthOpenAmount = 0; // 0..1
+    this.mouthOpenAmount = 0;
 
-    // Joints state
-    this.currentJointId = 'knee';
-    this.selectedJointPartId = null;
-    this.hideCapsule = true;
-    this.showJointMuscles = false;
-    this.showJointArteries = false;
-    this.showJointVeins = false;
-    this.showJointNerves = false;
+    // Organ Systems Studio state
+    this.currentOrganId = 'heart';
+    this.selectedOrganPartId = null;
+    this.openCavity = true;
+    this.organExplodeAmount = 0; // 0..1
+    this.showOrganArteries = false;
+    this.showOrganVeins = false;
+    this.showOrganNerves = false;
+    this.showOrganSkeleton = false;
 
     // Runtime caches
     this.toothByFdi = new Map(FDI_TEETH.map(t => [t.fdi, t]));
@@ -187,15 +255,14 @@ export class SpecialStudiosController {
     this.dentalArteryMeshes = new Set();
     this.dentalVeinMeshes = new Set();
 
-    this.jointBoneMeshes = new Set();
-    this.jointCapsuleMeshes = new Set();
-    this.jointLigamentMeshes = new Set();
-    this.jointMuscleMeshes = new Set();
-    this.jointArteryMeshes = new Set();
-    this.jointVeinMeshes = new Set();
-    this.jointNerveMeshes = new Set();
+    // Organ Studio meshes & explosion directions
+    this.organMeshes = new Set();
+    this.organExplodeDirs = new Map();
+    this.organArteryMeshes = new Set();
+    this.organVeinMeshes = new Set();
+    this.organNerveMeshes = new Set();
+    this.organSkeletonMeshes = new Set();
 
-    // Selezione & dissezione strutture extra (Muscoli / Arterie / Vene / Nervi) in Odonto & Articolazioni
     this.selectedExtraMesh = null;
     this.selectedExtraOrigMat = null;
     this.hiddenExtraMeshes = new Set();
@@ -233,8 +300,8 @@ export class SpecialStudiosController {
     this.selectedExtraOrigMat = mesh.material;
     const hlMat = mesh.material.clone();
     if (hlMat.emissive) {
-      hlMat.emissive.setHex(0xFFB703);
-      hlMat.emissiveIntensity = 0.55;
+      hlMat.emissive.setHex(0x0066FF);
+      hlMat.emissiveIntensity = 0.45;
     }
     mesh.material = hlMat;
 
@@ -243,7 +310,7 @@ export class SpecialStudiosController {
     this.showToast(displayName);
     this.wakeRenderLoop(25);
     if (this.mode === 'dental') this.renderDentalPanel();
-    else if (this.mode === 'joints') this.renderJointsPanel();
+    else if (this.mode === 'joints') this.renderOrgansPanel();
   }
 
   _renderExtraDetailInto(detailEl) {
@@ -252,7 +319,7 @@ export class SpecialStudiosController {
     const struct = this.state.meshToStructure?.get(mesh);
     const meta = struct?.meta || {};
     const rawName = (mesh.userData?.canonicalName || mesh.name || '').replace(/_/g, ' ');
-    const sysKey = struct?.system || mesh.userData?.system || 'muscular';
+    const sysKey = struct?.system || mesh.userData?.system || 'visceral';
     const title = getLocalizedStructName(struct || { name_en: rawName }, rawName);
     const latin = meta.name_la || '';
     const catLabel = getLocalizedCategoryLabel(sysKey, rawName);
@@ -260,14 +327,14 @@ export class SpecialStudiosController {
     const desc = (!isEn && meta.description)
       ? meta.description.split('\n').filter(Boolean).slice(0, 2).join(' ')
       : (isEn
-          ? `${title}${latin ? ` (${latin})` : ''} — ${catLabel} in this anatomical region. Use the controls below to hide it and inspect deeper layers.`
+          ? `${title}${latin ? ` (${latin})` : ''} — ${catLabel} in this anatomical studio. Use the controls below to hide it and inspect deeper structures.`
           : `${title}${latin ? ` (${latin})` : ''} — ${catLabel} del distretto selezionato. Usa i comandi qui sotto per nasconderlo e studiare i piani profondi.`);
 
     const hiddenCount = this.hiddenExtraMeshes.size;
     detailEl.innerHTML = `
       <div class="skull-detail-head">
         <div>
-          <span class="skull-detail-kicker" style="color:#F59E0B;">${catLabel}</span>
+          <span class="skull-detail-kicker">${catLabel}</span>
           <h3 class="skull-detail-title">${title}</h3>
           ${latin ? `<div class="skull-detail-latin">${latin}</div>` : ''}
         </div>
@@ -291,7 +358,7 @@ export class SpecialStudiosController {
     detailEl.querySelector('#extra-clear-sel')?.addEventListener('click', () => {
       this._clearExtraSelection();
       if (this.mode === 'dental') this.renderDentalPanel();
-      else if (this.mode === 'joints') this.renderJointsPanel();
+      else if (this.mode === 'joints') this.renderOrgansPanel();
     });
 
     detailEl.querySelector('#btn-extra-hide')?.addEventListener('click', () => {
@@ -300,7 +367,7 @@ export class SpecialStudiosController {
       this.syncSceneVisibility();
       this.showToast(`${tApp('extra_hidden_toast')} ${title}`);
       if (this.mode === 'dental') this.renderDentalPanel();
-      else if (this.mode === 'joints') this.renderJointsPanel();
+      else if (this.mode === 'joints') this.renderOrgansPanel();
     });
 
     detailEl.querySelector('#btn-extra-restore')?.addEventListener('click', () => {
@@ -308,7 +375,7 @@ export class SpecialStudiosController {
       this.syncSceneVisibility();
       this.showToast(tApp('extra_restored_toast'));
       if (this.mode === 'dental') this.renderDentalPanel();
-      else if (this.mode === 'joints') this.renderJointsPanel();
+      else if (this.mode === 'joints') this.renderOrgansPanel();
     });
 
     return true;
@@ -366,14 +433,22 @@ export class SpecialStudiosController {
       : 'Studio Odontoiatria & ATM attivo — clicca un dente o l’odontogramma FDI');
   }
 
-  async enterJoints(jointId = null) {
-    if (jointId) this.currentJointId = jointId;
-    if (this.mode === 'dental') this._restoreAllMeshes();
+  async enterOrgans(organId = null) {
+    if (organId && ORGAN_SYSTEMS[organId]) {
+      this.currentOrganId = organId;
+    } else if (!ORGAN_SYSTEMS[this.currentOrganId]) {
+      this.currentOrganId = 'heart';
+    }
+
+    if (this.mode === 'dental' || this.mode === 'joints') this._restoreAllMeshes();
     this.exitSkullStudio();
     this.deselectObject(true);
 
-    this.mode = 'joints';
-    this.selectedJointPartId = null;
+    const def = ORGAN_SYSTEMS[this.currentOrganId];
+    this.mode = 'joints'; // keeps existing .joints-mode / .joints-only-ui visibility hooks!
+    this.selectedOrganPartId = null;
+    this.openCavity = !!def.defaultOpenCavity;
+    this.organExplodeAmount = 0;
 
     const regBanner = document.getElementById('region-isolation-banner');
     if (regBanner) regBanner.style.display = 'none';
@@ -382,29 +457,45 @@ export class SpecialStudiosController {
     document.body.classList.add('joints-mode');
     this._syncTopModeButtons('joints');
 
-    if (this.showJointMuscles) await this.ensureSystemLoaded('muscular');
-    if (this.showJointArteries || this.showJointVeins) await this.ensureSystemLoaded('cardiovascular');
-    if (this.showJointNerves) await this.ensureSystemLoaded('nervous');
+    // Ensure required 3D systems are loaded (visceral / cardiovascular)
+    for (const sysKey of (def.requiredSystems || ['visceral'])) {
+      await this.ensureSystemLoaded(sysKey);
+    }
+    if (this.showOrganArteries || this.showOrganVeins) await this.ensureSystemLoaded('cardiovascular');
+    if (this.showOrganNerves) await this.ensureSystemLoaded('nervous');
 
-    this._indexCurrentJointMeshes();
+    const slider = document.getElementById('organ-explode-slider');
+    const valEl = document.getElementById('organ-explode-val');
+    if (slider) slider.value = '0';
+    if (valEl) valEl.textContent = '0%';
+
+    this._indexCurrentOrganMeshes();
     this._syncExtraLayerButtons();
-    this._applyJointVisuals();
+    this._applyOrganVisuals();
     this.syncSceneVisibility();
-    this.renderJointsPanel();
-    this._frameCurrentJoint();
-    const jLabelEn = { knee: 'Knee Joint', shoulder: 'Shoulder', hip: 'Hip', elbow: 'Elbow' };
-    this.showToast(getAppLang() === 'en'
-      ? `Joint Studio: ${jLabelEn[this.currentJointId] || this.currentJointId}`
-      : `Studio Articolazione: ${KEY_JOINTS[this.currentJointId].name_it}`);
+    this.renderOrgansPanel();
+    this._frameCurrentOrgan();
+
+    const isEn = getAppLang() === 'en';
+    this.showToast(isEn
+      ? `Organ Studio: ${def.name_en}`
+      : `Studio Apparati: ${def.name_it}`);
+  }
+
+  // Alias for backward compatibility with older links (?mode=joints)
+  async enterJoints(id = null) {
+    const mapped = ORGAN_SYSTEMS[id] ? id : 'heart';
+    return this.enterOrgans(mapped);
   }
 
   exit() {
     if (!this.mode) return;
     this.mode = null;
     this.mouthOpenAmount = 0;
+    this.organExplodeAmount = 0;
     this.selectedToothFdi = null;
     this.selectedTmjId = null;
-    this.selectedJointPartId = null;
+    this.selectedOrganPartId = null;
 
     this._restoreAllMeshes();
     document.body.classList.remove('dental-mode', 'joints-mode');
@@ -434,12 +525,14 @@ export class SpecialStudiosController {
     document.getElementById('btn-dental-arteries')?.classList.toggle('active', this.showDentalArteries);
     document.getElementById('btn-dental-veins')?.classList.toggle('active', this.showDentalVeins);
     document.getElementById('btn-dental-nerves')?.classList.toggle('active', this.showTrigeminal);
-    document.getElementById('btn-joint-arteries')?.classList.toggle('active', this.showJointArteries);
-    document.getElementById('btn-joint-veins')?.classList.toggle('active', this.showJointVeins);
-    document.getElementById('btn-joint-nerves')?.classList.toggle('active', this.showJointNerves);
+
+    document.getElementById('btn-joint-capsule')?.classList.toggle('active', this.openCavity);
+    document.getElementById('btn-joint-muscles')?.classList.toggle('active', this.showOrganSkeleton);
+    document.getElementById('btn-joint-arteries')?.classList.toggle('active', this.showOrganArteries);
+    document.getElementById('btn-joint-veins')?.classList.toggle('active', this.showOrganVeins);
+    document.getElementById('btn-joint-nerves')?.classList.toggle('active', this.showOrganNerves);
   }
 
-  // --- VISIBILITY HOOK FOR MASTER syncSceneVisibility ---
   isMeshVisible(mesh) {
     if (this.hiddenExtraMeshes.has(mesh)) return false;
     if (this.mode === 'dental') {
@@ -450,13 +543,11 @@ export class SpecialStudiosController {
       return this.dentalMeshes.has(mesh);
     }
     if (this.mode === 'joints') {
-      if (this.jointBoneMeshes.has(mesh)) return true;
-      if (this.jointLigamentMeshes.has(mesh)) return true;
-      if (this.jointCapsuleMeshes.has(mesh)) return !this.hideCapsule;
-      if (this.jointMuscleMeshes.has(mesh)) return this.showJointMuscles;
-      if (this.jointArteryMeshes.has(mesh)) return this.showJointArteries;
-      if (this.jointVeinMeshes.has(mesh)) return this.showJointVeins;
-      if (this.jointNerveMeshes.has(mesh)) return this.showJointNerves;
+      if (this.organMeshes.has(mesh)) return true;
+      if (this.organSkeletonMeshes.has(mesh)) return this.showOrganSkeleton;
+      if (this.organArteryMeshes.has(mesh)) return this.showOrganArteries;
+      if (this.organVeinMeshes.has(mesh)) return this.showOrganVeins;
+      if (this.organNerveMeshes.has(mesh)) return this.showOrganNerves;
       return false;
     }
     return false;
@@ -464,7 +555,7 @@ export class SpecialStudiosController {
 
   handleMeshClick(mesh) {
     if (!mesh) return false;
-    const raw = mesh.userData?.canonicalName || mesh.name || '';
+    const raw = (mesh.userData?.canonicalName || mesh.name || '').replace(/_/g, ' ');
     const norm = normKey(raw);
 
     if (this.mode === 'dental') {
@@ -475,14 +566,13 @@ export class SpecialStudiosController {
         this.selectTooth(fdi, false);
         return true;
       }
-      const tmj = TMJ_STRUCTURES.find(t => t.matchRe.test(raw.replace(/_/g, ' ')));
+      const tmj = TMJ_STRUCTURES.find(t => t.matchRe.test(raw));
       if (tmj) {
         this._clearExtraSelection();
         this.dentalTab = 'tmj';
         this.selectTmjStructure(tmj.id, false);
         return true;
       }
-      // Qualsiasi muscolo, arteria, vena, nervo o osso cliccato in Odonto apre subito la scheda nome + Wikipedia + Nascondi!
       if (this.dentalMuscleMeshes.has(mesh) || this.dentalArteryMeshes.has(mesh) || this.dentalVeinMeshes.has(mesh) || this.dentalNerveMeshes.has(mesh) || this.dentalMeshes.has(mesh)) {
         this.selectedToothFdi = null;
         this.selectedTmjId = null;
@@ -490,15 +580,20 @@ export class SpecialStudiosController {
         return true;
       }
     } else if (this.mode === 'joints') {
-      const def = KEY_JOINTS[this.currentJointId];
-      const part = def.parts.find(p => p.matchRe.test(raw.replace(/_/g, ' ')));
-      if (part) {
-        this._clearExtraSelection();
-        this.selectJointPart(part.id);
+      const def = ORGAN_SYSTEMS[this.currentOrganId];
+      if (def && this.organMeshes.has(mesh)) {
+        const part = def.parts.find(p => p.matchRe.test(raw));
+        if (part) {
+          this._clearExtraSelection();
+          this.selectOrganPart(part.id);
+          return true;
+        }
+        this.selectedOrganPartId = null;
+        this._selectExtraMesh(mesh);
         return true;
       }
-      if (this.jointMuscleMeshes.has(mesh) || this.jointArteryMeshes.has(mesh) || this.jointVeinMeshes.has(mesh) || this.jointNerveMeshes.has(mesh) || this.jointBoneMeshes.has(mesh) || this.jointCapsuleMeshes.has(mesh)) {
-        this.selectedJointPartId = null;
+      if (this.organSkeletonMeshes.has(mesh) || this.organArteryMeshes.has(mesh) || this.organVeinMeshes.has(mesh) || this.organNerveMeshes.has(mesh)) {
+        this.selectedOrganPartId = null;
         this._selectExtraMesh(mesh);
         return true;
       }
@@ -546,25 +641,17 @@ export class SpecialStudiosController {
           this.dentalMeshes.add(node);
           if (!this.origPositions.has(node)) this.origPositions.set(node, node.position.clone());
         }
-      } else if (sys === 'nervous' && trigemRe.test(raw) && !/nucleus/i.test(raw)) {
+      } else if (sys === 'nervous' && trigemRe.test(raw)) {
         this.dentalNerveMeshes.add(node);
-      } else if ((sys === 'muscular' || sys === 'cardiovascular' || sys === 'nervous') && !ud.isFascia && !ud.isOriginInsertion && !ud.isLymphatic) {
+      } else if (!ud.isFascia && !ud.isOriginInsertion && !ud.isLymphatic && (sys === 'muscular' || sys === 'cardiovascular')) {
         node.updateWorldMatrix(true, false);
         if (!node.geometry.boundingBox) node.geometry.computeBoundingBox();
         tmpBox.copy(node.geometry.boundingBox).applyMatrix4(node.matrixWorld);
         tmpBox.getCenter(tmpCenter);
-        const inOralZone = (tmpCenter.y >= 1.45 && tmpCenter.y <= 1.63 && Math.abs(tmpCenter.x) <= 0.135 && tmpCenter.z >= -0.05 && tmpCenter.z <= 0.14);
-        if (!inOralZone) return;
-        if (sys === 'muscular') {
-          // Solo muscoli masticatori, sovraioidei e oro-facciali (esclude collo/torace che sporcano le arcate)
-          if (!/(sternocleidomastoid|trapezius|platysma|scalene|splenius|omohyoid|sternohyoid|sternothyroid|thyrohyoid|longus colli|longus capitis|levator scapulae|semispinalis|rectus capitis|obliquus capitis|pectoralis|frontalis|occipitofrontalis|orbicularis oculi|procerus|corrugator)/i.test(raw)) {
-            this.dentalMuscleMeshes.add(node);
-          }
-        } else if (sys === 'cardiovascular') {
-          if (veinRe.test(raw)) this.dentalVeinMeshes.add(node);
+        if (tmpCenter.y >= 1.44 && tmpCenter.y <= 1.72 && Math.abs(tmpCenter.x) <= 0.14 && tmpCenter.z >= -0.10) {
+          if (sys === 'muscular') this.dentalMuscleMeshes.add(node);
+          else if (veinRe.test(raw)) this.dentalVeinMeshes.add(node);
           else this.dentalArteryMeshes.add(node);
-        } else if (sys === 'nervous' && !/(nucleus|brain|cerebr|cerebell|cortex|gyrus|sulcus|ventricle|thalamus|hippocampus|amygdala|pons|medulla oblongata|eyeball|cornea|sclera|lens|iris|retina|vitreous|choroid|dura mater)/i.test(raw)) {
-          this.dentalNerveMeshes.add(node);
         }
       }
     });
@@ -572,11 +659,9 @@ export class SpecialStudiosController {
 
   _applyDentalVisuals() {
     if (this.mode !== 'dental') return;
-
     const selectedTooth = this.selectedToothFdi ? this.toothByFdi.get(this.selectedToothFdi) : null;
     const selectedToothNorm = selectedTooth ? normKey(selectedTooth.mesh) : null;
     const selectedTmj = this.selectedTmjId ? TMJ_STRUCTURES.find(t => t.id === this.selectedTmjId) : null;
-    const ghostBones = this.showTrigeminal || this.selectedTmjId === 'tmj_nerves';
 
     this.dentalMeshes.forEach(mesh => {
       const mat = this._getStudioMat(mesh);
@@ -584,13 +669,12 @@ export class SpecialStudiosController {
       const raw = (mesh.userData?.canonicalName || mesh.name || '').replace(/_/g, ' ');
       const norm = normKey(raw);
 
-      // Mouth opening offset (mandible + lower teeth translate gently downward/anteriorly)
       const orig = this.origPositions.get(mesh);
       if (orig) {
+        mesh.position.copy(orig);
         if (this.dentalLowerMeshes.has(mesh) && this.mouthOpenAmount > 0.001) {
-          mesh.position.set(orig.x, orig.y - this.mouthOpenAmount * 0.032, orig.z + this.mouthOpenAmount * 0.008);
-        } else {
-          mesh.position.copy(orig);
+          mesh.position.y -= this.mouthOpenAmount * 0.028;
+          mesh.position.z -= this.mouthOpenAmount * 0.008;
         }
         mesh.updateMatrix();
         mesh.updateMatrixWorld(true);
@@ -605,28 +689,24 @@ export class SpecialStudiosController {
 
       if (selectedToothNorm) {
         if (norm === selectedToothNorm) {
-          col = 0xF59E0B;
-          emissive = 0xF59E0B;
-          emissiveInt = 0.45;
+          col = 0x0066FF;
+          emissive = 0x0066FF;
+          emissiveInt = 0.38;
           opacity = 1.0;
-        } else if (isTooth) {
-          opacity = 0.72;
         } else {
-          opacity = ghostBones ? 0.16 : 0.35;
+          opacity = isTooth ? 0.55 : 0.20;
         }
       } else if (selectedTmj) {
         if (!selectedTmj.isNerve && selectedTmj.matchRe.test(raw)) {
-          col = 0x38BDF8;
-          emissive = 0x38BDF8;
-          emissiveInt = 0.42;
+          col = 0x0066FF;
+          emissive = 0x0066FF;
+          emissiveInt = 0.38;
           opacity = 1.0;
-        } else if (selectedTmj.isNerve) {
-          opacity = isTooth ? 0.45 : 0.16;
         } else {
-          opacity = isTmjLig ? 0.65 : 0.22;
+          opacity = 0.24;
         }
-      } else if (ghostBones && this.dentalBoneGhostMeshes.has(mesh)) {
-        opacity = 0.18;
+      } else if (this.dentalBoneGhostMeshes.has(mesh)) {
+        opacity = this.showTrigeminal ? 0.30 : 0.88;
       }
 
       mat.color.setHex(col);
@@ -643,10 +723,10 @@ export class SpecialStudiosController {
     this.dentalNerveMeshes.forEach(mesh => {
       const mat = this._getStudioMat(mesh);
       mesh.material = mat;
-      mat.color.setHex(0xFACC15);
+      mat.color.setHex(0xF59E0B);
       if (mat.emissive) {
-        mat.emissive.setHex(0xF59E0B);
-        mat.emissiveIntensity = 0.48;
+        mat.emissive.setHex(0xD97706);
+        mat.emissiveIntensity = 0.35;
       }
       mat.transparent = false;
       mat.opacity = 1.0;
@@ -657,58 +737,76 @@ export class SpecialStudiosController {
     this.wakeRenderLoop(25);
   }
 
-  selectTooth(fdi, frame = true) {
+  selectTooth(fdi, focusCamera = true) {
     window.__vesalioTrackSelection?.();
-    this.selectedToothFdi = fdi;
     this.selectedTmjId = null;
+    this.selectedToothFdi = this.selectedToothFdi === fdi ? null : fdi;
     this._applyDentalVisuals();
-    this.syncSceneVisibility();
     this.renderDentalPanel();
-    const t = this.toothByFdi.get(fdi);
-    if (frame && t) {
-      const side = t.quad === 1 || t.quad === 4 ? -0.14 : 0.14;
-      const target = new THREE.Vector3(0, 1.545, 0.065);
-      this.animateCameraTo(target, 0.24, target.clone().add(new THREE.Vector3(side, 0.02, 0.22)));
-    }
-    if (t) {
-      const disp = getAppLang() === 'en' ? (t.mesh || '').replace(/\.r$/i, ' (R)').replace(/\.l$/i, ' (L)') : t.name_it;
-      this.showToast(getAppLang() === 'en' ? `Tooth ${t.fdi} · ${disp}` : `Dente ${t.fdi} · ${t.name_it}`);
+
+    if (focusCamera && this.selectedToothFdi) {
+      const t = this.toothByFdi.get(this.selectedToothFdi);
+      const tNorm = normKey(t.mesh);
+      for (const m of this.dentalMeshes) {
+        if (normKey(m.userData?.canonicalName || m.name) === tNorm) {
+          this._focusMesh(m, 0.14);
+          break;
+        }
+      }
     }
   }
 
-  async selectTmjStructure(id, frame = true) {
-    const item = TMJ_STRUCTURES.find(t => t.id === id);
-    if (!item) return;
+  selectTmjStructure(id, focusCamera = true) {
     window.__vesalioTrackSelection?.();
-    if (item.isNerve) {
-      await this.ensureSystemLoaded('nervous');
-      this._indexDentalMeshes();
-      this.showTrigeminal = true;
-    }
-    this.selectedTmjId = id;
     this.selectedToothFdi = null;
+    this.selectedTmjId = this.selectedTmjId === id ? null : id;
+    const item = TMJ_STRUCTURES.find(t => t.id === this.selectedTmjId);
+    if (item?.isNerve) {
+      this.ensureSystemLoaded('nervous').then(() => {
+        this._indexDentalMeshes();
+        this.showTrigeminal = true;
+        this._applyDentalVisuals();
+        this.syncSceneVisibility();
+        this.renderDentalPanel();
+      });
+    }
     this._applyDentalVisuals();
     this.syncSceneVisibility();
     this.renderDentalPanel();
-    if (frame) {
-      this._frameDental(item.isNerve ? 'lateral' : 'tmj');
-    }
-    this.showToast(item.name_it);
+    if (focusCamera) this._frameDental('tmj');
+  }
+
+  _focusMesh(mesh, dist = 0.18) {
+    mesh.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(mesh);
+    const c = box.getCenter(new THREE.Vector3());
+    const dir = new THREE.Vector3(0.18, 0.06, 1.0).normalize();
+    this.animateCameraTo(c, dist, c.clone().addScaledVector(dir, dist));
   }
 
   _frameDental(view = 'front') {
-    const c = new THREE.Vector3(0, 1.55, 0.045);
-    let off;
-    if (view === 'tmj') off = new THREE.Vector3(0.24, 0.03, 0.08);
-    else if (view === 'lateral') off = new THREE.Vector3(0.26, 0.01, 0.14);
-    else off = new THREE.Vector3(0.06, 0.02, 0.28);
-    this.animateCameraTo(c, off.length(), c.clone().add(off));
+    const box = new THREE.Box3();
+    let has = false;
+    this.dentalMeshes.forEach(m => {
+      if (this.toothNormToFdi.has(normKey(m.userData?.canonicalName || m.name))) {
+        m.updateMatrixWorld(true);
+        if (!has) { box.setFromObject(m); has = true; }
+        else box.union(new THREE.Box3().setFromObject(m));
+      }
+    });
+    const center = has ? box.getCenter(new THREE.Vector3()) : new THREE.Vector3(0, 1.54, 0.06);
+    if (view === 'tmj') {
+      const target = center.clone().add(new THREE.Vector3(-0.04, 0.03, -0.05));
+      this.animateCameraTo(target, 0.24, target.clone().add(new THREE.Vector3(-0.22, 0.03, 0.08)));
+    } else {
+      this.animateCameraTo(center, 0.22, center.clone().add(new THREE.Vector3(0.05, 0.01, 0.22)));
+    }
   }
 
   renderDentalPanel() {
     const panel = document.getElementById('dental-studio-panel');
     if (!panel) return;
-
+    const isEn = getAppLang() === 'en';
     panel.querySelectorAll('.dental-tab-btn').forEach(b => {
       b.classList.toggle('active', b.getAttribute('data-dental-tab') === this.dentalTab);
     });
@@ -718,92 +816,77 @@ export class SpecialStudiosController {
     const bodyEl = document.getElementById('dental-body-container');
     if (!detailEl || !bodyEl) return;
 
-    // Detail Card
-    const isEn = getAppLang() === 'en';
-    const toothDisplayName = (t) => isEn
-      ? (t.mesh || '').replace(/\.r$/i, ' (R)').replace(/\.l$/i, ' (L)')
+    const selTooth = this.selectedToothFdi ? this.toothByFdi.get(this.selectedToothFdi) : null;
+    const selTmj = this.selectedTmjId ? TMJ_STRUCTURES.find(t => t.id === this.selectedTmjId) : null;
+    const hiddenCount = this.hiddenExtraMeshes.size;
+
+    const getToothTitle = (t) => isEn
+      ? t.mesh.replace(/\.r$/i, ' (Right)').replace(/\.l$/i, ' (Left)')
       : t.name_it;
-    const tmjEnTitle = {
-      tmj_disc: 'TMJ Articular Disc', tmj_capsule: 'TMJ Articular Capsule',
-      tmj_lat_lig: 'Lateral Temporomandibular Ligament', tmj_spheno: 'Sphenomandibular Ligament',
-      tmj_stylo: 'Stylomandibular Ligament', tmj_mandible: 'Mandible (Condyle & Canal)',
-      tmj_nerves: 'Trigeminal V2/V3 & Inferior Alveolar Nerve'
-    };
 
     if (this.selectedExtraMesh && this._renderExtraDetailInto(detailEl)) {
-      // Scheda struttura extra (muscolo/arteria/vena/nervo) già renderizzata
-    } else if (this.selectedToothFdi) {
-      const t = this.toothByFdi.get(this.selectedToothFdi);
+      // Extra structure detail rendered
+    } else if (selTooth) {
+      const tTitle = getToothTitle(selTooth);
       detailEl.innerHTML = `
         <div class="skull-detail-head">
           <div>
-            <span class="skull-detail-kicker">${isEn ? `FDI Code ${t.fdi} · Quadrant ${t.quad}` : `Codice FDI ${t.fdi} · Quadrante ${t.quad}`}</span>
-            <h3 class="skull-detail-title">${toothDisplayName(t)}</h3>
-            <div class="skull-detail-latin">${t.name_la}</div>
+            <span class="skull-detail-kicker">${isEn ? `FDI Tooth ${selTooth.fdi} · Quadrant ${selTooth.quad}` : `Dente FDI ${selTooth.fdi} · Quadrante ${selTooth.quad}`}</span>
+            <h3 class="skull-detail-title">${tTitle}</h3>
+            <div class="skull-detail-latin">${selTooth.name_la}</div>
           </div>
           <button class="bento-close-btn small" id="dental-clear-sel"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
-        ${isEn
-          ? `<div class="dental-meta-list">
-              <div><strong>Arch:</strong> ${t.arch === 'upper' ? 'Maxillary (Upper)' : 'Mandibular (Lower)'} · Quadrant ${t.quad}</div>
-              <div><strong>Innervation:</strong> ${t.arch === 'upper' ? 'Maxillary nerve branches (CN V2)' : 'Inferior alveolar nerve (CN V3)'}</div>
-            </div>`
-          : `<div class="dental-meta-list">
-              <div><strong>Radici:</strong> ${t.roots}</div>
-              <div><strong>Innervazione:</strong> ${t.nerve}</div>
-              <div><strong>Nota clinica:</strong> ${t.clinical}</div>
-            </div>`}
+        <div class="dental-meta-list">
+          ${!isEn ? `<div><strong>Radici:</strong> ${selTooth.roots}</div>` : `<div><strong>Arch:</strong> ${selTooth.arch === 'upper' ? 'Maxillary (V2)' : 'Mandibular (V3)'}</div>`}
+          <div><strong>${isEn ? 'Innervation:' : 'Innervazione:'}</strong> ${isEn ? (selTooth.arch === 'upper' ? 'Superior Alveolar Nerves (Maxillary Nerve V2)' : 'Inferior Alveolar Nerve (Mandibular Nerve V3)') : selTooth.nerve}</div>
+          ${!isEn ? `<div><strong>Clinica:</strong> ${selTooth.clinical}</div>` : ''}
+        </div>
         <div class="wiki-source-card compact" id="dental-wiki-box"></div>
       `;
       renderWikipediaBox(detailEl.querySelector('#dental-wiki-box'), {
-        nameIt: t.name_it.replace(/\s+(Dx|Sx)$/i, ''),
-        nameLa: t.name_la,
-        nameEn: (t.mesh || '').replace(/\.[lr]$/i, ''),
-        contextHint: isEn ? 'tooth dental anatomy' : 'dente odontoiatria anatomia'
+        nameIt: selTooth.name_it.replace(/\s+(Dx|Sx)$/i, ''),
+        nameLa: selTooth.name_la,
+        nameEn: selTooth.mesh.replace(/\.[lr]$/i, ''),
+        contextHint: isEn ? 'human tooth anatomy' : 'dente anatomia'
       });
       detailEl.querySelector('#dental-clear-sel')?.addEventListener('click', () => {
         this.selectedToothFdi = null;
         this._applyDentalVisuals();
         this.renderDentalPanel();
       });
-    } else if (this.selectedTmjId) {
-      const item = TMJ_STRUCTURES.find(t => t.id === this.selectedTmjId);
-      const itemTitle = isEn ? (tmjEnTitle[item.id] || item.name_la) : item.name_it;
-      const itemDesc = isEn
-        ? `${itemTitle} (${item.name_la}) — key anatomical component of the temporomandibular joint and trigeminal masticatory apparatus.`
-        : item.role;
+    } else if (selTmj) {
+      const tmjTitle = isEn ? selTmj.name_la : selTmj.name_it;
       detailEl.innerHTML = `
         <div class="skull-detail-head">
           <div>
-            <span class="skull-detail-kicker">${isEn ? 'Temporomandibular Joint (TMJ)' : 'Articolazione Temporo-Mandibolare'}</span>
-            <h3 class="skull-detail-title">${itemTitle}</h3>
-            <div class="skull-detail-latin">${item.name_la}</div>
+            <span class="skull-detail-kicker">${isEn ? 'TMJ & Gnathology' : 'ATM &amp; Gnatologia'}</span>
+            <h3 class="skull-detail-title">${tmjTitle}</h3>
+            <div class="skull-detail-latin">${selTmj.name_la}</div>
           </div>
           <button class="bento-close-btn small" id="dental-clear-sel"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
-        <p class="skull-detail-desc">${itemDesc}</p>
+        <p class="skull-detail-desc">${isEn ? `${selTmj.name_la} — key anatomical component of the temporomandibular joint & trigeminal complex.` : selTmj.role}</p>
         <div class="wiki-source-card compact" id="dental-wiki-box"></div>
       `;
       renderWikipediaBox(detailEl.querySelector('#dental-wiki-box'), {
-        nameIt: item.name_it,
-        nameLa: item.name_la,
-        nameEn: itemTitle,
-        contextHint: isEn ? 'temporomandibular joint anatomy' : 'temporomandibolare anatomia'
+        nameIt: selTmj.name_it,
+        nameLa: selTmj.name_la,
+        nameEn: selTmj.name_la,
+        contextHint: isEn ? 'temporomandibular joint' : 'articolazione temporomandibolare'
       });
       detailEl.querySelector('#dental-clear-sel')?.addEventListener('click', () => {
         this.selectedTmjId = null;
         this._applyDentalVisuals();
-        this.syncSceneVisibility();
         this.renderDentalPanel();
       });
     } else {
-      const hiddenCount = this.hiddenExtraMeshes.size;
       detailEl.innerHTML = `
-        <div class="skull-welcome-title">${isEn ? 'FDI Odontogram &amp; Trigeminal' : 'Odontogramma FDI &amp; Trigemino'}</div>
+        <div class="skull-welcome-title">${isEn ? 'Dentistry, FDI Arches & TMJ' : 'Odontoiatria, Arcate FDI &amp; ATM'}</div>
         <p class="skull-detail-desc">
           ${isEn
-            ? 'Select any <strong>tooth on the FDI odontogram</strong> (or click directly on any tooth, muscle, vessel, or nerve in 3D) to inspect roots, innervation, and Wikipedia sources.'
-            : 'Seleziona un <strong>dente sull\'odontogramma FDI</strong> (o clicca direttamente su denti, muscoli, vasi o nervi in 3D) per vedere nome, radici, innervazione e fonte Wikipedia.'}
+            ? 'Click any tooth on the 3D model or on the <strong>FDI Odontogram (11–47)</strong> below to inspect innervation and clinical notes. Toggle Muscles, Arteries, Veins, or Trigeminal Nerves in the bottom dock.'
+            : 'Clicca un dente sul modello 3D o sull’<strong>Odontogramma FDI (11–47)</strong> qui sotto per radici, innervazione V2/V3 e note cliniche. Usa il dock per aprire la bocca o sovrapporre Muscoli, Arterie, Vene e Nervi.'}
         </p>
         ${hiddenCount > 0 ? `<div class="extra-struct-actions"><button type="button" class="extra-action-btn" id="btn-dental-restore-all">${tApp('extra_restore_btn')} (${hiddenCount})</button></div>` : ''}
       `;
@@ -815,199 +898,224 @@ export class SpecialStudiosController {
       });
     }
 
-    // Body Content (Odontogram vs TMJ List)
-    const isEnBody = isEn;
-
     if (this.dentalTab === 'teeth') {
       const upper = FDI_TEETH.filter(t => t.arch === 'upper');
       const lower = FDI_TEETH.filter(t => t.arch === 'lower');
-      const renderRow = (arr) => arr.map(t => `
-        <button class="fdi-tooth-btn ${this.selectedToothFdi === t.fdi ? 'active' : ''}" data-fdi="${t.fdi}" title="${toothDisplayName(t)}">${t.fdi}</button>
-      `).join('');
-
       bodyEl.innerHTML = `
         <div class="odontogram-box">
-          <div class="odontogram-arch-label"><span>${isEnBody ? 'Q1 · Upper R' : 'Q1 · Sup. Dx'}</span><span>${isEnBody ? 'Upper Arch' : 'Arcata Superiore'}</span><span>${isEnBody ? 'Upper L · Q2' : 'Sup. Sx · Q2'}</span></div>
-          <div class="odontogram-row">${renderRow(upper)}</div>
+          <div class="odontogram-arch-label">
+            <span>${isEn ? 'Q1 · Upper Right (17–11)' : 'Q1 · Sup. Dx (17–11)'}</span>
+            <span>${isEn ? 'Q2 · Upper Left (21–27)' : 'Q2 · Sup. Sx (21–27)'}</span>
+          </div>
+          <div class="odontogram-row">
+            ${upper.map(t => `<button class="fdi-tooth-btn ${this.selectedToothFdi === t.fdi ? 'active' : ''}" data-fdi="${t.fdi}" title="${getToothTitle(t)}">${t.fdi}</button>`).join('')}
+          </div>
           <div class="odontogram-midline"></div>
-          <div class="odontogram-row">${renderRow(lower)}</div>
-          <div class="odontogram-arch-label"><span>${isEnBody ? 'Q4 · Lower R' : 'Q4 · Inf. Dx'}</span><span>${isEnBody ? 'Lower Arch' : 'Arcata Inferiore'}</span><span>${isEnBody ? 'Lower L · Q3' : 'Inf. Sx · Q3'}</span></div>
+          <div class="odontogram-row">
+            ${lower.map(t => `<button class="fdi-tooth-btn ${this.selectedToothFdi === t.fdi ? 'active' : ''}" data-fdi="${t.fdi}" title="${getToothTitle(t)}">${t.fdi}</button>`).join('')}
+          </div>
+          <div class="odontogram-arch-label">
+            <span>${isEn ? 'Q4 · Lower Right (47–41)' : 'Q4 · Inf. Dx (47–41)'}</span>
+            <span>${isEn ? 'Q3 · Lower Left (31–37)' : 'Q3 · Inf. Sx (31–37)'}</span>
+          </div>
         </div>
-        <div class="skull-group-label" style="margin-top:8px;">${isEnBody ? 'Quick Teeth Index' : 'Elenco Rapido Elementi'}</div>
+        <div class="skull-group-label" style="margin-top:8px;">${isEn ? 'Complete Tooth List (28)' : 'Elenco Completo Arcate (28 denti)'}</div>
         <div class="dental-quick-list">
           ${FDI_TEETH.map(t => `
             <button class="skull-list-item ${this.selectedToothFdi === t.fdi ? 'active' : ''}" data-fdi="${t.fdi}">
               <div class="skull-item-top">
-                <span class="skull-bone-name-wrap"><span class="cn-num-badge">${t.fdi}</span><span class="skull-item-title">${toothDisplayName(t)}</span></span>
+                <span class="skull-bone-name-wrap">
+                  <span class="cn-num-badge">${t.fdi}</span>
+                  <span class="skull-item-title">${getToothTitle(t)}</span>
+                </span>
               </div>
-              <div class="skull-item-sub">${isEnBody ? t.name_la : t.nerve}</div>
+              <div class="skull-item-sub">${isEn ? t.name_la : `${t.roots} · ${t.nerve}`}</div>
             </button>
           `).join('')}
         </div>
       `;
       bodyEl.querySelectorAll('[data-fdi]').forEach(btn => {
-        btn.addEventListener('click', () => this.selectTooth(btn.getAttribute('data-fdi')));
+        btn.addEventListener('click', () => this.selectTooth(btn.getAttribute('data-fdi'), true));
       });
     } else {
       bodyEl.innerHTML = `
-        <div class="skull-group-label">${isEnBody ? 'TMJ Components, Ligaments & Nerves' : 'Componenti ATM, Legamenti &amp; Nervi'}</div>
-        <div class="dental-quick-list">
-          ${TMJ_STRUCTURES.map(item => `
-            <button class="skull-list-item ${this.selectedTmjId === item.id ? 'active' : ''}" data-tmj-id="${item.id}">
-              <div class="skull-item-top">
-                <span class="skull-item-title">${isEnBody ? (tmjEnTitle[item.id] || item.name_la) : item.name_it}</span>
-                <span class="skull-type-pill">${item.isNerve ? 'V2/V3' : (isEnBody ? 'TMJ' : 'ATM')}</span>
-              </div>
-              <div class="skull-item-sub">${item.name_la}</div>
-            </button>
-          `).join('')}
-        </div>
+        <div class="skull-group-label">${isEn ? 'Temporomandibular Joint & Trigeminal' : 'Articolazione Temporomandibolare &amp; Trigemino'}</div>
+        ${TMJ_STRUCTURES.map(item => `
+          <button class="skull-list-item ${this.selectedTmjId === item.id ? 'active' : ''}" data-tmj-id="${item.id}">
+            <div class="skull-item-top">
+              <span class="skull-item-title">${isEn ? item.name_la : item.name_it}</span>
+            </div>
+            <div class="skull-item-sub">${item.name_la}</div>
+          </button>
+        `).join('')}
       `;
       bodyEl.querySelectorAll('[data-tmj-id]').forEach(btn => {
-        btn.addEventListener('click', () => this.selectTmjStructure(btn.getAttribute('data-tmj-id')));
+        btn.addEventListener('click', () => this.selectTmjStructure(btn.getAttribute('data-tmj-id'), true));
       });
     }
   }
 
   // ==========================================================================
-  // KEY JOINTS IMPLEMENTATION (SPALLA, GINOCCHIO, ANCA, GOMITO)
+  // STUDIO APPARATI & ORGANI IMPLEMENTATION (Cuore, Polmoni, Digerente, Urinario, Genitale)
   // ==========================================================================
-  _indexCurrentJointMeshes() {
-    this.jointBoneMeshes.clear();
-    this.jointCapsuleMeshes.clear();
-    this.jointLigamentMeshes.clear();
-    this.jointMuscleMeshes.clear();
-    this.jointArteryMeshes.clear();
-    this.jointVeinMeshes.clear();
-    this.jointNerveMeshes.clear();
+  _indexCurrentOrganMeshes() {
+    this.organMeshes.clear();
+    this.organExplodeDirs.clear();
+    this.organArteryMeshes.clear();
+    this.organVeinMeshes.clear();
+    this.organNerveMeshes.clear();
+    this.organSkeletonMeshes.clear();
 
-    const def = KEY_JOINTS[this.currentJointId];
+    const def = ORGAN_SYSTEMS[this.currentOrganId];
     if (!def) return;
-    const boneNorms = new Set(def.boneNames.map(normKey));
-    const jointWorldBox = new THREE.Box3();
+
+    const organWorldBox = new THREE.Box3();
+    const meshCenters = new Map();
+    const tmpBox = new THREE.Box3();
 
     this.scene.traverse(node => {
-      if (!node.isMesh) return;
-      const raw = (node.userData?.canonicalName || node.name || '').replace(/_/g, ' ');
-      const norm = normKey(raw);
-      const sys = node.userData?.system;
+      if (!node.isMesh || !node.geometry) return;
+      const ud = node.userData || {};
+      if (ud.isFascia || ud.isOriginInsertion || ud.isLymphatic) return;
+      const raw = (ud.canonicalName || node.name || '').replace(/_/g, ' ').trim();
+      const sys = ud.system;
 
-      if (sys === 'skeletal' && boneNorms.has(norm)) {
-        this.jointBoneMeshes.add(node);
+      if ((sys === 'visceral' || sys === 'cardiovascular') && def.includeRe.test(raw)) {
+        this.organMeshes.add(node);
+        if (!this.origPositions.has(node)) {
+          this.origPositions.set(node, node.position.clone());
+        }
         node.updateWorldMatrix(true, false);
-        if (node.geometry) {
-          if (!node.geometry.boundingBox) node.geometry.computeBoundingBox();
-          jointWorldBox.union(new THREE.Box3().copy(node.geometry.boundingBox).applyMatrix4(node.matrixWorld));
-        }
-      } else if (sys === 'joints') {
-        if (def.capsuleRe.test(raw)) {
-          this.jointCapsuleMeshes.add(node);
-        } else if (def.ligamentRe.test(raw)) {
-          this.jointLigamentMeshes.add(node);
-        }
-      } else if (sys === 'muscular' && !node.userData?.isFascia && !node.userData?.isOriginInsertion && !/bursa/i.test(raw)) {
-        if (def.muscleRe.test(raw)) {
-          this.jointMuscleMeshes.add(node);
-        }
+        if (!node.geometry.boundingBox) node.geometry.computeBoundingBox();
+        tmpBox.copy(node.geometry.boundingBox).applyMatrix4(node.matrixWorld);
+        organWorldBox.union(tmpBox);
+        meshCenters.set(node, tmpBox.getCenter(new THREE.Vector3()));
       }
     });
 
-    // Indicizza Arterie, Vene e Nervi che attraversano il volume dell'articolazione isolata
-    if (!jointWorldBox.isEmpty()) {
-      const expandedBox = jointWorldBox.clone().expandByScalar(0.065);
-      const veinRe = /(vein|vena|venous|saphenous|cephalic|basilic|cubital|popliteal vein|femoral vein|axillary vein|subclavian vein|brachial vein|sinus)/i;
-      const tmpBox = new THREE.Box3();
+    // Compute radial explosion vectors around the organ system centroid
+    if (!organWorldBox.isEmpty()) {
+      const centroid = organWorldBox.getCenter(new THREE.Vector3());
+      meshCenters.forEach((c, mesh) => {
+        const dir = c.clone().sub(centroid);
+        if (dir.lengthSq() < 1e-6) dir.set(0, 0.2, 1);
+        dir.normalize();
+        this.organExplodeDirs.set(mesh, dir);
+      });
+
+      // Index contextual Arteries, Veins, Nerves & Skeleton around the organ system
+      const expanded = organWorldBox.clone().expandByScalar(0.08);
+      const veinRe = /(vein|vena|venous|cava|sinus|portal|azygos|iliac vein|jugular|subclavian vein)/i;
       const tmpCenter = new THREE.Vector3();
 
       this.scene.traverse(node => {
         if (!node.isMesh || !node.geometry) return;
+        if (this.organMeshes.has(node)) return;
         const ud = node.userData || {};
         if (ud.isFascia || ud.isOriginInsertion || ud.isLymphatic) return;
         const sys = ud.system;
-        if (sys !== 'cardiovascular' && sys !== 'nervous') return;
+        if (sys !== 'cardiovascular' && sys !== 'nervous' && sys !== 'skeletal') return;
 
         node.updateWorldMatrix(true, false);
         if (!node.geometry.boundingBox) node.geometry.computeBoundingBox();
         tmpBox.copy(node.geometry.boundingBox).applyMatrix4(node.matrixWorld);
         tmpBox.getCenter(tmpCenter);
-        if (!expandedBox.containsPoint(tmpCenter) && !expandedBox.intersectsBox(tmpBox)) return;
+        if (!expanded.containsPoint(tmpCenter) && !expanded.intersectsBox(tmpBox)) return;
 
         const raw = (ud.canonicalName || node.name || '').replace(/_/g, ' ');
-        if (sys === 'cardiovascular') {
-          if (veinRe.test(raw)) this.jointVeinMeshes.add(node);
-          else this.jointArteryMeshes.add(node);
+        if (sys === 'skeletal') {
+          this.organSkeletonMeshes.add(node);
+        } else if (sys === 'cardiovascular') {
+          if (veinRe.test(raw)) this.organVeinMeshes.add(node);
+          else this.organArteryMeshes.add(node);
         } else if (sys === 'nervous') {
-          this.jointNerveMeshes.add(node);
+          this.organNerveMeshes.add(node);
         }
       });
     }
   }
 
-  _applyJointVisuals() {
+  _applyOrganVisuals() {
     if (this.mode !== 'joints') return;
-    const def = KEY_JOINTS[this.currentJointId];
-    const selectedPart = this.selectedJointPartId ? def.parts.find(p => p.id === this.selectedJointPartId) : null;
+    const def = ORGAN_SYSTEMS[this.currentOrganId];
+    if (!def) return;
 
-    this.jointBoneMeshes.forEach(mesh => {
+    const selectedPart = this.selectedOrganPartId
+      ? def.parts.find(p => p.id === this.selectedOrganPartId)
+      : null;
+
+    const explodeDist = this.organExplodeAmount * (def.explodeScale || 0.08);
+
+    this.organMeshes.forEach(mesh => {
+      const orig = this.origPositions.get(mesh);
+      if (orig) {
+        mesh.position.copy(orig);
+        if (explodeDist > 0.0005) {
+          const dir = this.organExplodeDirs.get(mesh);
+          if (dir) mesh.position.addScaledVector(dir, explodeDist);
+        }
+        mesh.updateMatrix();
+        mesh.updateMatrixWorld(true);
+      }
+
+      const mat = this._getStudioMat(mesh);
+      mesh.material = mat;
+      const origMat = this.savedMaterials.get(mesh);
+      const raw = (mesh.userData?.canonicalName || mesh.name || '').replace(/_/g, ' ').trim();
+
+      const isWall = def.cavityWallRe ? def.cavityWallRe.test(raw) : false;
+      const isInner = def.cavityInnerRe ? def.cavityInnerRe.test(raw) : false;
+      const matchedPart = def.parts.find(p => p.matchRe.test(raw));
+
+      let targetColor = origMat?.color ? origMat.color.clone() : new THREE.Color(0xD9776B);
+      let targetEmissive = 0x000000;
+      let targetEmissiveInt = 0.0;
+      let targetOpacity = 1.0;
+
+      if (selectedPart) {
+        const isSel = selectedPart.matchRe.test(raw);
+        if (isSel) {
+          targetColor = new THREE.Color(selectedPart.color);
+          targetEmissive = targetColor.getHex();
+          targetEmissiveInt = 0.24;
+          targetOpacity = 1.0;
+        } else {
+          targetOpacity = isWall ? 0.12 : 0.20;
+        }
+      } else if (this.openCavity) {
+        if (isInner) {
+          targetColor = matchedPart ? new THREE.Color(matchedPart.color) : targetColor;
+          targetEmissive = targetColor.getHex();
+          targetEmissiveInt = 0.14;
+          targetOpacity = 1.0;
+        } else if (isWall) {
+          targetOpacity = 0.16;
+        } else {
+          targetOpacity = 0.96;
+        }
+      } else {
+        targetOpacity = 1.0;
+      }
+
+      mat.color.copy(targetColor);
+      if (mat.emissive) {
+        mat.emissive.setHex(targetEmissive);
+        mat.emissiveIntensity = targetEmissiveInt;
+      }
+      mat.transparent = targetOpacity < 0.99;
+      mat.opacity = targetOpacity;
+      mat.depthWrite = targetOpacity >= 0.85;
+      mat.needsUpdate = true;
+    });
+
+    // Subtle translucent bones when Skeleton overlay is enabled around viscera
+    this.organSkeletonMeshes.forEach(mesh => {
       const mat = this._getStudioMat(mesh);
       mesh.material = mat;
       mat.color.setHex(0xDDD3C2);
       if (mat.emissive) mat.emissiveIntensity = 0;
-      const op = selectedPart ? 0.32 : 0.92;
-      mat.transparent = op < 0.99;
-      mat.opacity = op;
-      mat.depthWrite = op >= 0.99;
-      mat.needsUpdate = true;
-    });
-
-    this.jointCapsuleMeshes.forEach(mesh => {
-      const mat = this._getStudioMat(mesh);
-      mesh.material = mat;
-      mat.color.setHex(0x94A3B8);
-      if (mat.emissive) mat.emissiveIntensity = 0;
       mat.transparent = true;
-      mat.opacity = 0.28;
-      mat.depthWrite = false;
-      mat.needsUpdate = true;
-    });
-
-    this.jointLigamentMeshes.forEach(mesh => {
-      const mat = this._getStudioMat(mesh);
-      mesh.material = mat;
-      const raw = (mesh.userData?.canonicalName || mesh.name || '').replace(/_/g, ' ');
-      const matchedPart = def.parts.find(p => p.matchRe.test(raw));
-
-      if (selectedPart) {
-        const isSel = selectedPart.matchRe.test(raw);
-        mat.color.setHex(isSel ? new THREE.Color(selectedPart.color).getHex() : 0x64748B);
-        if (mat.emissive) {
-          mat.emissive.setHex(isSel ? new THREE.Color(selectedPart.color).getHex() : 0x000000);
-          mat.emissiveIntensity = isSel ? 0.45 : 0;
-        }
-        mat.transparent = !isSel;
-        mat.opacity = isSel ? 1.0 : 0.20;
-        mat.depthWrite = isSel;
-      } else {
-        const hex = matchedPart ? new THREE.Color(matchedPart.color).getHex() : 0x7DD3FC;
-        mat.color.setHex(hex);
-        if (mat.emissive) {
-          mat.emissive.setHex(hex);
-          mat.emissiveIntensity = 0.14;
-        }
-        mat.transparent = false;
-        mat.opacity = 1.0;
-        mat.depthWrite = true;
-      }
-      mat.needsUpdate = true;
-    });
-
-    this.jointMuscleMeshes.forEach(mesh => {
-      const mat = this._getStudioMat(mesh);
-      mesh.material = mat;
-      mat.color.setHex(0xD9534F);
-      if (mat.emissive) mat.emissiveIntensity = 0;
-      mat.transparent = true;
-      mat.opacity = 0.45;
+      mat.opacity = 0.30;
       mat.depthWrite = false;
       mat.needsUpdate = true;
     });
@@ -1015,19 +1123,18 @@ export class SpecialStudiosController {
     this.wakeRenderLoop(25);
   }
 
-  selectJointPart(partId) {
+  selectOrganPart(partId) {
     window.__vesalioTrackSelection?.();
-    this.selectedJointPartId = this.selectedJointPartId === partId ? null : partId;
-    this._applyJointVisuals();
-    this.renderJointsPanel();
+    this.selectedOrganPartId = this.selectedOrganPartId === partId ? null : partId;
+    this._applyOrganVisuals();
+    this.renderOrgansPanel();
   }
 
-  _frameCurrentJoint() {
-    const def = KEY_JOINTS[this.currentJointId];
+  _frameCurrentOrgan() {
+    const def = ORGAN_SYSTEMS[this.currentOrganId];
     const box = new THREE.Box3();
     let has = false;
-    const focusSet = this.jointLigamentMeshes.size > 0 ? this.jointLigamentMeshes : this.jointBoneMeshes;
-    focusSet.forEach(m => {
+    this.organMeshes.forEach(m => {
       m.updateMatrixWorld(true);
       if (m.geometry) {
         if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
@@ -1036,62 +1143,42 @@ export class SpecialStudiosController {
         else box.union(b);
       }
     });
-    const center = new THREE.Vector3(0, 0.9, 0);
+    const center = new THREE.Vector3(0, 1.15, 0);
     if (has) box.getCenter(center);
-    const off = new THREE.Vector3(...(def.cameraOffset || [-0.30, 0.08, 0.34]));
+    const size = has ? box.getSize(new THREE.Vector3()).length() : 0.35;
+    const off = new THREE.Vector3(...(def?.cameraOffset || [0.04, 0.04, Math.max(0.32, size * 1.45)]));
     this.animateCameraTo(center, off.length(), center.clone().add(off));
   }
 
-  renderJointsPanel() {
-    const def = KEY_JOINTS[this.currentJointId];
+  renderOrgansPanel() {
+    const def = ORGAN_SYSTEMS[this.currentOrganId];
     if (!def) return;
     const isEn = getAppLang() === 'en';
-    const jointEnMeta = {
-      knee: { name: 'Knee Joint', type: 'Modified Hinge Joint (Ginglymus)', summary: 'Largest and most complex joint in the human body, combining load-bearing stability with flexion-extension via the cruciate ligaments, collaterals, and fibrocartilaginous menisci.' },
-      shoulder: { name: 'Shoulder (Glenohumeral)', type: 'Ball-and-Socket Joint (Spheroid)', summary: 'Most mobile joint in the human body, balancing range of motion with stability provided by the glenoid labrum, glenohumeral ligaments, and rotator cuff.' },
-      hip: { name: 'Hip (Coxofemoral)', type: 'Deep Ball-and-Socket Joint', summary: 'High-congruence weight-bearing synovial joint stabilized by the acetabular labrum and three spiral capsular ligaments (iliofemoral, pubofemoral, ischiofemoral).' },
-      elbow: { name: 'Elbow Joint', type: 'Humeroulnar, Humeroradial & Radioulnar Complex', summary: 'Single articular capsule enclosing three joints enabling flexion-extension of the forearm and pronation-supination around the radial head and annular ligament.' }
-    };
-    const partEnNames = {
-      acl: 'Anterior Cruciate Ligament (ACL)', pcl: 'Posterior Cruciate Ligament (PCL)',
-      med_men: 'Medial Meniscus', lat_men: 'Lateral Meniscus',
-      mcl: 'Medial Collateral Ligament (MCL)', lcl: 'Lateral Collateral Ligament (LCL)',
-      labrum: 'Glenoid Labrum', coracohum: 'Coracohumeral Ligament',
-      ighl: 'Glenohumeral Ligaments (Sup/Mid/Inf)', acromioclav: 'Acromioclavicular Ligament',
-      iliofem: 'Iliofemoral Ligament (Y-Ligament)', pubofem: 'Pubofemoral Ligament',
-      ischiofem: 'Ischiofemoral Ligament', acetab_labrum: 'Acetabular Labrum',
-      annular: 'Annular Ligament of Radius', ucl: 'Ulnar Collateral Ligament (Medial)',
-      rcl: 'Radial Collateral Ligament (Lateral)'
-    };
-
-    const jName = isEn ? (jointEnMeta[def.id]?.name || def.name_la) : def.name_it;
-    const jType = isEn ? (jointEnMeta[def.id]?.type || def.type) : def.type;
-    const jSummary = isEn ? (jointEnMeta[def.id]?.summary || def.summary) : def.summary;
-    const partTitle = (p) => isEn ? (partEnNames[p.id] || p.name_la) : p.name_it;
+    const sysTitle = isEn ? def.name_en : def.name_it;
+    const sysType = isEn ? def.type_en : def.type_it;
+    const sysSummary = isEn ? def.summary_en : def.summary_it;
 
     document.querySelectorAll('.joint-switch-btn').forEach(b => {
-      b.classList.toggle('active', b.getAttribute('data-joint-id') === this.currentJointId);
+      b.classList.toggle('active', b.getAttribute('data-joint-id') === this.currentOrganId);
     });
-    document.getElementById('btn-joint-capsule')?.classList.toggle('active', this.hideCapsule);
-    document.getElementById('btn-joint-muscles')?.classList.toggle('active', this.showJointMuscles);
+    this._syncExtraLayerButtons();
 
     const detailEl = document.getElementById('joints-detail-card');
     const listEl = document.getElementById('joints-list-container');
     if (!detailEl || !listEl) return;
 
-    const sel = this.selectedJointPartId ? def.parts.find(p => p.id === this.selectedJointPartId) : null;
+    const sel = this.selectedOrganPartId ? def.parts.find(p => p.id === this.selectedOrganPartId) : null;
     const hiddenCount = this.hiddenExtraMeshes.size;
+
     if (this.selectedExtraMesh && this._renderExtraDetailInto(detailEl)) {
-      // Scheda struttura extra (muscolo/arteria/vena/nervo/osso) già renderizzata
+      // Extra overlay structure rendered
     } else if (sel) {
-      const pName = partTitle(sel);
-      const pDesc = isEn
-        ? `${pName} (${sel.name_la}) — key stabilizing structure of the ${jName.toLowerCase()}.`
-        : sel.desc;
+      const pName = isEn ? sel.name_en : sel.name_it;
+      const pDesc = isEn ? sel.desc_en : sel.desc_it;
       detailEl.innerHTML = `
         <div class="skull-detail-head">
           <div>
-            <span class="skull-detail-kicker" style="color:${sel.color};">${jName}</span>
+            <span class="skull-detail-kicker" style="color:${sel.color};">${sysTitle}</span>
             <h3 class="skull-detail-title">${pName}</h3>
             <div class="skull-detail-latin">${sel.name_la}</div>
           </div>
@@ -1103,24 +1190,24 @@ export class SpecialStudiosController {
       renderWikipediaBox(detailEl.querySelector('#joint-wiki-box'), {
         nameIt: sel.name_it.replace(/\s*\([^)]*\)/g, ''),
         nameLa: sel.name_la,
-        nameEn: pName.replace(/\s*\([^)]*\)/g, ''),
-        contextHint: isEn ? 'joint ligament anatomy' : 'articolazione legamento anatomia'
+        nameEn: sel.name_en.replace(/\s*\([^)]*\)/g, ''),
+        contextHint: isEn ? 'human anatomy organ' : 'anatomia organo'
       });
       detailEl.querySelector('#joint-clear-sel')?.addEventListener('click', () => {
-        this.selectedJointPartId = null;
-        this._applyJointVisuals();
-        this.renderJointsPanel();
+        this.selectedOrganPartId = null;
+        this._applyOrganVisuals();
+        this.renderOrgansPanel();
       });
     } else {
       detailEl.innerHTML = `
         <div class="skull-detail-head">
           <div>
-            <span class="skull-detail-kicker">${jType}</span>
-            <h3 class="skull-detail-title">${jName}</h3>
+            <span class="skull-detail-kicker">${sysType}</span>
+            <h3 class="skull-detail-title">${sysTitle}</h3>
             <div class="skull-detail-latin">${def.name_la}</div>
           </div>
         </div>
-        <p class="skull-detail-desc">${jSummary}</p>
+        <p class="skull-detail-desc">${sysSummary}</p>
         ${hiddenCount > 0 ? `<div class="extra-struct-actions"><button type="button" class="extra-action-btn" id="btn-joints-restore-all">${tApp('extra_restore_btn')} (${hiddenCount})</button></div>` : ''}
         <div class="wiki-source-card compact" id="joint-wiki-box"></div>
       `;
@@ -1128,24 +1215,32 @@ export class SpecialStudiosController {
         this.hiddenExtraMeshes.clear();
         this.syncSceneVisibility();
         this.showToast(tApp('extra_restored_toast'));
-        this.renderJointsPanel();
+        this.renderOrgansPanel();
       });
+      const wikiOverrides = {
+        heart: { it: 'Cuore', en: 'Heart', la: 'Cor' },
+        respiratory: { it: 'Apparato respiratorio', en: 'Respiratory system', la: 'Systema respiratorium' },
+        digestive: { it: 'Apparato digerente', en: 'Human digestive system', la: 'Systema digestorium' },
+        urinary: { it: 'Apparato urinario', en: 'Urinary system', la: 'Systema urinarium' },
+        genital: { it: 'Apparato genitale maschile', en: 'Male reproductive system', la: 'Systema genitale' }
+      };
+      const wo = wikiOverrides[def.id];
       renderWikipediaBox(detailEl.querySelector('#joint-wiki-box'), {
-        nameIt: def.name_it.replace(/\s*\([^)]*\)/g, ''),
-        nameLa: def.name_la,
-        nameEn: jName.replace(/\s*\([^)]*\)/g, ''),
-        contextHint: isEn ? 'joint anatomy' : 'articolazione anatomia'
+        nameIt: wo ? wo.it : def.name_it.split('&')[0].trim(),
+        nameLa: wo ? wo.la : def.name_la.split('·')[0].trim(),
+        nameEn: wo ? wo.en : def.name_en.split('&')[0].trim(),
+        contextHint: ''
       });
     }
 
     listEl.innerHTML = `
-      <div class="skull-group-label">${isEn ? `Key Ligaments & Structures (${def.parts.length})` : `Legamenti &amp; Strutture Chiave (${def.parts.length})`}</div>
+      <div class="skull-group-label">${isEn ? `Anatomical Components (${def.parts.length})` : `Componenti Anatomiche (${def.parts.length})`}</div>
       ${def.parts.map(p => `
-        <button class="skull-list-item ${this.selectedJointPartId === p.id ? 'active' : ''}" data-jpart="${p.id}">
+        <button class="skull-list-item ${this.selectedOrganPartId === p.id ? 'active' : ''}" data-jpart="${p.id}">
           <div class="skull-item-top">
             <span class="skull-bone-name-wrap">
               <span class="skull-color-swatch" style="background:${p.color};"></span>
-              <span class="skull-item-title">${partTitle(p)}</span>
+              <span class="skull-item-title">${isEn ? p.name_en : p.name_it}</span>
             </span>
           </div>
           <div class="skull-item-sub">${p.name_la}</div>
@@ -1153,8 +1248,13 @@ export class SpecialStudiosController {
       `).join('')}
     `;
     listEl.querySelectorAll('[data-jpart]').forEach(btn => {
-      btn.addEventListener('click', () => this.selectJointPart(btn.getAttribute('data-jpart')));
+      btn.addEventListener('click', () => this.selectOrganPart(btn.getAttribute('data-jpart')));
     });
+  }
+
+  // Backward-compatible method alias for i18n listener in app.js
+  renderJointsPanel() {
+    this.renderOrgansPanel();
   }
 
   // --- BIND ALL UI EVENTS ---
@@ -1163,7 +1263,7 @@ export class SpecialStudiosController {
     this._uiBound = true;
 
     document.getElementById('mode-btn-dental')?.addEventListener('click', () => this.enterDental());
-    document.getElementById('mode-btn-joints')?.addEventListener('click', () => this.enterJoints());
+    document.getElementById('mode-btn-joints')?.addEventListener('click', () => this.enterOrgans());
     document.getElementById('btn-exit-dental-panel')?.addEventListener('click', () => this.exit());
     document.getElementById('btn-exit-joints-panel')?.addEventListener('click', () => this.exit());
 
@@ -1173,7 +1273,7 @@ export class SpecialStudiosController {
     });
     document.getElementById('btn-drawer-joints-studio')?.addEventListener('click', () => {
       document.getElementById('sidebar-left')?.classList.remove('open');
-      this.enterJoints();
+      this.enterOrgans();
     });
 
     // Dental tabs & dock controls
@@ -1225,49 +1325,60 @@ export class SpecialStudiosController {
     document.getElementById('btn-dental-view-front')?.addEventListener('click', () => this._frameDental('front'));
     document.getElementById('btn-dental-view-tmj')?.addEventListener('click', () => this._frameDental('tmj'));
 
-    // Joints selector & dock controls
+    // Organ Studio selector & dock controls
     document.querySelectorAll('.joint-switch-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const jid = btn.getAttribute('data-joint-id');
-        this.enterJoints(jid);
+        const oid = btn.getAttribute('data-joint-id');
+        this.enterOrgans(oid);
       });
     });
 
     document.getElementById('btn-joint-capsule')?.addEventListener('click', () => {
-      this.hideCapsule = !this.hideCapsule;
-      this.syncSceneVisibility();
-      this.renderJointsPanel();
-      this.showToast(this.hideCapsule ? 'Capsula aperta — legamenti interni in evidenza' : 'Capsula articolare visibile');
+      this.openCavity = !this.openCavity;
+      this._applyOrganVisuals();
+      this._syncExtraLayerButtons();
+      this.showToast(this.openCavity
+        ? (getAppLang() === 'en' ? 'Internal cavity / structures revealed' : 'Cavità e strutture interne aperte')
+        : (getAppLang() === 'en' ? 'External organ walls restored' : 'Pareti esterne ripristinate'));
     });
 
-    document.getElementById('btn-joint-muscles')?.addEventListener('click', async () => {
-      if (!this.showJointMuscles) {
-        await this.ensureSystemLoaded('muscular');
-        this._indexCurrentJointMeshes();
-      }
-      this.showJointMuscles = !this.showJointMuscles;
-      this._applyJointVisuals();
-      this.syncSceneVisibility();
-      this.renderJointsPanel();
-      this.showToast(this.showJointMuscles ? 'Muscoli motori sovrapposti' : 'Muscoli motori nascosti');
+    const organExplodeSlider = document.getElementById('organ-explode-slider');
+    const organExplodeVal = document.getElementById('organ-explode-val');
+    organExplodeSlider?.addEventListener('input', (e) => {
+      const pct = parseInt(e.target.value, 10) || 0;
+      if (organExplodeVal) organExplodeVal.textContent = `${pct}%`;
+      this.organExplodeAmount = pct / 100;
+      this._applyOrganVisuals();
     });
 
-    const toggleJointLayer = async (prop, sysKey, labelOn, labelOff) => {
+    const toggleOrganLayer = async (prop, sysKey, labelOn, labelOff) => {
       if (!this[prop]) {
         await this.ensureSystemLoaded(sysKey);
-        this._indexCurrentJointMeshes();
+        this._indexCurrentOrganMeshes();
       }
       this[prop] = !this[prop];
+      this._applyOrganVisuals();
       this._syncExtraLayerButtons();
       this.syncSceneVisibility();
       this.showToast(this[prop] ? labelOn : labelOff);
     };
 
+    document.getElementById('btn-joint-muscles')?.addEventListener('click', () =>
+      toggleOrganLayer('showOrganSkeleton', 'skeletal', 'Scheletro di riferimento attivo', 'Scheletro nascosto'));
     document.getElementById('btn-joint-arteries')?.addEventListener('click', () =>
-      toggleJointLayer('showJointArteries', 'cardiovascular', 'Arterie articolari attive', 'Arterie nascoste'));
+      toggleOrganLayer('showOrganArteries', 'cardiovascular', 'Arterie regionali attive', 'Arterie nascoste'));
     document.getElementById('btn-joint-veins')?.addEventListener('click', () =>
-      toggleJointLayer('showJointVeins', 'cardiovascular', 'Vene articolari attive', 'Vene nascoste'));
+      toggleOrganLayer('showOrganVeins', 'cardiovascular', 'Vene regionali attive', 'Vene nascoste'));
     document.getElementById('btn-joint-nerves')?.addEventListener('click', () =>
-      toggleJointLayer('showJointNerves', 'nervous', 'Nervi articolari attivi', 'Nervi nascosti'));
+      toggleOrganLayer('showOrganNerves', 'nervous', 'Innervazione autonoma attiva', 'Nervi nascosti'));
+    document.getElementById('btn-organ-reset')?.addEventListener('click', () => {
+      this.selectedOrganPartId = null;
+      this.organExplodeAmount = 0;
+      if (organExplodeSlider) organExplodeSlider.value = '0';
+      if (organExplodeVal) organExplodeVal.textContent = '0%';
+      this._applyOrganVisuals();
+      this.renderOrgansPanel();
+      this._frameCurrentOrgan();
+    });
   }
 }

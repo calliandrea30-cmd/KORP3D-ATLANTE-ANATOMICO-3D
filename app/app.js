@@ -787,22 +787,22 @@ controls.addEventListener('end', () => {
 const ambientLight = new THREE.AmbientLight(0xffffff, 0.12);
 scene.add(ambientLight);
 
-const hemiLight = new THREE.HemisphereLight(0xffffff, 0xb8b2a6, 0.60);
+const hemiLight = new THREE.HemisphereLight(0xffffff, 0x969084, 0.58);
 hemiLight.position.set(0, 6, 0);
 scene.add(hemiLight);
 
-const keyLight = new THREE.DirectionalLight(0xfffdf8, 1.12);
-keyLight.position.set(2.8, 3.8, 2.8);
+const keyLight = new THREE.DirectionalLight(0xfffdf6, 1.24);
+keyLight.position.set(2.9, 3.8, 2.5);
 keyLight.castShadow = false;
 scene.add(keyLight);
 
-const fillLight = new THREE.DirectionalLight(0xeef4fb, 0.40);
-fillLight.position.set(-3.0, 1.6, 2.0);
+const fillLight = new THREE.DirectionalLight(0xdce8f7, 0.42);
+fillLight.position.set(-3.1, 1.5, 1.9);
 fillLight.castShadow = false;
 scene.add(fillLight);
 
-const rimLight = new THREE.DirectionalLight(0xffffff, 0.46);
-rimLight.position.set(-0.5, 2.5, -3.4);
+const rimLight = new THREE.DirectionalLight(0xeef6ff, 0.65);
+rimLight.position.set(-0.6, 2.6, -3.4);
 rimLight.castShadow = false;
 scene.add(rimLight);
 
@@ -1298,17 +1298,17 @@ async function init() {
   initClippingTool();
   updateBreadcrumb(null);
 
-  updateLoadingProgress(100, "KORP3D v4.0 Pronto!");
+  updateLoadingProgress(100, "KORP3D v6.1 Pronto!");
 
-  // Supporto Deep-Link URL completi da Homepage KORP3D v4.0 e shortcut PWA:
-  // ?mode=body|skull|dental|joints & ?joint=shoulder|knee|hip|elbow & ?tab=foramina|sutures|points|bones & ?region=... & ?search=...
+  // Supporto Deep-Link URL completi da Homepage KORP3D e shortcut PWA:
+  // ?mode=body|skull|dental|organs & ?organ=heart|respiratory|digestive|urinary|genital & ?tab=foramina|sutures|points|bones & ?region=... & ?search=...
   const urlParams = new URLSearchParams(window.location.search);
   const urlMode = urlParams.get('mode');
-  const urlJoint = urlParams.get('joint');
+  const urlOrgan = urlParams.get('organ') || urlParams.get('joint');
   const urlTab = urlParams.get('tab');
   const urlRegion = urlParams.get('region');
   const urlSearch = urlParams.get('search');
-  const hasExplicitDeepLink = Boolean(urlMode || urlJoint || urlRegion || urlSearch);
+  const hasExplicitDeepLink = Boolean(urlMode || urlOrgan || urlRegion || urlSearch);
 
   setTimeout(() => {
     const overlay = document.getElementById('loading-overlay');
@@ -1333,8 +1333,8 @@ async function init() {
     }
   } else if (urlMode === 'dental') {
     specialStudios?.enterDental();
-  } else if (urlMode === 'joints') {
-    specialStudios?.enterJoints(urlJoint || 'knee');
+  } else if (urlMode === 'organs' || urlMode === 'joints') {
+    specialStudios?.enterOrgans(urlOrgan || 'heart');
   } else if (urlRegion) {
     focusRegion(urlRegion);
   } else if (urlSearch) {

@@ -68,7 +68,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=6.0">
+  <link rel="stylesheet" href="style.css?v=6.1">
 
   <!-- Preloaded In-Memory Data for Zero-CORS & Fast Offline/Web Loading -->
   <script src="data/structures.js"></script>
@@ -134,8 +134,8 @@
           <span data-i18n="mode_dental">Odonto</span>
         </button>
         <button class="mode-tab" id="mode-btn-joints" role="tab" aria-selected="false">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v6m0 6v6M4.9 7.5l4.5 2.8m5.2 3.4 4.5 2.8"/></svg>
-          <span data-i18n="mode_joints">Articolazioni</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          <span data-i18n="mode_joints">Apparati</span>
         </button>
       </div>
     </div>
@@ -337,8 +337,8 @@
             <span data-i18n="drawer_dental_sub">FDI 11–47 &amp; Trigemino</span>
           </button>
           <button class="drawer-studio-tile" id="btn-drawer-joints-studio">
-            <strong data-i18n="drawer_joints_title">Articolazioni</strong>
-            <span data-i18n="drawer_joints_sub">Spalla · Ginocchio · Anca · Gomito</span>
+            <strong data-i18n="drawer_joints_title">Apparati &amp; Organi</strong>
+            <span data-i18n="drawer_joints_sub">Cuore · Polmoni · Digerente · Urinario · Genitale</span>
           </button>
         </div>
       </div>
@@ -514,35 +514,42 @@
   </nav>
 
   <!-- ======================================================================
-       PANNELLO DESTRO & DOCK — STUDIO ARTICOLAZIONI CHIAVE
+       PANNELLO DESTRO & DOCK — STUDIO APPARATI & ORGANI (Cuore, Polmoni, Digerente, Urinario, Genitale)
        ====================================================================== -->
-  <aside id="joints-studio-panel" class="bento-panel-dark skull-panel joints-only-ui" aria-label="Key Joints Panel">
+  <aside id="joints-studio-panel" class="bento-panel-dark skull-panel joints-only-ui" aria-label="Organ Systems Panel">
     <div class="skull-panel-header">
       <div>
-        <div class="skull-panel-eyebrow" data-i18n="joints_eyebrow">Artrologia &amp; Biomeccanica</div>
-        <h2 class="skull-panel-heading" data-i18n="joints_heading">Articolazioni Chiave</h2>
+        <div class="skull-panel-eyebrow" data-i18n="joints_eyebrow">Anatomia Sistematica &amp; Organi</div>
+        <h2 class="skull-panel-heading" data-i18n="joints_heading">Studio Apparati</h2>
       </div>
       <button class="skull-exit-btn" id="btn-exit-joints-panel" data-i18n="full_body_btn">Corpo Intero</button>
     </div>
 
-    <div class="skull-tabs four-tabs" role="tablist">
-      <button class="skull-tab-btn joint-switch-btn active" data-joint-id="knee" data-i18n="joint_knee">Ginocchio</button>
-      <button class="skull-tab-btn joint-switch-btn" data-joint-id="shoulder" data-i18n="joint_shoulder">Spalla</button>
-      <button class="skull-tab-btn joint-switch-btn" data-joint-id="hip" data-i18n="joint_hip">Anca</button>
-      <button class="skull-tab-btn joint-switch-btn" data-joint-id="elbow" data-i18n="joint_elbow">Gomito</button>
+    <div class="skull-tabs five-tabs" role="tablist">
+      <button class="skull-tab-btn joint-switch-btn active" data-joint-id="heart" data-i18n="organ_heart">Cuore</button>
+      <button class="skull-tab-btn joint-switch-btn" data-joint-id="respiratory" data-i18n="organ_resp">Polmoni</button>
+      <button class="skull-tab-btn joint-switch-btn" data-joint-id="digestive" data-i18n="organ_dig">Digerente</button>
+      <button class="skull-tab-btn joint-switch-btn" data-joint-id="urinary" data-i18n="organ_urin">Urinario</button>
+      <button class="skull-tab-btn joint-switch-btn" data-joint-id="genital" data-i18n="organ_gen">Genitale</button>
     </div>
 
     <div id="joints-detail-card" class="skull-detail-card"></div>
     <div id="joints-list-container" class="skull-list-container"></div>
   </aside>
 
-  <nav id="joints-controls-dock" class="skull-dock-container joints-only-ui" aria-label="Joints Controls">
+  <nav id="joints-controls-dock" class="skull-dock-container joints-only-ui" aria-label="Organ Systems Controls">
     <button class="skull-dock-btn active" id="btn-joint-capsule">
-      <span data-i18n="joint_capsule">Apri Capsula</span>
+      <span data-i18n="organ_cavity">Apri Cavità</span>
     </button>
     <div class="dock-divider"></div>
-    <button class="skull-dock-btn layer-pill-muscle" id="btn-joint-muscles">
-      <span class="dock-color-dot" style="background:#F97316;"></span><span data-i18n="layer_muscles">Muscoli</span>
+    <div class="skull-explode-control">
+      <span class="explode-label" data-i18n="organ_explode">Esplodi</span>
+      <input type="range" id="organ-explode-slider" min="0" max="100" value="0" step="1">
+      <span class="explode-val" id="organ-explode-val">0%</span>
+    </div>
+    <div class="dock-divider"></div>
+    <button class="skull-dock-btn" id="btn-joint-muscles">
+      <span class="dock-color-dot" style="background:#c9a775;"></span><span data-i18n="layer_skeleton">Scheletro</span>
     </button>
     <button class="skull-dock-btn layer-pill-artery" id="btn-joint-arteries">
       <span class="dock-color-dot" style="background:#EF4444;"></span><span data-i18n="layer_arteries">Arterie</span>
@@ -551,7 +558,10 @@
       <span class="dock-color-dot" style="background:#3B82F6;"></span><span data-i18n="layer_veins">Vene</span>
     </button>
     <button class="skull-dock-btn layer-pill-nerve" id="btn-joint-nerves">
-      <span class="dock-color-dot" style="background:#FACC15;"></span><span data-i18n="layer_nerves">Nervi</span>
+      <span class="dock-color-dot" style="background:#F59E0B;"></span><span data-i18n="layer_nerves">Nervi</span>
+    </button>
+    <button class="skull-dock-btn subtle" id="btn-organ-reset" title="Ripristina vista">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
     </button>
   </nav>
 
@@ -1026,7 +1036,7 @@
   </div>
 
   <!-- Universal Bundled Engine -->
-  <script src="bundle.js?v=6.0"></script>
+  <script src="bundle.js?v=6.1"></script>
   <noscript>
     <main style="max-width:760px;margin:40px auto;padding:24px;color:#F8FAFC;font-family:Inter,sans-serif;">
       <h1>KORP3D — Atlante Anatomico 3D Online Gratuito</h1>
