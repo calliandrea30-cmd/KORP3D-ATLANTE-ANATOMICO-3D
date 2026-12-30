@@ -157,6 +157,9 @@ export class SpecialStudiosController {
     this.selectedToothFdi = null;
     this.selectedTmjId = null;
     this.showTrigeminal = false;
+    this.showDentalMuscles = false;
+    this.showDentalArteries = false;
+    this.showDentalVeins = false;
     this.mouthOpenAmount = 0; // 0..1
 
     // Joints state
@@ -164,6 +167,9 @@ export class SpecialStudiosController {
     this.selectedJointPartId = null;
     this.hideCapsule = true;
     this.showJointMuscles = false;
+    this.showJointArteries = false;
+    this.showJointVeins = false;
+    this.showJointNerves = false;
 
     // Runtime caches
     this.toothByFdi = new Map(FDI_TEETH.map(t => [t.fdi, t]));
@@ -176,11 +182,17 @@ export class SpecialStudiosController {
     this.dentalLowerMeshes = new Set();
     this.dentalNerveMeshes = new Set();
     this.dentalBoneGhostMeshes = new Set();
+    this.dentalMuscleMeshes = new Set();
+    this.dentalArteryMeshes = new Set();
+    this.dentalVeinMeshes = new Set();
 
     this.jointBoneMeshes = new Set();
     this.jointCapsuleMeshes = new Set();
     this.jointLigamentMeshes = new Set();
     this.jointMuscleMeshes = new Set();
+    this.jointArteryMeshes = new Set();
+    this.jointVeinMeshes = new Set();
+    this.jointNerveMeshes = new Set();
 
     this._uiBound = false;
   }
@@ -224,10 +236,17 @@ export class SpecialStudiosController {
     this.selectedToothFdi = null;
     this.selectedTmjId = null;
     this.mouthOpenAmount = 0;
+    this.showDentalMuscles = false;
+    this.showDentalArteries = false;
+    this.showDentalVeins = false;
+
+    const regBanner = document.getElementById('region-isolation-banner');
+    if (regBanner) regBanner.style.display = 'none';
 
     document.body.classList.remove('joints-mode');
     document.body.classList.add('dental-mode');
     this._syncTopModeButtons('dental');
+    this._syncExtraLayerButtons();
 
     this._indexDentalMeshes();
     const slider = document.getElementById('dental-open-slider');
@@ -251,15 +270,19 @@ export class SpecialStudiosController {
     this.mode = 'joints';
     this.selectedJointPartId = null;
 
+    const regBanner = document.getElementById('region-isolation-banner');
+    if (regBanner) regBanner.style.display = 'none';
+
     document.body.classList.remove('dental-mode');
     document.body.classList.add('joints-mode');
     this._syncTopModeButtons('joints');
 
-    if (this.showJointMuscles) {
-      await this.ensureSystemLoaded('muscular');
-    }
+    if (this.showJointMuscles) await this.ensureSystemLoaded('muscular');
+    if (this.showJointArteries || this.showJointVeins) await this.ensureSystemLoaded('cardiovascular');
+    if (this.showJointNerves) await this.ensureSystemLoaded('nervous');
 
     this._indexCurrentJointMeshes();
+    this._syncExtraLayerButtons();
     this._applyJointVisuals();
     this.syncSceneVisibility();
     this.renderJointsPanel();
@@ -298,10 +321,23 @@ export class SpecialStudiosController {
     });
   }
 
+  _syncExtraLayerButtons() {
+    document.getElementById('btn-dental-muscles')?.classList.toggle('active', this.showDentalMuscles);
+    document.getElementById('btn-dental-arteries')?.classList.toggle('active', this.showDentalArteries);
+    document.getElementById('btn-dental-veins')?.classList.toggle('active', this.showDentalVeins);
+    document.getElementById('btn-dental-nerves')?.classList.toggle('active', this.showTrigeminal);
+    document.getElementById('btn-joint-arteries')?.classList.toggle('active', this.showJointArteries);
+    document.getElementById('btn-joint-veins')?.classList.toggle('active', this.showJointVeins);
+    document.getElementById('btn-joint-nerves')?.classList.toggle('active', this.showJointNerves);
+  }
+
   // --- VISIBILITY HOOK FOR MASTER syncSceneVisibility ---
   isMeshVisible(mesh) {
     if (this.mode === 'dental') {
       if (this.dentalNerveMeshes.has(mesh)) return this.showTrigeminal || this.selectedTmjId === 'tmj_nerves';
+      if (this.dentalMuscleMeshes.has(mesh)) return this.showDentalMuscles;
+      if (this.dentalArteryMeshes.has(mesh)) return this.showDentalArteries;
+      if (this.dentalVeinMeshes.has(mesh)) return this.showDentalVeins;
       return this.dentalMeshes.has(mesh);
     }
     if (this.mode === 'joints') {
@@ -309,6 +345,9 @@ export class SpecialStudiosController {
       if (this.jointLigamentMeshes.has(mesh)) return true;
       if (this.jointCapsuleMeshes.has(mesh)) return !this.hideCapsule;
       if (this.jointMuscleMeshes.has(mesh)) return this.showJointMuscles;
+      if (this.jointArteryMeshes.has(mesh)) return this.showJointArteries;
+      if (this.jointVeinMeshes.has(mesh)) return this.showJointVeins;
+      if (this.jointNerveMeshes.has(mesh)) return this.showJointNerves;
       return false;
     }
     return false;
@@ -351,16 +390,23 @@ export class SpecialStudiosController {
     this.dentalLowerMeshes.clear();
     this.dentalNerveMeshes.clear();
     this.dentalBoneGhostMeshes.clear();
+    this.dentalMuscleMeshes.clear();
+    this.dentalArteryMeshes.clear();
+    this.dentalVeinMeshes.clear();
 
     const dentalSkullBones = new Set(['maxillal', 'maxillar', 'mandible', 'temporalbonel', 'temporalboner', 'palatinebonel', 'palatineboner', 'zygomaticbonel', 'zygomaticboner']);
     const tmjRe = /temporomandibular|sphenomandibular|stylomandibular/i;
-    const trigemRe = /trigeminal|maxillary nerve|mandibular nerve|inferior alveolar|lingual nerve|mental nerve/i;
+    const trigemRe = /trigeminal|maxillary nerve|mandibular nerve|inferior alveolar|lingual nerve|mental nerve|facial nerve|buccal nerve|auriculotemporal/i;
+    const veinRe = /(vein|vena|venous|sinus|jugular|pterygoid plexus|retromandibular|facial vein|maxillary vein)/i;
+    const tmpBox = new THREE.Box3();
+    const tmpCenter = new THREE.Vector3();
 
     this.scene.traverse(node => {
-      if (!node.isMesh) return;
-      const raw = (node.userData?.canonicalName || node.name || '').replace(/_/g, ' ');
+      if (!node.isMesh || !node.geometry) return;
+      const ud = node.userData || {};
+      const raw = (ud.canonicalName || node.name || '').replace(/_/g, ' ');
       const norm = normKey(raw);
-      const sys = node.userData?.system;
+      const sys = ud.system;
 
       if (sys === 'skeletal' || sys === 'joints') {
         if (this.toothNormToFdi.has(norm)) {
@@ -378,6 +424,21 @@ export class SpecialStudiosController {
         }
       } else if (sys === 'nervous' && trigemRe.test(raw) && !/nucleus/i.test(raw)) {
         this.dentalNerveMeshes.add(node);
+      } else if ((sys === 'muscular' || sys === 'cardiovascular' || sys === 'nervous') && !ud.isFascia && !ud.isOriginInsertion && !ud.isLymphatic) {
+        node.updateWorldMatrix(true, false);
+        if (!node.geometry.boundingBox) node.geometry.computeBoundingBox();
+        tmpBox.copy(node.geometry.boundingBox).applyMatrix4(node.matrixWorld);
+        tmpBox.getCenter(tmpCenter);
+        const inOralZone = (tmpCenter.y >= 1.43 && tmpCenter.y <= 1.64 && Math.abs(tmpCenter.x) <= 0.145 && tmpCenter.z >= -0.08 && tmpCenter.z <= 0.145);
+        if (!inOralZone) return;
+        if (sys === 'muscular') {
+          this.dentalMuscleMeshes.add(node);
+        } else if (sys === 'cardiovascular') {
+          if (veinRe.test(raw)) this.dentalVeinMeshes.add(node);
+          else this.dentalArteryMeshes.add(node);
+        } else if (sys === 'nervous' && !/(nucleus|brain|cerebr|cerebell|cortex|gyrus|sulcus|ventricle|thalamus|hippocampus|amygdala|pons|medulla oblongata|eyeball|cornea|sclera|lens|iris|retina|vitreous|choroid|dura mater)/i.test(raw)) {
+          this.dentalNerveMeshes.add(node);
+        }
       }
     });
   }
@@ -652,10 +713,14 @@ export class SpecialStudiosController {
     this.jointCapsuleMeshes.clear();
     this.jointLigamentMeshes.clear();
     this.jointMuscleMeshes.clear();
+    this.jointArteryMeshes.clear();
+    this.jointVeinMeshes.clear();
+    this.jointNerveMeshes.clear();
 
     const def = KEY_JOINTS[this.currentJointId];
     if (!def) return;
     const boneNorms = new Set(def.boneNames.map(normKey));
+    const jointWorldBox = new THREE.Box3();
 
     this.scene.traverse(node => {
       if (!node.isMesh) return;
@@ -665,6 +730,11 @@ export class SpecialStudiosController {
 
       if (sys === 'skeletal' && boneNorms.has(norm)) {
         this.jointBoneMeshes.add(node);
+        node.updateWorldMatrix(true, false);
+        if (node.geometry) {
+          if (!node.geometry.boundingBox) node.geometry.computeBoundingBox();
+          jointWorldBox.union(new THREE.Box3().copy(node.geometry.boundingBox).applyMatrix4(node.matrixWorld));
+        }
       } else if (sys === 'joints') {
         if (def.capsuleRe.test(raw)) {
           this.jointCapsuleMeshes.add(node);
@@ -677,6 +747,36 @@ export class SpecialStudiosController {
         }
       }
     });
+
+    // Indicizza Arterie, Vene e Nervi che attraversano il volume dell'articolazione isolata
+    if (!jointWorldBox.isEmpty()) {
+      const expandedBox = jointWorldBox.clone().expandByScalar(0.065);
+      const veinRe = /(vein|vena|venous|saphenous|cephalic|basilic|cubital|popliteal vein|femoral vein|axillary vein|subclavian vein|brachial vein|sinus)/i;
+      const tmpBox = new THREE.Box3();
+      const tmpCenter = new THREE.Vector3();
+
+      this.scene.traverse(node => {
+        if (!node.isMesh || !node.geometry) return;
+        const ud = node.userData || {};
+        if (ud.isFascia || ud.isOriginInsertion || ud.isLymphatic) return;
+        const sys = ud.system;
+        if (sys !== 'cardiovascular' && sys !== 'nervous') return;
+
+        node.updateWorldMatrix(true, false);
+        if (!node.geometry.boundingBox) node.geometry.computeBoundingBox();
+        tmpBox.copy(node.geometry.boundingBox).applyMatrix4(node.matrixWorld);
+        tmpBox.getCenter(tmpCenter);
+        if (!expandedBox.containsPoint(tmpCenter) && !expandedBox.intersectsBox(tmpBox)) return;
+
+        const raw = (ud.canonicalName || node.name || '').replace(/_/g, ' ');
+        if (sys === 'cardiovascular') {
+          if (veinRe.test(raw)) this.jointVeinMeshes.add(node);
+          else this.jointArteryMeshes.add(node);
+        } else if (sys === 'nervous') {
+          this.jointNerveMeshes.add(node);
+        }
+      });
+    }
   }
 
   _applyJointVisuals() {
@@ -888,10 +988,29 @@ export class SpecialStudiosController {
       this._indexDentalMeshes();
       this.showTrigeminal = !this.showTrigeminal;
       this._applyDentalVisuals();
+      this._syncExtraLayerButtons();
       this.syncSceneVisibility();
       this.renderDentalPanel();
-      this.showToast(this.showTrigeminal ? 'Trigemino V2/V3 & Nervo Alveolare Inf. visibili' : 'Trigemino nascosto');
+      this.showToast(this.showTrigeminal ? 'Trigemino V2/V3 & Nervi Facciali visibili' : 'Nervi nascosti');
     });
+
+    const toggleDentalLayer = async (prop, sysKey, labelOn, labelOff) => {
+      if (!this[prop]) {
+        await this.ensureSystemLoaded(sysKey);
+        this._indexDentalMeshes();
+      }
+      this[prop] = !this[prop];
+      this._syncExtraLayerButtons();
+      this.syncSceneVisibility();
+      this.showToast(this[prop] ? labelOn : labelOff);
+    };
+
+    document.getElementById('btn-dental-muscles')?.addEventListener('click', () =>
+      toggleDentalLayer('showDentalMuscles', 'muscular', 'Muscoli masticatori & mimici attivi', 'Muscoli nascosti'));
+    document.getElementById('btn-dental-arteries')?.addEventListener('click', () =>
+      toggleDentalLayer('showDentalArteries', 'cardiovascular', 'Arterie maxillo-mandibolari attive', 'Arterie nascoste'));
+    document.getElementById('btn-dental-veins')?.addEventListener('click', () =>
+      toggleDentalLayer('showDentalVeins', 'cardiovascular', 'Vene & plesso pterigoideo attivi', 'Vene nascoste'));
 
     const openSlider = document.getElementById('dental-open-slider');
     const openVal = document.getElementById('dental-open-val');
@@ -931,5 +1050,23 @@ export class SpecialStudiosController {
       this.renderJointsPanel();
       this.showToast(this.showJointMuscles ? 'Muscoli motori sovrapposti' : 'Muscoli motori nascosti');
     });
+
+    const toggleJointLayer = async (prop, sysKey, labelOn, labelOff) => {
+      if (!this[prop]) {
+        await this.ensureSystemLoaded(sysKey);
+        this._indexCurrentJointMeshes();
+      }
+      this[prop] = !this[prop];
+      this._syncExtraLayerButtons();
+      this.syncSceneVisibility();
+      this.showToast(this[prop] ? labelOn : labelOff);
+    };
+
+    document.getElementById('btn-joint-arteries')?.addEventListener('click', () =>
+      toggleJointLayer('showJointArteries', 'cardiovascular', 'Arterie articolari attive', 'Arterie nascoste'));
+    document.getElementById('btn-joint-veins')?.addEventListener('click', () =>
+      toggleJointLayer('showJointVeins', 'cardiovascular', 'Vene articolari attive', 'Vene nascoste'));
+    document.getElementById('btn-joint-nerves')?.addEventListener('click', () =>
+      toggleJointLayer('showJointNerves', 'nervous', 'Nervi articolari attivi', 'Nervi nascosti'));
   }
 }

@@ -740,6 +740,10 @@ export class SkullStudioController {
     this.showTMJ = true;
     this.showAllSutures = false;
     this.showCranialNerves = false;
+    this.showSkullMuscles = false;
+    this.showSkullArteries = false;
+    this.showSkullVeins = false;
+    this.showSkullNervesLayer = false;
     this.cutMode = 'none'; // 'none' | 'endocranial' | 'sagittal'
     this.neighborsOnly = false;
 
@@ -772,6 +776,10 @@ export class SkullStudioController {
     this.allSkullMeshes = new Set();
     this.teethMeshes = new Set();
     this.tmjMeshes = new Set();
+    this.skullMuscleMeshes = new Set();
+    this.skullArteryMeshes = new Set();
+    this.skullVeinMeshes = new Set();
+    this.skullNerveExtraMeshes = new Set();
     this.originalPositions = new Map(); // mesh -> THREE.Vector3
     this.skullMaterials = new Map(); // mesh -> THREE.MeshStandardMaterial (cloned for skull studio)
     this.savedBaseMaterials = new Map(); // mesh -> original material before entering skull mode
@@ -1066,9 +1074,16 @@ export class SkullStudioController {
     this.selectedForamenId = null;
     this.selectedNerveId = null;
     this.showCranialNerves = false;
+    this.showSkullMuscles = false;
+    this.showSkullArteries = false;
+    this.showSkullVeins = false;
+    this.showSkullNervesLayer = false;
     this.cutMode = 'none';
     this.explodeAmount = 0;
     this.neighborsOnly = false;
+
+    const regBanner = document.getElementById('region-isolation-banner');
+    if (regBanner) regBanner.style.display = 'none';
 
     // Clone dedicated materials for all skull meshes so we never mutate shared materials
     this.allSkullMeshes.forEach(mesh => {
@@ -1122,6 +1137,10 @@ export class SkullStudioController {
     this.selectedForamenId = null;
     this.selectedNerveId = null;
     this.showCranialNerves = false;
+    this.showSkullMuscles = false;
+    this.showSkullArteries = false;
+    this.showSkullVeins = false;
+    this.showSkullNervesLayer = false;
 
     this.allCranialNerveMeshes.forEach(mesh => {
       const saved = this.nerveSavedMaterials.get(mesh);
@@ -1158,8 +1177,54 @@ export class SkullStudioController {
     this.wakeRenderLoop(30);
   }
 
+  _indexSkullExtraLayers() {
+    this.skullMuscleMeshes.clear();
+    this.skullArteryMeshes.clear();
+    this.skullVeinMeshes.clear();
+    this.skullNerveExtraMeshes.clear();
+
+    const veinRe = /(vein|vena|venous|sinus|jugular|petrosal|cavernous|sigmoid|transverse|sagittal|straight|occipital sinus|pterygoid plexus|emissary|diploic)/i;
+    const tmpBox = new THREE.Box3();
+    const tmpCenter = new THREE.Vector3();
+
+    this.scene.traverse(node => {
+      if (!node.isMesh || !node.geometry) return;
+      const ud = node.userData || {};
+      if (ud.isFascia || ud.isOriginInsertion || ud.isLymphatic) return;
+      const sys = ud.system;
+      if (sys !== 'muscular' && sys !== 'cardiovascular' && sys !== 'nervous') return;
+
+      node.updateWorldMatrix(true, false);
+      if (!node.geometry.boundingBox) node.geometry.computeBoundingBox();
+      tmpBox.copy(node.geometry.boundingBox).applyMatrix4(node.matrixWorld);
+      tmpBox.getCenter(tmpCenter);
+
+      // Volume anatomico cranio-facciale + collo superiore
+      const inHead = (tmpCenter.y >= 1.43 && tmpCenter.y <= 1.76 && Math.abs(tmpCenter.x) <= 0.16 && tmpCenter.z >= -0.15 && tmpCenter.z <= 0.15);
+      if (!inHead) return;
+
+      const raw = (ud.canonicalName || node.name || '').replace(/_/g, ' ');
+      if (sys === 'muscular') {
+        this.skullMuscleMeshes.add(node);
+      } else if (sys === 'cardiovascular') {
+        if (veinRe.test(raw)) this.skullVeinMeshes.add(node);
+        else this.skullArteryMeshes.add(node);
+      } else if (sys === 'nervous') {
+        // Escludi encefalo/bulbi oculari dal livello Nervi per mostrare in modo pulito i nervi cranici e periferici
+        if (!/(brain|cerebr|cerebell|cortex|gyrus|sulcus|ventricle|thalamus|hippocampus|amygdala|corpus callosum|fornix|pons|medulla oblongata|eyeball|cornea|sclera|lens|iris|retina|vitreous|choroid|dura mater|pia mater|arachnoid)/i.test(raw)) {
+          this.skullNerveExtraMeshes.add(node);
+        }
+      }
+    });
+  }
+
   // --- VISIBILITY CHECK CALLED BY MASTER syncSceneVisibility ---
   isMeshVisibleInSkullMode(mesh) {
+    if (this.showSkullMuscles && this.skullMuscleMeshes.has(mesh)) return true;
+    if (this.showSkullArteries && this.skullArteryMeshes.has(mesh)) return true;
+    if (this.showSkullVeins && this.skullVeinMeshes.has(mesh)) return true;
+    if (this.showSkullNervesLayer && (this.skullNerveExtraMeshes.has(mesh) || this.allCranialNerveMeshes.has(mesh))) return true;
+
     if (this.allCranialNerveMeshes.has(mesh)) {
       if (this.showCranialNerves) return true;
       if (this.selectedNerveId) {
@@ -1866,10 +1931,36 @@ export class SkullStudioController {
       this.syncSceneVisibility();
     });
 
+    // Livelli extra nel Cranio: Muscoli · Arterie · Vene · Nervi
+    const toggleSkullLayer = async (prop, sysKey, labelOn, labelOff) => {
+      if (!this[prop]) {
+        await this.ensureSystemLoaded(sysKey);
+        this._indexSkullExtraLayers();
+        if (sysKey === 'nervous') this._indexCranialNerveMeshes?.();
+      }
+      this[prop] = !this[prop];
+      this._syncControlButtonsUI();
+      this.syncSceneVisibility();
+      this.showToast(this[prop] ? labelOn : labelOff);
+    };
+
+    document.getElementById('btn-skull-layer-muscles')?.addEventListener('click', () =>
+      toggleSkullLayer('showSkullMuscles', 'muscular', 'Livello Muscoli del Cranio attivo', 'Muscoli nascosti'));
+    document.getElementById('btn-skull-layer-arteries')?.addEventListener('click', () =>
+      toggleSkullLayer('showSkullArteries', 'cardiovascular', 'Livello Arterie Craniche attivo', 'Arterie nascoste'));
+    document.getElementById('btn-skull-layer-veins')?.addEventListener('click', () =>
+      toggleSkullLayer('showSkullVeins', 'cardiovascular', 'Livello Vene & Seni Durali attivo', 'Vene nascoste'));
+    document.getElementById('btn-skull-layer-nerves')?.addEventListener('click', () =>
+      toggleSkullLayer('showSkullNervesLayer', 'nervous', 'Livello Nervi Cranici & Facciali attivo', 'Nervi nascosti'));
+
     document.getElementById('btn-skull-reset')?.addEventListener('click', () => {
       this.cutMode = 'none';
       this.showTeeth = true;
       this.showTMJ = true;
+      this.showSkullMuscles = false;
+      this.showSkullArteries = false;
+      this.showSkullVeins = false;
+      this.showSkullNervesLayer = false;
       this.setExplode(0, true);
       this.clearSelection();
       this.setSkullCamera('front-34');
@@ -1911,6 +2002,10 @@ export class SkullStudioController {
     document.getElementById('btn-skull-calvaria')?.classList.toggle('active', this.cutMode === 'endocranial');
     document.getElementById('btn-skull-sagittal')?.classList.toggle('active', this.cutMode === 'sagittal');
     document.getElementById('btn-skull-teeth')?.classList.toggle('active', this.showTeeth);
+    document.getElementById('btn-skull-layer-muscles')?.classList.toggle('active', this.showSkullMuscles);
+    document.getElementById('btn-skull-layer-arteries')?.classList.toggle('active', this.showSkullArteries);
+    document.getElementById('btn-skull-layer-veins')?.classList.toggle('active', this.showSkullVeins);
+    document.getElementById('btn-skull-layer-nerves')?.classList.toggle('active', this.showSkullNervesLayer);
   }
 
   renderPanelLists() {

@@ -52,7 +52,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700;800&family=Spectral:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./landing.css?v=2.0">
+  <link rel="stylesheet" href="./landing.css?v=2.1">
 </head>
 <body>
   <div class="ambient-glow" aria-hidden="true"></div>
@@ -143,11 +143,26 @@
           </div>
         </div>
 
-        <!-- Visual Stage: Nuova Illustrazione Anatomica KORP3D -->
+        <!-- Visual Stage: ANIMAZIONE 3D REALE INTERATTIVA IN PRIMO PIANO -->
         <div class="hero-visual">
-          <div class="hero-artwork-frame">
-            <img src="./assets/korp3d-hero.jpg" alt="Illustrazione anatomica tridimensionale KORP3D — cranio, encefalo, muscoli, nervi, vasi e cuore" class="hero-artwork-img" width="1024" height="1024">
+          <div class="hero-artwork-frame hero-3d-stage" id="hero-3d-stage">
+            <img src="./assets/korp3d-hero.jpg" alt="Anteprima anatomica tridimensionale KORP3D" class="hero-artwork-img hero-3d-poster" id="hero-3d-poster" width="1024" height="1024">
+            <canvas id="hero-3d-canvas" class="hero-3d-canvas" aria-label="Modello anatomico 3D interattivo KORP3D"></canvas>
             <div class="hero-artwork-vignette" aria-hidden="true"></div>
+
+            <!-- Status Pill in alto a sinistra -->
+            <div class="hero-3d-status glass" id="hero-3d-status">
+              <span class="live-pulse-dot"></span>
+              <span>3D Live · Caricamento…</span>
+            </div>
+
+            <!-- Controlli Preset Live 3D direttamente nella Hero -->
+            <div class="hero-3d-controls glass" role="group" aria-label="Cambia vista 3D in anteprima">
+              <button type="button" class="hero-3d-pill active" data-hero-preset="bust">Scheletro</button>
+              <button type="button" class="hero-3d-pill" data-hero-preset="skull">Cranio</button>
+              <button type="button" class="hero-3d-pill" data-hero-preset="muscles">Muscoli</button>
+              <button type="button" class="hero-3d-pill" data-hero-preset="vessels">Vasi</button>
+            </div>
           </div>
 
           <div class="floating-metric metric-top-left glass">
@@ -158,19 +173,11 @@
             </div>
           </div>
 
-          <div class="floating-metric metric-bottom-left glass">
+          <div class="floating-metric metric-bottom-right glass">
             <span class="metric-dot gold"></span>
             <div>
               <strong>1.200+ Reperi Ossei</strong>
               <span>Pin BVH millimetrici</span>
-            </div>
-          </div>
-
-          <div class="floating-metric metric-bottom-right glass">
-            <span class="metric-dot emerald"></span>
-            <div>
-              <strong>Wikipedia Live</strong>
-              <span>Fonti su ogni struttura</span>
             </div>
           </div>
         </div>
@@ -255,32 +262,16 @@
 
           <!-- 2. Studio del Cranio & Suture -->
           <a href="./app/?mode=skull" class="plate-card" data-cat="core">
-            <div class="plate-stage stage-skull">
+            <div class="plate-stage stage-render">
               <span class="plate-tag-left accent-cyan">OSTEOLOGIA</span>
               <span class="plate-tag-right">TESTA</span>
-              <svg class="plate-emblem" viewBox="0 0 160 160" fill="none" aria-hidden="true">
-                <circle cx="80" cy="74" r="46" stroke="url(#gSkull)" stroke-width="2.2" fill="rgba(245,158,11,0.08)"/>
-                <path d="M54 56c8-12 20-18 26-18s18 6 26 18" stroke="#F59E0B" stroke-width="1.6" stroke-dasharray="3 3"/>
-                <path d="M80 28v32m-24 22c7-4 15-4 24 0 9-4 17-4 24 0" stroke="#72B4D0" stroke-width="1.6"/>
-                <circle cx="64" cy="79" r="9" stroke="#eef3f6" stroke-width="1.8" fill="rgba(7,10,13,0.6)"/>
-                <circle cx="96" cy="79" r="9" stroke="#eef3f6" stroke-width="1.8" fill="rgba(7,10,13,0.6)"/>
-                <path d="M75 94l5-8 5 8h-10Z" stroke="#eef3f6" stroke-width="1.5"/>
-                <path d="M58 106c0 12 10 20 22 20s22-8 22-20" stroke="url(#gSkull)" stroke-width="2"/>
-                <path d="M66 112v10m7-9v11m7-11v11m7-11v11m7-10v10" stroke="rgba(238,243,246,0.55)" stroke-width="1.4"/>
-                <circle cx="80" cy="40" r="3.5" fill="#FFD43B"/>
-                <circle cx="48" cy="68" r="3.5" fill="#72B4D0"/>
-                <defs>
-                  <linearGradient id="gSkull" x1="34" y1="28" x2="126" y2="126">
-                    <stop stop-color="#F59E0B"/><stop offset="1" stop-color="#72B4D0"/>
-                  </linearGradient>
-                </defs>
-              </svg>
+              <img src="./assets/plate-skull.jpg" alt="Render 3D Studio del Cranio e suture craniche" class="plate-stage-img plate-render-img" loading="lazy">
             </div>
             <div class="plate-meta">
               <div class="plate-meta-text">
                 <h3 class="plate-title">Studio del Cranio</h3>
-                <p class="plate-desc">22 ossa colorate, 18 suture 3D, esploso cranico 0–100%, apertura calotta e taglio sagittale.</p>
-                <div class="plate-count">22 OSSA · 18 SUTURE · PUNTI CRANIOMETRICI</div>
+                <p class="plate-desc">22 ossa colorate, 18 suture 3D, esploso cranico 0–100%, calotta e livelli Muscoli/Arterie/Vene/Nervi.</p>
+                <div class="plate-count">22 OSSA · 18 SUTURE · LIVELLI NEUROVASCOLARI</div>
               </div>
               <span class="plate-arrow" aria-hidden="true">→</span>
             </div>
@@ -288,24 +279,15 @@
 
           <!-- 3. Fori della Base & Nervi Cranici I-XII -->
           <a href="./app/?mode=skull&tab=foramina" class="plate-card" data-cat="core">
-            <div class="plate-stage stage-foramina">
+            <div class="plate-stage stage-render">
               <span class="plate-tag-left accent-violet">NEUROANATOMIA</span>
               <span class="plate-tag-right">BASE CRANICA</span>
-              <svg class="plate-emblem" viewBox="0 0 160 160" fill="none" aria-hidden="true">
-                <ellipse cx="80" cy="80" rx="50" ry="38" stroke="rgba(167,139,250,0.6)" stroke-width="2" fill="rgba(139,92,246,0.08)"/>
-                <ellipse cx="80" cy="84" rx="14" ry="18" stroke="#FFD43B" stroke-width="2" fill="rgba(7,10,13,0.75)"/>
-                <circle cx="56" cy="64" r="5" fill="#72B4D0" fill-opacity="0.3" stroke="#72B4D0" stroke-width="1.6"/>
-                <circle cx="104" cy="64" r="5" fill="#72B4D0" fill-opacity="0.3" stroke="#72B4D0" stroke-width="1.6"/>
-                <circle cx="50" cy="84" r="4.5" fill="#A78BFA" fill-opacity="0.35" stroke="#A78BFA" stroke-width="1.6"/>
-                <circle cx="110" cy="84" r="4.5" fill="#A78BFA" fill-opacity="0.35" stroke="#A78BFA" stroke-width="1.6"/>
-                <path d="M56 64 36 44m68 20 20-20M50 84 26 92m84-8 24 8" stroke="#FFD43B" stroke-width="1.5" stroke-dasharray="3 3"/>
-                <text x="80" y="138" text-anchor="middle" fill="#C4B5FD" font-size="11" font-family="Figtree,sans-serif" font-weight="700" letter-spacing="2">CN I — XII</text>
-              </svg>
+              <img src="./assets/plate-foramina.jpg" alt="Render 3D Base endocranica, fori e nervi cranici" class="plate-stage-img plate-render-img" loading="lazy">
             </div>
             <div class="plate-meta">
               <div class="plate-meta-text">
                 <h3 class="plate-title">Fori &amp; Nervi Cranici I–XII</h3>
-                <p class="plate-desc">Base endocranica interattiva: fori di emergenza, strutture passanti e i 12 nervi cranici.</p>
+                <p class="plate-desc">Base endocranica interattiva: fori di emergenza, seni venosi, arterie e tutti i 12 nervi cranici.</p>
                 <div class="plate-count">10 FORI DELLA BASE · 12 NERVI CRANICI</div>
               </div>
               <span class="plate-arrow" aria-hidden="true">→</span>
@@ -314,26 +296,16 @@
 
           <!-- 4. Odontoiatria & ATM -->
           <a href="./app/?mode=dental" class="plate-card" data-cat="core">
-            <div class="plate-stage stage-dental">
+            <div class="plate-stage stage-render">
               <span class="plate-tag-left accent-cyan">ODONTOIATRIA</span>
               <span class="plate-tag-right">ARCATE &amp; ATM</span>
-              <svg class="plate-emblem" viewBox="0 0 160 160" fill="none" aria-hidden="true">
-                <path d="M40 94c0-32 16-54 40-54s40 22 40 54" stroke="#72B4D0" stroke-width="2" stroke-dasharray="4 4"/>
-                <rect x="44" y="82" width="12" height="16" rx="4" stroke="#eef3f6" stroke-width="1.6" fill="rgba(114,180,208,0.14)"/>
-                <rect x="52" y="64" width="12" height="15" rx="4" stroke="#eef3f6" stroke-width="1.6" fill="rgba(114,180,208,0.14)"/>
-                <rect x="64" y="51" width="12" height="15" rx="4" stroke="#eef3f6" stroke-width="1.6" fill="rgba(114,180,208,0.2)"/>
-                <rect x="84" y="51" width="12" height="15" rx="4" stroke="#eef3f6" stroke-width="1.6" fill="rgba(114,180,208,0.2)"/>
-                <rect x="96" y="64" width="12" height="15" rx="4" stroke="#eef3f6" stroke-width="1.6" fill="rgba(114,180,208,0.14)"/>
-                <rect x="104" y="82" width="12" height="16" rx="4" stroke="#eef3f6" stroke-width="1.6" fill="rgba(114,180,208,0.14)"/>
-                <path d="M36 108c18 14 70 14 88 0" stroke="#FFD43B" stroke-width="1.8" stroke-linecap="round"/>
-                <text x="80" y="138" text-anchor="middle" fill="#72B4D0" font-size="11" font-family="Figtree,sans-serif" font-weight="700" letter-spacing="2">FDI 11–47 · V2/V3</text>
-              </svg>
+              <img src="./assets/plate-dental.jpg" alt="Render 3D Arcate dentarie FDI, ATM e nervo trigemino" class="plate-stage-img plate-render-img" loading="lazy">
             </div>
             <div class="plate-meta">
               <div class="plate-meta-text">
                 <h3 class="plate-title">Odontoiatria &amp; ATM</h3>
-                <p class="plate-desc">Odontogramma FDI interattivo sui 28 denti 3D, apertura bocca, disco ATM e Nervo Trigemino V2/V3.</p>
-                <div class="plate-count">28 DENTI FDI · ATM · TRIGEMINO</div>
+                <p class="plate-desc">Odontogramma FDI sui 28 denti 3D, apertura bocca, ATM e livelli Muscoli, Arterie, Vene e Trigemino.</p>
+                <div class="plate-count">28 DENTI FDI · ATM · MUSCOLI &amp; VASI</div>
               </div>
               <span class="plate-arrow" aria-hidden="true">→</span>
             </div>
@@ -341,23 +313,16 @@
 
           <!-- 5. Spalla -->
           <a href="./app/?mode=joints&joint=shoulder" class="plate-card" data-cat="joints">
-            <div class="plate-stage stage-joint">
+            <div class="plate-stage stage-render">
               <span class="plate-tag-left accent-emerald">ARTICOLAZIONE</span>
               <span class="plate-tag-right">ARTO SUPERIORE</span>
-              <svg class="plate-emblem" viewBox="0 0 160 160" fill="none" aria-hidden="true">
-                <path d="M38 56c24-8 46-6 66 4" stroke="#eef3f6" stroke-width="2.2" stroke-linecap="round"/>
-                <circle cx="96" cy="82" r="21" stroke="#10B981" stroke-width="2.2" fill="rgba(16,185,129,0.12)"/>
-                <path d="M74 68c-6 10-6 22 0 32" stroke="#72B4D0" stroke-width="3" stroke-linecap="round"/>
-                <path d="M96 103v30" stroke="#eef3f6" stroke-width="6" stroke-linecap="round" opacity="0.25"/>
-                <path d="M88 102v30m16-30v30" stroke="#eef3f6" stroke-width="1.8" stroke-linecap="round"/>
-                <path d="M78 72c10 2 18 8 22 18" stroke="#FFD43B" stroke-width="1.6" stroke-dasharray="3 3"/>
-              </svg>
+              <img src="./assets/plate-shoulder.jpg" alt="Render 3D Articolazione della Spalla" class="plate-stage-img plate-render-img" loading="lazy">
             </div>
             <div class="plate-meta">
               <div class="plate-meta-text">
                 <h3 class="plate-title">Spalla</h3>
-                <p class="plate-desc">Articolazione gleno-omerale, cercine glenoideo, legamenti, capsula apribile e cuffia dei rotatori.</p>
-                <div class="plate-count">CAPSULA APRIBILE · CUFFIA ROTATORI</div>
+                <p class="plate-desc">Isolata dal resto del corpo: cercine glenoideo, capsula apribile, cuffia dei rotatori, vasi e nervi.</p>
+                <div class="plate-count">ISOLATA · CAPSULA · CUFFIA · VASI &amp; NERVI</div>
               </div>
               <span class="plate-arrow" aria-hidden="true">→</span>
             </div>
@@ -365,22 +330,16 @@
 
           <!-- 6. Ginocchio -->
           <a href="./app/?mode=joints&joint=knee" class="plate-card" data-cat="joints">
-            <div class="plate-stage stage-joint">
+            <div class="plate-stage stage-render">
               <span class="plate-tag-left accent-emerald">ARTICOLAZIONE</span>
               <span class="plate-tag-right">ARTO INFERIORE</span>
-              <svg class="plate-emblem" viewBox="0 0 160 160" fill="none" aria-hidden="true">
-                <path d="M62 34v34c0 10 8 14 18 14s18-4 18-14V34" stroke="#eef3f6" stroke-width="2" fill="rgba(238,243,246,0.06)"/>
-                <path d="M62 128V96c0-8 8-12 18-12s18 4 18 12v32" stroke="#eef3f6" stroke-width="2" fill="rgba(238,243,246,0.06)"/>
-                <path d="M72 72 88 94M88 72 72 94" stroke="#FFD43B" stroke-width="2.4" stroke-linecap="round"/>
-                <path d="M58 84h16m12 0h16" stroke="#10B981" stroke-width="3.2" stroke-linecap="round"/>
-                <path d="M54 62v42m52-42v42" stroke="#72B4D0" stroke-width="1.8" stroke-dasharray="4 3"/>
-              </svg>
+              <img src="./assets/plate-knee.jpg" alt="Render 3D Articolazione del Ginocchio con LCA e menischi" class="plate-stage-img plate-render-img" loading="lazy">
             </div>
             <div class="plate-meta">
               <div class="plate-meta-text">
                 <h3 class="plate-title">Ginocchio</h3>
-                <p class="plate-desc">Crociati anteriore e posteriore (LCA/LCP), menischi, collaterali, capsula e apparato estensore.</p>
-                <div class="plate-count">LCA · LCP · MENISCHI · COLLATERALI</div>
+                <p class="plate-desc">Isolato in 3D: crociati (LCA/LCP), menischi, collaterali, capsula, muscoli motori e fascio popliteo.</p>
+                <div class="plate-count">ISOLATO · LCA · LCP · MENISCHI · VASI</div>
               </div>
               <span class="plate-arrow" aria-hidden="true">→</span>
             </div>
@@ -388,23 +347,16 @@
 
           <!-- 7. Anca -->
           <a href="./app/?mode=joints&joint=hip" class="plate-card" data-cat="joints">
-            <div class="plate-stage stage-joint">
+            <div class="plate-stage stage-render">
               <span class="plate-tag-left accent-emerald">ARTICOLAZIONE</span>
               <span class="plate-tag-right">ARTO INFERIORE</span>
-              <svg class="plate-emblem" viewBox="0 0 160 160" fill="none" aria-hidden="true">
-                <path d="M44 48c16-12 42-10 52 12" stroke="#eef3f6" stroke-width="2" stroke-linecap="round"/>
-                <path d="M62 66a22 22 0 0 1 30 6" stroke="#72B4D0" stroke-width="3" stroke-linecap="round"/>
-                <circle cx="80" cy="84" r="18" stroke="#10B981" stroke-width="2.2" fill="rgba(16,185,129,0.12)"/>
-                <path d="M92 98 110 126" stroke="#eef3f6" stroke-width="2.4" stroke-linecap="round"/>
-                <path d="M76 100 94 128" stroke="#eef3f6" stroke-width="2.4" stroke-linecap="round"/>
-                <path d="M66 78c10 8 18 14 28 22" stroke="#FFD43B" stroke-width="1.6" stroke-dasharray="3 3"/>
-              </svg>
+              <img src="./assets/plate-hip.jpg" alt="Render 3D Articolazione dell'Anca" class="plate-stage-img plate-render-img" loading="lazy">
             </div>
             <div class="plate-meta">
               <div class="plate-meta-text">
                 <h3 class="plate-title">Anca</h3>
-                <p class="plate-desc">Enartrosi coxofemorale, labbro acetabolare, legamento ileofemorale di Bertin e muscoli stabilizzatori.</p>
-                <div class="plate-count">ACETABOLO · LEGAMENTO DI BERTIN</div>
+                <p class="plate-desc">Isolata in 3D: acetabolo, legamento di Bertin, muscoli pelvi-trocanterici, vasi femorali e nervo sciatico.</p>
+                <div class="plate-count">ISOLATA · ACETABOLO · BERTIN · VASI &amp; NERVI</div>
               </div>
               <span class="plate-arrow" aria-hidden="true">→</span>
             </div>
@@ -412,21 +364,16 @@
 
           <!-- 8. Gomito -->
           <a href="./app/?mode=joints&joint=elbow" class="plate-card" data-cat="joints">
-            <div class="plate-stage stage-joint">
+            <div class="plate-stage stage-render">
               <span class="plate-tag-left accent-emerald">ARTICOLAZIONE</span>
               <span class="plate-tag-right">ARTO SUPERIORE</span>
-              <svg class="plate-emblem" viewBox="0 0 160 160" fill="none" aria-hidden="true">
-                <path d="M72 34v44m16-44v44" stroke="#eef3f6" stroke-width="2" stroke-linecap="round"/>
-                <ellipse cx="80" cy="82" rx="18" ry="10" stroke="#10B981" stroke-width="2.2" fill="rgba(16,185,129,0.12)"/>
-                <path d="M66 94l-6 34m16-34-4 34m18-34 4 34m12-34 6 34" stroke="#eef3f6" stroke-width="1.8" stroke-linecap="round"/>
-                <path d="M60 88c12 4 28 4 40 0" stroke="#FFD43B" stroke-width="2.2" stroke-linecap="round"/>
-              </svg>
+              <img src="./assets/plate-elbow.jpg" alt="Render 3D Articolazione del Gomito" class="plate-stage-img plate-render-img" loading="lazy">
             </div>
             <div class="plate-meta">
               <div class="plate-meta-text">
                 <h3 class="plate-title">Gomito</h3>
-                <p class="plate-desc">Troclea omerale, capitello radiale, legamento anulare del radio, collaterali ulnare e radiale.</p>
-                <div class="plate-count">ANULARE · COLLATERALI · CAPSULA</div>
+                <p class="plate-desc">Isolato in 3D: troclea, capitello radiale, legamento anulare, collaterali, vasi brachiali e nervo ulnare.</p>
+                <div class="plate-count">ISOLATO · ANULARE · COLLATERALI · VASI</div>
               </div>
               <span class="plate-arrow" aria-hidden="true">→</span>
             </div>
@@ -665,9 +612,10 @@
     </div>
   </footer>
 
-  <!-- Dati leggeri in memoria per la Ricerca Globale istantanea dalla Homepage -->
+  <!-- Dati leggeri in memoria per la Ricerca Globale + Hero 3D interattiva -->
   <script src="./app/data/structures.js" defer></script>
   <script src="./app/data/landmarks_exact.js" defer></script>
-  <script src="./landing.js?v=2.0" defer></script>
+  <script src="./landing.js?v=2.1" defer></script>
+  <script src="./landing-hero-3d.bundle.js?v=2.1" defer></script>
 </body>
 </html>

@@ -1146,6 +1146,14 @@ async function init() {
     }, 180);
   }
 
+  // Esci dall'isolamento distretto tramite il banner superiore o il tasto "Corpo"
+  document.getElementById('btn-exit-region-isolation')?.addEventListener('click', () => {
+    clearRegionIsolation(true);
+  });
+  document.getElementById('mode-btn-body')?.addEventListener('click', () => {
+    if (state.isolatedRegion) clearRegionIsolation(true);
+  });
+
   // Registra Service Worker PWA per installazione e modalità offline
   initPWAOfflineSupport();
 
@@ -1158,8 +1166,13 @@ async function init() {
   });
 }
 
+const loadingPromises = new Map();
+
 async function ensureSystemLoaded(key) {
-  if (loadedSystems.has(key) || loadingSystems.has(key)) return;
+  if (loadedSystems.has(key)) return;
+  if (loadingPromises.has(key)) {
+    return loadingPromises.get(key);
+  }
   const sys = state.systems[key];
   if (!sys || !sys.file) return;
   loadingSystems.add(key);
@@ -1169,25 +1182,30 @@ async function ensureSystemLoaded(key) {
     const badge = btn.querySelector('.dock-state-badge');
     if (badge) badge.textContent = '...';
   }
-  try {
-    await loadSystemModel(key, sys.file);
-    loadedSystems.add(key);
-    initOrganRegistry();
-    syncSceneVisibility();
-    updateDrawerHierarchy();
-  } catch (err) {
-    console.warn(`Errore caricamento differito ${key}:`, err);
-  } finally {
-    loadingSystems.delete(key);
-    if (btn) {
-      btn.classList.remove('loading-sys');
-      const badge = btn.querySelector('.dock-state-badge');
-      if (badge) {
-        const st = appState.systemStates[key] || '100%';
-        badge.textContent = st === '100%' ? 'ON' : st;
+  const p = (async () => {
+    try {
+      await loadSystemModel(key, sys.file);
+      loadedSystems.add(key);
+      initOrganRegistry();
+      syncSceneVisibility();
+      updateDrawerHierarchy();
+    } catch (err) {
+      console.warn(`Errore caricamento differito ${key}:`, err);
+    } finally {
+      loadingSystems.delete(key);
+      loadingPromises.delete(key);
+      if (btn) {
+        btn.classList.remove('loading-sys');
+        const badge = btn.querySelector('.dock-state-badge');
+        if (badge) {
+          const st = appState.systemStates[key] || '100%';
+          badge.textContent = st === '100%' ? 'ON' : st;
+        }
       }
     }
-  }
+  })();
+  loadingPromises.set(key, p);
+  return p;
 }
 
 async function loadBackgroundSystems(keys) {
@@ -2754,6 +2772,9 @@ function syncSceneVisibility() {
           }
           isVis = isOverlayVis;
         }
+      } else if (isVis && state.isolatedRegion) {
+        // --- REGOLA D: ISOLAMENTO DISTRETTO TOPOGRAFICO (Torace, Addome, Arti, Testa/Collo) ---
+        isVis = isMeshInIsolatedRegion(node, state.isolatedRegion);
       }
     }
 
@@ -4755,38 +4776,163 @@ function resetCamera(preset) {
   animateCameraTo(target, camPos.distanceTo(target), camPos);
 }
 
+const REGION_ISOLATION_ALIASES = {
+  'head_neck': 'head_neck',
+  'head': 'head_neck',
+  'neck': 'head_neck',
+  'thorax': 'thorax',
+  'abdomen_pelvis': 'abdomen_pelvis',
+  'abdomen': 'abdomen_pelvis',
+  'pelvis': 'abdomen_pelvis',
+  'upper_limb': 'upper_limb',
+  'upper limb': 'upper_limb',
+  'lower_limb': 'lower_limb',
+  'lower limb': 'lower_limb'
+};
+
+const REGION_ISOLATION_META = {
+  head_neck: {
+    label: 'Testa e Collo',
+    center: new THREE.Vector3(0, 1.54, 0.01),
+    distance: 0.58,
+    camOffset: new THREE.Vector3(0.08, 0.04, 0.58)
+  },
+  thorax: {
+    label: 'Torace & Mediastino',
+    center: new THREE.Vector3(0, 1.25, 0.01),
+    distance: 0.72,
+    camOffset: new THREE.Vector3(0.08, 0.06, 0.72)
+  },
+  abdomen_pelvis: {
+    label: 'Addome & Pelvi',
+    center: new THREE.Vector3(0, 0.96, 0.01),
+    distance: 0.74,
+    camOffset: new THREE.Vector3(0.08, 0.05, 0.74)
+  },
+  upper_limb: {
+    label: 'Arto Superiore',
+    center: new THREE.Vector3(0.24, 1.12, 0.02),
+    distance: 0.98,
+    camOffset: new THREE.Vector3(0.18, 0.08, 0.96)
+  },
+  lower_limb: {
+    label: 'Arto Inferiore',
+    center: new THREE.Vector3(0, 0.48, 0.02),
+    distance: 1.22,
+    camOffset: new THREE.Vector3(0.12, 0.08, 1.20)
+  }
+};
+
+function getMeshWorldBoundsCached(node) {
+  if (!node || !node.geometry) return null;
+  if (node.userData && node.userData._cachedWorldBounds) {
+    return node.userData._cachedWorldBounds;
+  }
+  node.updateWorldMatrix(true, false);
+  if (!node.geometry.boundingBox) node.geometry.computeBoundingBox();
+  const box = new THREE.Box3().copy(node.geometry.boundingBox).applyMatrix4(node.matrixWorld);
+  const center = new THREE.Vector3();
+  box.getCenter(center);
+  const res = { box, center };
+  if (node.userData) node.userData._cachedWorldBounds = res;
+  return res;
+}
+
+function isMeshInIsolatedRegion(node, regionKey) {
+  const b = getMeshWorldBoundsCached(node);
+  if (!b) return false;
+  const { box, center } = b;
+  const absX = Math.abs(center.x);
+  const raw = ((node.userData?.canonicalName || node.name || '') + ' ' + (node.userData?.meta?.region || '')).toLowerCase();
+
+  if (regionKey === 'head_neck') {
+    if (absX > 0.16) return false;
+    return (center.y >= 1.37) || (box.max.y >= 1.44 && box.min.y >= 1.28);
+  }
+
+  if (regionKey === 'thorax') {
+    // Esclude le braccia laterali, conserva gabbia toracica, cuore, polmoni, colonna dorsale e muscoli toracici
+    if (absX > 0.215) return false;
+    if (/(humerus|radius|ulna|carpal|metacarpal|phalan|biceps brachii|triceps|brachialis|deltoid|forearm)/i.test(raw)) return false;
+    return (center.y >= 1.07 && center.y <= 1.45) || (box.min.y <= 1.38 && box.max.y >= 1.12 && absX <= 0.19 && box.max.y <= 1.48 && box.min.y >= 0.98);
+  }
+
+  if (regionKey === 'abdomen_pelvis') {
+    // Esclude mani/avambracci ai fianchi e conserva addome, visceri, colonna lombosacrale e bacino
+    if (absX > 0.215) return false;
+    if (/(humerus|radius|ulna|carpal|metacarpal|phalan|femur|patella|tibia|fibula|forearm|hand|wrist)/i.test(raw)) return false;
+    return (center.y >= 0.74 && center.y <= 1.18) || (box.min.y <= 1.10 && box.max.y >= 0.80 && absX <= 0.18 && box.min.y >= 0.68 && box.max.y <= 1.24);
+  }
+
+  if (regionKey === 'upper_limb') {
+    if (/(clavicle|scapula|humerus|radius|ulna|carpal|metacarpal|phalanx.*hand|finger of hand|deltoid|biceps brachii|triceps|coracobrachialis|brachialis|brachioradialis|pronator|supinator|flexor carpi|extensor carpi|flexor digitorum|extensor digitorum|supraspinatus|infraspinatus|subscapularis|teres major|teres minor|axillary|brachial|radial artery|ulnar artery|cephalic vein|basilic vein|median nerve|ulnar nerve|radial nerve|musculocutaneous|shoulder|elbow|wrist)/i.test(raw)) {
+      return center.y >= 0.58 && center.y <= 1.48;
+    }
+    return absX >= 0.155 && center.y >= 0.60 && center.y <= 1.46;
+  }
+
+  if (regionKey === 'lower_limb') {
+    if (/(hand|carpal|metacarpal|radius|ulna|humerus|forearm|wrist)/i.test(raw)) return false;
+    if (/(femur|patella|tibia|fibula|talus|calcaneus|tarsal|metatarsal|phalanx.*foot|hip bone|glute|quadriceps|rectus femoris|vastus|biceps femoris|semitendinosus|semimembranosus|sartorius|gracilis|adductor|pectineus|piriformis|obturator|iliopsoas|gastrocnemius|soleus|tibialis|fibularis|perone|poplite|femoral|sciatic|saphenous|knee|ankle|hip joint)/i.test(raw)) {
+      return center.y <= 1.04;
+    }
+    return center.y <= 0.92 && (center.y <= 0.72 || absX <= 0.21);
+  }
+
+  return true;
+}
+
+function syncRegionIsolationBanner() {
+  const banner = document.getElementById('region-isolation-banner');
+  const labelEl = document.getElementById('region-isolation-label');
+  if (!banner) return;
+  if (state.isolatedRegion && !(skullStudio && skullStudio.active) && !(specialStudios && specialStudios.active)) {
+    const meta = REGION_ISOLATION_META[state.isolatedRegion];
+    if (labelEl) labelEl.textContent = meta ? meta.label : state.isolatedRegion;
+    banner.style.display = 'inline-flex';
+  } else {
+    banner.style.display = 'none';
+  }
+}
+
+function clearRegionIsolation(showFeedback = true) {
+  if (!state.isolatedRegion) return;
+  state.isolatedRegion = null;
+  state.currentRegion = 'all';
+  syncRegionIsolationBanner();
+  syncSceneVisibility();
+  resetCamera('anterior');
+  if (showFeedback) showToast('Vista Corpo Intero ripristinata');
+}
+
 function focusRegion(region) {
-  state.currentRegion = region;
-  if (region === 'all') {
+  const rawKey = (region || '').toString().trim().toLowerCase();
+  if (!rawKey || rawKey === 'all') {
+    clearRegionIsolation(false);
     resetCamera('anterior');
     return;
   }
 
-  const regionCenters = {
-    'Head': new THREE.Vector3(0, 1.62, 0),
-    'Neck': new THREE.Vector3(0, 1.42, 0),
-    'Thorax': new THREE.Vector3(0, 1.20, 0),
-    'Abdomen': new THREE.Vector3(0, 1.00, 0),
-    'Pelvis': new THREE.Vector3(0, 0.85, 0),
-    'Upper Limb': new THREE.Vector3(0.35, 1.18, 0),
-    'Lower Limb': new THREE.Vector3(0.15, 0.45, 0)
-  };
+  // Se si era in Cranio/Odonto/Articolazioni, rientra pulito in modalità Corpo con Distretto Isolato
+  if (skullStudio && skullStudio.active) skullStudio.exit();
+  if (specialStudios && specialStudios.active) specialStudios.exit();
+  deselectObject(true);
 
-  const center = regionCenters[region] || new THREE.Vector3(0, 1.1, 0);
-  const distance = (region === 'Head' || region === 'Neck') ? 0.65 : (region === 'Thorax' || region === 'Abdomen' || region === 'Pelvis') ? 0.9 : 1.4;
+  const normKeyRegion = REGION_ISOLATION_ALIASES[rawKey] || rawKey;
+  const meta = REGION_ISOLATION_META[normKeyRegion];
+  if (!meta) {
+    resetCamera('anterior');
+    return;
+  }
 
-  const regionNamesIt = {
-    'Head': 'Testa e Collo',
-    'Neck': 'Collo',
-    'Thorax': 'Torace',
-    'Abdomen': 'Addome e Pelvi',
-    'Pelvis': 'Pelvi',
-    'Upper Limb': 'Arto Superiore',
-    'Lower Limb': 'Arto Inferiore'
-  };
-  const camPos = center.clone().add(new THREE.Vector3(0, 0.1, distance));
-  animateCameraTo(center, distance, camPos);
-  showToast(`Regione: ${regionNamesIt[region] || region}`);
+  state.currentRegion = normKeyRegion;
+  state.isolatedRegion = normKeyRegion;
+  syncRegionIsolationBanner();
+  syncSceneVisibility();
+
+  const camPos = meta.center.clone().add(meta.camOffset);
+  animateCameraTo(meta.center, meta.distance, camPos);
+  showToast(`Distretto isolato: ${meta.label}`);
 }
 
 function animateCameraTo(target, distance = 1.0, explicitCamPos = null) {
@@ -4828,6 +4974,10 @@ function animateCameraTo(target, distance = 1.0, explicitCamPos = null) {
 }
 
 function resetAllScene() {
+  state.isolatedRegion = null;
+  state.currentRegion = 'all';
+  syncRegionIsolationBanner();
+
   // 1. Ripristina tutti i 5 sistemi del Dock su '100%'
   appState.systemStates.skeletal = '100%';
   appState.systemStates.muscular = '100%';

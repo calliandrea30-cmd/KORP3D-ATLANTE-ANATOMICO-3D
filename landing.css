@@ -567,8 +567,8 @@ main, header, footer {
 .metric-dot.emerald { background: var(--emerald); box-shadow: 0 0 12px var(--emerald); }
 
 .metric-top-left { top: 22px; left: -12px; }
-.metric-bottom-left { bottom: 26px; left: -16px; }
-.metric-bottom-right { bottom: 26px; right: -12px; }
+.metric-bottom-left { bottom: 72px; left: -16px; }
+.metric-bottom-right { bottom: 74px; right: -16px; }
 
 /* ==========================================================================
    OVERVIEW & STATS STRIP
@@ -1204,4 +1204,131 @@ main, header, footer {
   .community-card { flex-direction: column; align-items: flex-start; }
   .footer-top { grid-template-columns: 1fr; }
   .glass { backdrop-filter: blur(14px) saturate(145%); -webkit-backdrop-filter: blur(14px) saturate(145%); }
+}
+
+
+/* ==========================================================================
+   HERO 3D LIVE INTERACTIVE STAGE & PHOTOREALISTIC PLATE RENDERS (v2.1)
+   ========================================================================== */
+.hero-3d-stage {
+  background: radial-gradient(circle at 50% 42%, #131c26 0%, #070a0d 76%);
+  cursor: grab;
+}
+
+.hero-3d-stage:active {
+  cursor: grabbing;
+}
+
+.hero-3d-poster {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.7s ease;
+  z-index: 1;
+}
+
+.hero-3d-poster.faded {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hero-3d-canvas {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.75s ease;
+}
+
+.hero-3d-canvas.ready {
+  opacity: 1;
+}
+
+.hero-3d-status {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-2);
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.live-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 10px var(--emerald);
+  animation: korpPulse 2s infinite;
+}
+
+@keyframes korpPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+.hero-3d-controls {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+}
+
+.hero-3d-pill {
+  border: none;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+
+.hero-3d-pill:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.hero-3d-pill.active {
+  background: #ffffff;
+  color: #070a0d;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* Photorealistic Plate Render Cards */
+.plate-stage.stage-render {
+  background: #070a0d;
+}
+
+.plate-stage.stage-render::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(7, 10, 13, 0.18) 0%, transparent 28%, transparent 70%, rgba(13, 18, 24, 0.85) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.plate-render-img {
+  object-position: center center;
+  opacity: 0.96;
 }

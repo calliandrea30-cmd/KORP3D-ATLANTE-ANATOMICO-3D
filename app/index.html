@@ -68,7 +68,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Spectral:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=2.0">
+  <link rel="stylesheet" href="style.css?v=2.1">
 
   <!-- Preloaded In-Memory Data for Zero-CORS & Fast Offline/Web Loading -->
   <script src="data/structures.js"></script>
@@ -178,6 +178,13 @@
     </div>
   </header>
 
+  <!-- Banner Fluttuante Distretto Topografico Isolato (Torace, Addome, Arti, Testa/Collo) -->
+  <div id="region-isolation-banner" class="region-isolation-banner body-only-ui" style="display:none;" role="status">
+    <span class="region-banner-dot" aria-hidden="true"></span>
+    <span class="region-banner-text">Distretto isolato: <strong id="region-isolation-label">Torace</strong></span>
+    <button type="button" class="region-banner-exit" id="btn-exit-region-isolation" title="Mostra il corpo intero">Mostra Corpo Intero ✕</button>
+  </div>
+
   <!-- ======================================================================
        DOCK INFERIORE — MODALITÀ CORPO INTERO (1 riga pulita + Popover Filtri)
        ====================================================================== -->
@@ -267,6 +274,23 @@
     <button class="skull-dock-btn active" id="btn-skull-teeth" title="Mostra o nascondi le arcate dentarie">
       <span>Denti</span>
     </button>
+
+    <div class="dock-divider"></div>
+
+    <!-- Livelli Neurovascolari & Muscolari sul Cranio -->
+    <button class="skull-dock-btn layer-pill-muscle" id="btn-skull-layer-muscles" title="Sovrapponi muscoli masticatori e mimici della testa">
+      <span class="dock-color-dot" style="background:#F97316;"></span><span>Muscoli</span>
+    </button>
+    <button class="skull-dock-btn layer-pill-artery" id="btn-skull-layer-arteries" title="Sovrapponi arterie craniche e facciali">
+      <span class="dock-color-dot" style="background:#EF4444;"></span><span>Arterie</span>
+    </button>
+    <button class="skull-dock-btn layer-pill-vein" id="btn-skull-layer-veins" title="Sovrapponi vene e seni venosi durali">
+      <span class="dock-color-dot" style="background:#3B82F6;"></span><span>Vene</span>
+    </button>
+    <button class="skull-dock-btn layer-pill-nerve" id="btn-skull-layer-nerves" title="Sovrapponi nervi cranici I-XII e facciali">
+      <span class="dock-color-dot" style="background:#FACC15;"></span><span>Nervi</span>
+    </button>
+
     <button class="skull-dock-btn subtle" id="btn-skull-reset" title="Ripristina la vista del cranio">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
     </button>
@@ -448,8 +472,17 @@
   </aside>
 
   <nav id="dental-controls-dock" class="skull-dock-container dental-only-ui" aria-label="Controlli Odontoiatria">
-    <button class="skull-dock-btn" id="btn-dental-nerves" title="Mostra il Nervo Trigemino V2/V3 e Alveolare Inferiore in trasparenza">
-      <span>Trigemino V2/V3</span>
+    <button class="skull-dock-btn layer-pill-muscle" id="btn-dental-muscles" title="Sovrapponi i muscoli masticatori e periorali">
+      <span class="dock-color-dot" style="background:#F97316;"></span><span>Muscoli</span>
+    </button>
+    <button class="skull-dock-btn layer-pill-artery" id="btn-dental-arteries" title="Sovrapponi le arterie maxillo-mandibolari">
+      <span class="dock-color-dot" style="background:#EF4444;"></span><span>Arterie</span>
+    </button>
+    <button class="skull-dock-btn layer-pill-vein" id="btn-dental-veins" title="Sovrapponi vene facciali e plesso pterigoideo">
+      <span class="dock-color-dot" style="background:#3B82F6;"></span><span>Vene</span>
+    </button>
+    <button class="skull-dock-btn layer-pill-nerve" id="btn-dental-nerves" title="Mostra il Nervo Trigemino V2/V3 e Nervi Facciali in trasparenza">
+      <span class="dock-color-dot" style="background:#FACC15;"></span><span>Nervi (V2/V3)</span>
     </button>
     <div class="dock-divider"></div>
     <div class="skull-explode-control" title="Apri la mandibola per osservare superfici occlusali e disco ATM">
@@ -489,8 +522,18 @@
     <button class="skull-dock-btn active" id="btn-joint-capsule" title="Apri o chiudi la capsula fibrosa per vedere crociati, menischi e cercini">
       <span>Apri Capsula</span>
     </button>
-    <button class="skull-dock-btn" id="btn-joint-muscles" title="Sovrapponi i muscoli motori e stabilizzatori dell'articolazione">
-      <span>Muscoli Motori</span>
+    <div class="dock-divider"></div>
+    <button class="skull-dock-btn layer-pill-muscle" id="btn-joint-muscles" title="Sovrapponi i muscoli motori e stabilizzatori dell'articolazione">
+      <span class="dock-color-dot" style="background:#F97316;"></span><span>Muscoli</span>
+    </button>
+    <button class="skull-dock-btn layer-pill-artery" id="btn-joint-arteries" title="Sovrapponi le arterie dell'articolazione">
+      <span class="dock-color-dot" style="background:#EF4444;"></span><span>Arterie</span>
+    </button>
+    <button class="skull-dock-btn layer-pill-vein" id="btn-joint-veins" title="Sovrapponi le vene dell'articolazione">
+      <span class="dock-color-dot" style="background:#3B82F6;"></span><span>Vene</span>
+    </button>
+    <button class="skull-dock-btn layer-pill-nerve" id="btn-joint-nerves" title="Sovrapponi i nervi dell'articolazione">
+      <span class="dock-color-dot" style="background:#FACC15;"></span><span>Nervi</span>
     </button>
   </nav>
 
@@ -953,7 +996,7 @@
   </div>
 
   <!-- Universal Bundled Engine -->
-  <script src="bundle.js?v=2.0"></script>
+  <script src="bundle.js?v=2.1"></script>
   <noscript>
     <main style="max-width:760px;margin:40px auto;padding:24px;color:#F8FAFC;font-family:Inter,sans-serif;">
       <h1>KORP3D — Atlante Anatomico 3D Online Gratuito</h1>
