@@ -755,32 +755,21 @@ controls.touches = {
 controls.minDistance = 0.1;
 controls.maxDistance = 10.0;
 
-// Dynamic Resolution Scaling calibrato per Retina (1.0 in movimento, 1.5 a riposo)
+// Stable capped devicePixelRatio (max 1.5) — avoids GPU framebuffer reallocation stutters mid-drag!
 let isDragging = false;
-let dprTimeout = null;
-const getRestingDPR = () => Math.min(window.devicePixelRatio, 1.5);
-renderer.setPixelRatio(getRestingDPR());
+const getCappedDPR = () => Math.min(window.devicePixelRatio || 1, 1.5);
+renderer.setPixelRatio(getCappedDPR());
 
 controls.addEventListener('start', () => {
   isDragging = true;
   wakeRenderLoop(30);
-  if (dprTimeout) { clearTimeout(dprTimeout); dprTimeout = null; }
-  renderer.setPixelRatio(1.0);
 });
 controls.addEventListener('change', () => {
   wakeRenderLoop(15);
-  if (renderer.getPixelRatio() !== 1.0) {
-    renderer.setPixelRatio(1.0);
-  }
 });
 controls.addEventListener('end', () => {
   isDragging = false;
   wakeRenderLoop(25);
-  if (dprTimeout) clearTimeout(dprTimeout);
-  dprTimeout = setTimeout(() => {
-    renderer.setPixelRatio(getRestingDPR());
-    wakeRenderLoop(10);
-  }, 120);
 });
 
 // --- STUDIO LIGHTING SETUP (Apple Spatial Light Studio — Section 8 Calibrated) ---
@@ -1373,13 +1362,26 @@ async function init() {
   // Registra Service Worker PWA per installazione e modalità offline
   initPWAOfflineSupport();
 
-  // Fase 2 (Background non bloccante): carica Muscoli, Visceri, Vasi, Nervi senza bloccare l'utente
-  loadBackgroundSystems(backgroundSystems).then(() => {
-    // Se l'utente aveva cercato da homepage una struttura di un sistema caricato in background (muscolo/nervo/vaso/organo), inquadrala ora!
-    if (urlSearch && !appState.selectedStructure) {
-      findAndFocusStructure(urlSearch);
-    }
-  });
+  // Fase 2 (Lazy loading progressivo non bloccante):
+  // Se l'utente entra direttamente in uno Studio dedicato (Cranio/Odonto/Organi), evita di scaricare 127MB di apparati non richiesti all'avvio!
+  const shouldAutoPreloadAll = !urlMode || urlMode === 'body';
+  if (shouldAutoPreloadAll) {
+    loadBackgroundSystems(backgroundSystems).then(() => {
+      if (urlSearch && !appState.selectedStructure) {
+        findAndFocusStructure(urlSearch);
+      }
+    });
+  } else {
+    // Rimuovi lo stato "..." dai pulsanti dock non precaricati (verranno caricati al clic via ensureSystemLoaded)
+    backgroundSystems.forEach(k => {
+      const btn = document.querySelector(`#quick-systems-dock .bento-dock-btn[data-sys="${k}"]`);
+      if (btn && !loadingSystems.has(k)) {
+        btn.classList.remove('loading-sys');
+        const badge = btn.querySelector('.dock-state-badge');
+        if (badge) badge.textContent = loadedSystems.has(k) ? 'ON' : 'ON';
+      }
+    });
+  }
 }
 
 const loadingPromises = new Map();
@@ -1425,7 +1427,20 @@ async function ensureSystemLoaded(key) {
 }
 
 async function loadBackgroundSystems(keys) {
+  const waitIdle = () => new Promise(res => {
+    const check = () => {
+      if (isDragging) {
+        setTimeout(check, 220);
+      } else if ('requestIdleCallback' in window) {
+        requestIdleCallback(() => res(), { timeout: 600 });
+      } else {
+        setTimeout(res, 280);
+      }
+    };
+    setTimeout(check, 320);
+  });
   for (const key of keys) {
+    await waitIdle();
     await ensureSystemLoaded(key);
   }
   console.log('[KORP3D] Tutti i sistemi anatomici principali pronti.');
@@ -2347,7 +2362,10 @@ function initUI() {
     if (canvas) canvas.style.cursor = 'default';
   }
 
+  let isPointerDown = false;
+
   canvas.addEventListener('pointerdown', (e) => {
+    isPointerDown = true;
     touchStartX = e.clientX;
     touchStartY = e.clientY;
     isPointerMoved = false;
@@ -2357,30 +2375,31 @@ function initUI() {
   });
 
   canvas.addEventListener('pointermove', (e) => {
-    const dist = Math.hypot(e.clientX - touchStartX, e.clientY - touchStartY);
-    if (dist > 5) {
-      isPointerMoved = true;
-      isDragging = true;
-      clearHover();
-      wakeRenderLoop(15);
+    if (isPointerDown) {
+      const dist = Math.hypot(e.clientX - touchStartX, e.clientY - touchStartY);
+      if (dist > 5) {
+        isPointerMoved = true;
+        isDragging = true;
+        clearHover();
+        wakeRenderLoop(15);
+      }
       return;
     }
 
-    if (isDragging) return;
+    if (isDragging || e.pointerType === 'touch') return;
     const now = performance.now();
-    if (now - lastHoverTime < 45) return;
+    if (now - lastHoverTime < 85) return;
     lastHoverTime = now;
 
-    // Raycast per Hover Feedback di precisione
+    // Raycast BVH ottimizzato per Hover Feedback (firstHitOnly = true per 60 FPS stabili)
     if (state.activeRaycastMeshes && state.activeRaycastMeshes.length > 0) {
       const rect = canvas.getBoundingClientRect();
       mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(mouse, camera);
-      raycaster.firstHitOnly = false;
+      raycaster.firstHitOnly = true;
 
-      const candidateMeshes = state.activeRaycastMeshes.filter(m => m.visible && (!m.material?.transparent || m.material.opacity > 0.05));
-      const hits = raycaster.intersectObjects(candidateMeshes, false);
+      const hits = raycaster.intersectObjects(state.activeRaycastMeshes, false);
 
       if (hits.length > 0) {
         hits.sort((a, b) => a.distance - b.distance);
@@ -2435,11 +2454,14 @@ function initUI() {
   });
 
   canvas.addEventListener('pointerleave', () => {
+    isPointerDown = false;
+    isDragging = false;
     clearHover();
   });
 
   canvas.addEventListener('pointerup', (e) => {
     const dist = Math.hypot(e.clientX - touchStartX, e.clientY - touchStartY);
+    isPointerDown = false;
     isDragging = false;
     clearHover();
     wakeRenderLoop(35);
@@ -6187,9 +6209,12 @@ function animate(now) {
   }
 
   const currentNow = now || performance.now();
-  const elapsedSinceLastRender = currentNow - _lastRenderTime;
-  if (elapsedSinceLastRender < _frameInterval - 1.0) {
-    return;
+  // Throttle solo in ECO 30 FPS; a 60 FPS usa il vsync nativo di requestAnimationFrame senza micro-scatti
+  if (_isEcoMode) {
+    const elapsedSinceLastRender = currentNow - _lastRenderTime;
+    if (elapsedSinceLastRender < _frameInterval - 1.5) {
+      return;
+    }
   }
   _lastRenderTime = currentNow;
 
