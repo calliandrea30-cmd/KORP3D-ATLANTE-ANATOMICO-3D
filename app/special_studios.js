@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { renderWikipediaBox } from './wiki_service.js';
+import { getAppLang, tApp, getLocalizedStructName, getLocalizedCategoryLabel } from './i18n.js';
 
 const normKey = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -194,6 +195,11 @@ export class SpecialStudiosController {
     this.jointVeinMeshes = new Set();
     this.jointNerveMeshes = new Set();
 
+    // Selezione & dissezione strutture extra (Muscoli / Arterie / Vene / Nervi) in Odonto & Articolazioni
+    this.selectedExtraMesh = null;
+    this.selectedExtraOrigMat = null;
+    this.hiddenExtraMeshes = new Set();
+
     this._uiBound = false;
   }
 
@@ -213,7 +219,104 @@ export class SpecialStudiosController {
     return this.studioMaterials.get(mesh);
   }
 
+  _clearExtraSelection() {
+    if (this.selectedExtraMesh && this.selectedExtraOrigMat) {
+      this.selectedExtraMesh.material = this.selectedExtraOrigMat;
+    }
+    this.selectedExtraMesh = null;
+    this.selectedExtraOrigMat = null;
+  }
+
+  _selectExtraMesh(mesh) {
+    this._clearExtraSelection();
+    this.selectedExtraMesh = mesh;
+    this.selectedExtraOrigMat = mesh.material;
+    const hlMat = mesh.material.clone();
+    if (hlMat.emissive) {
+      hlMat.emissive.setHex(0xFFB703);
+      hlMat.emissiveIntensity = 0.55;
+    }
+    mesh.material = hlMat;
+
+    const struct = this.state.meshToStructure?.get(mesh);
+    const displayName = getLocalizedStructName(struct || { name_en: mesh.name }, mesh.name);
+    this.showToast(displayName);
+    this.wakeRenderLoop(25);
+    if (this.mode === 'dental') this.renderDentalPanel();
+    else if (this.mode === 'joints') this.renderJointsPanel();
+  }
+
+  _renderExtraDetailInto(detailEl) {
+    if (!detailEl || !this.selectedExtraMesh) return false;
+    const mesh = this.selectedExtraMesh;
+    const struct = this.state.meshToStructure?.get(mesh);
+    const meta = struct?.meta || {};
+    const rawName = (mesh.userData?.canonicalName || mesh.name || '').replace(/_/g, ' ');
+    const sysKey = struct?.system || mesh.userData?.system || 'muscular';
+    const title = getLocalizedStructName(struct || { name_en: rawName }, rawName);
+    const latin = meta.name_la || '';
+    const catLabel = getLocalizedCategoryLabel(sysKey, rawName);
+    const isEn = getAppLang() === 'en';
+    const desc = (!isEn && meta.description)
+      ? meta.description.split('\n').filter(Boolean).slice(0, 2).join(' ')
+      : (isEn
+          ? `${title}${latin ? ` (${latin})` : ''} — ${catLabel} in this anatomical region. Use the controls below to hide it and inspect deeper layers.`
+          : `${title}${latin ? ` (${latin})` : ''} — ${catLabel} del distretto selezionato. Usa i comandi qui sotto per nasconderlo e studiare i piani profondi.`);
+
+    const hiddenCount = this.hiddenExtraMeshes.size;
+    detailEl.innerHTML = `
+      <div class="skull-detail-head">
+        <div>
+          <span class="skull-detail-kicker" style="color:#F59E0B;">${catLabel}</span>
+          <h3 class="skull-detail-title">${title}</h3>
+          ${latin ? `<div class="skull-detail-latin">${latin}</div>` : ''}
+        </div>
+        <button class="bento-close-btn small" id="extra-clear-sel" title="${tApp('extra_back_btn')}">✕</button>
+      </div>
+      <p class="skull-detail-desc">${desc}</p>
+      <div class="extra-struct-actions">
+        <button type="button" class="extra-action-btn danger" id="btn-extra-hide">${tApp('extra_hide_btn')}</button>
+        ${hiddenCount > 0 ? `<button type="button" class="extra-action-btn" id="btn-extra-restore">${tApp('extra_restore_btn')} (${hiddenCount})</button>` : ''}
+      </div>
+      <div class="wiki-source-card compact" id="extra-wiki-box"></div>
+    `;
+
+    renderWikipediaBox(detailEl.querySelector('#extra-wiki-box'), {
+      nameIt: meta.name_it || title,
+      nameLa: latin,
+      nameEn: meta.name_en || rawName,
+      contextHint: 'anatomia'
+    });
+
+    detailEl.querySelector('#extra-clear-sel')?.addEventListener('click', () => {
+      this._clearExtraSelection();
+      if (this.mode === 'dental') this.renderDentalPanel();
+      else if (this.mode === 'joints') this.renderJointsPanel();
+    });
+
+    detailEl.querySelector('#btn-extra-hide')?.addEventListener('click', () => {
+      this.hiddenExtraMeshes.add(mesh);
+      this._clearExtraSelection();
+      this.syncSceneVisibility();
+      this.showToast(`${tApp('extra_hidden_toast')} ${title}`);
+      if (this.mode === 'dental') this.renderDentalPanel();
+      else if (this.mode === 'joints') this.renderJointsPanel();
+    });
+
+    detailEl.querySelector('#btn-extra-restore')?.addEventListener('click', () => {
+      this.hiddenExtraMeshes.clear();
+      this.syncSceneVisibility();
+      this.showToast(tApp('extra_restored_toast'));
+      if (this.mode === 'dental') this.renderDentalPanel();
+      else if (this.mode === 'joints') this.renderJointsPanel();
+    });
+
+    return true;
+  }
+
   _restoreAllMeshes() {
+    this._clearExtraSelection();
+    this.hiddenExtraMeshes.clear();
     this.origPositions.forEach((pos, mesh) => {
       mesh.position.copy(pos);
       mesh.updateMatrix();
@@ -333,6 +436,7 @@ export class SpecialStudiosController {
 
   // --- VISIBILITY HOOK FOR MASTER syncSceneVisibility ---
   isMeshVisible(mesh) {
+    if (this.hiddenExtraMeshes.has(mesh)) return false;
     if (this.mode === 'dental') {
       if (this.dentalNerveMeshes.has(mesh)) return this.showTrigeminal || this.selectedTmjId === 'tmj_nerves';
       if (this.dentalMuscleMeshes.has(mesh)) return this.showDentalMuscles;
@@ -361,21 +465,36 @@ export class SpecialStudiosController {
     if (this.mode === 'dental') {
       const fdi = this.toothNormToFdi.get(norm);
       if (fdi) {
+        this._clearExtraSelection();
         this.dentalTab = 'teeth';
         this.selectTooth(fdi, false);
         return true;
       }
       const tmj = TMJ_STRUCTURES.find(t => t.matchRe.test(raw.replace(/_/g, ' ')));
       if (tmj) {
+        this._clearExtraSelection();
         this.dentalTab = 'tmj';
         this.selectTmjStructure(tmj.id, false);
+        return true;
+      }
+      // Qualsiasi muscolo, arteria, vena, nervo o osso cliccato in Odonto apre subito la scheda nome + Wikipedia + Nascondi!
+      if (this.dentalMuscleMeshes.has(mesh) || this.dentalArteryMeshes.has(mesh) || this.dentalVeinMeshes.has(mesh) || this.dentalNerveMeshes.has(mesh) || this.dentalMeshes.has(mesh)) {
+        this.selectedToothFdi = null;
+        this.selectedTmjId = null;
+        this._selectExtraMesh(mesh);
         return true;
       }
     } else if (this.mode === 'joints') {
       const def = KEY_JOINTS[this.currentJointId];
       const part = def.parts.find(p => p.matchRe.test(raw.replace(/_/g, ' ')));
       if (part) {
+        this._clearExtraSelection();
         this.selectJointPart(part.id);
+        return true;
+      }
+      if (this.jointMuscleMeshes.has(mesh) || this.jointArteryMeshes.has(mesh) || this.jointVeinMeshes.has(mesh) || this.jointNerveMeshes.has(mesh) || this.jointBoneMeshes.has(mesh) || this.jointCapsuleMeshes.has(mesh)) {
+        this.selectedJointPartId = null;
+        this._selectExtraMesh(mesh);
         return true;
       }
     }
@@ -429,10 +548,13 @@ export class SpecialStudiosController {
         if (!node.geometry.boundingBox) node.geometry.computeBoundingBox();
         tmpBox.copy(node.geometry.boundingBox).applyMatrix4(node.matrixWorld);
         tmpBox.getCenter(tmpCenter);
-        const inOralZone = (tmpCenter.y >= 1.43 && tmpCenter.y <= 1.64 && Math.abs(tmpCenter.x) <= 0.145 && tmpCenter.z >= -0.08 && tmpCenter.z <= 0.145);
+        const inOralZone = (tmpCenter.y >= 1.45 && tmpCenter.y <= 1.63 && Math.abs(tmpCenter.x) <= 0.135 && tmpCenter.z >= -0.05 && tmpCenter.z <= 0.14);
         if (!inOralZone) return;
         if (sys === 'muscular') {
-          this.dentalMuscleMeshes.add(node);
+          // Solo muscoli masticatori, sovraioidei e oro-facciali (esclude collo/torace che sporcano le arcate)
+          if (!/(sternocleidomastoid|trapezius|platysma|scalene|splenius|omohyoid|sternohyoid|sternothyroid|thyrohyoid|longus colli|longus capitis|levator scapulae|semispinalis|rectus capitis|obliquus capitis|pectoralis|frontalis|occipitofrontalis|orbicularis oculi|procerus|corrugator)/i.test(raw)) {
+            this.dentalMuscleMeshes.add(node);
+          }
         } else if (sys === 'cardiovascular') {
           if (veinRe.test(raw)) this.dentalVeinMeshes.add(node);
           else this.dentalArteryMeshes.add(node);
@@ -589,7 +711,9 @@ export class SpecialStudiosController {
     if (!detailEl || !bodyEl) return;
 
     // Detail Card
-    if (this.selectedToothFdi) {
+    if (this.selectedExtraMesh && this._renderExtraDetailInto(detailEl)) {
+      // Scheda struttura extra (muscolo/arteria/vena/nervo) già renderizzata
+    } else if (this.selectedToothFdi) {
       const t = this.toothByFdi.get(this.selectedToothFdi);
       detailEl.innerHTML = `
         <div class="skull-detail-head">
@@ -645,38 +769,54 @@ export class SpecialStudiosController {
         this.renderDentalPanel();
       });
     } else {
+      const isEn = getAppLang() === 'en';
+      const hiddenCount = this.hiddenExtraMeshes.size;
       detailEl.innerHTML = `
-        <div class="skull-welcome-title">Odontogramma FDI &amp; Trigemino</div>
+        <div class="skull-welcome-title">${isEn ? 'FDI Odontogram &amp; Trigeminal' : 'Odontogramma FDI &amp; Trigemino'}</div>
         <p class="skull-detail-desc">
-          Seleziona un <strong>dente sull'odontogramma FDI</strong> (o direttamente sul 3D) per vedere radici, innervazione e rapporti anatomici. Attiva <strong>Trigemino V2/V3</strong> in basso per vedere il decorso del nervo alveolare inferiore nella mandibola.
+          ${isEn
+            ? 'Select any <strong>tooth on the FDI odontogram</strong> (or click directly on any tooth, muscle, vessel, or nerve in 3D) to inspect roots, innervation, and Wikipedia sources.'
+            : 'Seleziona un <strong>dente sull\'odontogramma FDI</strong> (o clicca direttamente su denti, muscoli, vasi o nervi in 3D) per vedere nome, radici, innervazione e fonte Wikipedia.'}
         </p>
+        ${hiddenCount > 0 ? `<div class="extra-struct-actions"><button type="button" class="extra-action-btn" id="btn-dental-restore-all">${tApp('extra_restore_btn')} (${hiddenCount})</button></div>` : ''}
       `;
+      detailEl.querySelector('#btn-dental-restore-all')?.addEventListener('click', () => {
+        this.hiddenExtraMeshes.clear();
+        this.syncSceneVisibility();
+        this.showToast(tApp('extra_restored_toast'));
+        this.renderDentalPanel();
+      });
     }
 
     // Body Content (Odontogram vs TMJ List)
+    const isEnBody = getAppLang() === 'en';
+    const toothDisplayName = (t) => isEnBody
+      ? (t.mesh || '').replace(/\.r$/i, ' (R)').replace(/\.l$/i, ' (L)')
+      : t.name_it;
+
     if (this.dentalTab === 'teeth') {
       const upper = FDI_TEETH.filter(t => t.arch === 'upper');
       const lower = FDI_TEETH.filter(t => t.arch === 'lower');
       const renderRow = (arr) => arr.map(t => `
-        <button class="fdi-tooth-btn ${this.selectedToothFdi === t.fdi ? 'active' : ''}" data-fdi="${t.fdi}" title="${t.name_it}">${t.fdi}</button>
+        <button class="fdi-tooth-btn ${this.selectedToothFdi === t.fdi ? 'active' : ''}" data-fdi="${t.fdi}" title="${toothDisplayName(t)}">${t.fdi}</button>
       `).join('');
 
       bodyEl.innerHTML = `
         <div class="odontogram-box">
-          <div class="odontogram-arch-label"><span>Q1 · Sup. Dx</span><span>Arcata Superiore</span><span>Sup. Sx · Q2</span></div>
+          <div class="odontogram-arch-label"><span>${isEnBody ? 'Q1 · Upper R' : 'Q1 · Sup. Dx'}</span><span>${isEnBody ? 'Upper Arch' : 'Arcata Superiore'}</span><span>${isEnBody ? 'Upper L · Q2' : 'Sup. Sx · Q2'}</span></div>
           <div class="odontogram-row">${renderRow(upper)}</div>
           <div class="odontogram-midline"></div>
           <div class="odontogram-row">${renderRow(lower)}</div>
-          <div class="odontogram-arch-label"><span>Q4 · Inf. Dx</span><span>Arcata Inferiore</span><span>Inf. Sx · Q3</span></div>
+          <div class="odontogram-arch-label"><span>${isEnBody ? 'Q4 · Lower R' : 'Q4 · Inf. Dx'}</span><span>${isEnBody ? 'Lower Arch' : 'Arcata Inferiore'}</span><span>${isEnBody ? 'Lower L · Q3' : 'Inf. Sx · Q3'}</span></div>
         </div>
-        <div class="skull-group-label" style="margin-top:8px;">Elenco Rapido Elementi</div>
+        <div class="skull-group-label" style="margin-top:8px;">${isEnBody ? 'Quick Teeth Index' : 'Elenco Rapido Elementi'}</div>
         <div class="dental-quick-list">
           ${FDI_TEETH.map(t => `
             <button class="skull-list-item ${this.selectedToothFdi === t.fdi ? 'active' : ''}" data-fdi="${t.fdi}">
               <div class="skull-item-top">
-                <span class="skull-bone-name-wrap"><span class="cn-num-badge">${t.fdi}</span><span class="skull-item-title">${t.name_it}</span></span>
+                <span class="skull-bone-name-wrap"><span class="cn-num-badge">${t.fdi}</span><span class="skull-item-title">${toothDisplayName(t)}</span></span>
               </div>
-              <div class="skull-item-sub">${t.nerve}</div>
+              <div class="skull-item-sub">${isEnBody ? t.name_la : t.nerve}</div>
             </button>
           `).join('')}
         </div>
@@ -893,7 +1033,9 @@ export class SpecialStudiosController {
     if (!detailEl || !listEl) return;
 
     const sel = this.selectedJointPartId ? def.parts.find(p => p.id === this.selectedJointPartId) : null;
-    if (sel) {
+    if (this.selectedExtraMesh && this._renderExtraDetailInto(detailEl)) {
+      // Scheda struttura extra (muscolo/arteria/vena/nervo/osso) già renderizzata
+    } else if (sel) {
       detailEl.innerHTML = `
         <div class="skull-detail-head">
           <div>

@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { SkullStudioController, SKULL_SUTURES, CRANIOMETRIC_POINTS, SKULL_BONES, SKULL_FORAMINA, CRANIAL_NERVES } from './skull_studio.js';
 import { SpecialStudiosController } from './special_studios.js';
 import { renderWikipediaBox } from './wiki_service.js';
+import { initAppI18n, getAppLang, setAppLang, tApp, getLocalizedStructName, getLocalizedCategoryLabel, onAppLangChange } from './i18n.js';
 
 let skullStudio = null;
 let specialStudios = null;
@@ -651,10 +653,56 @@ function createBoneBumpMap() {
   return tex;
 }
 
+function createMuscleFiberTextures() {
+  const cDiff = document.createElement('canvas');
+  cDiff.width = 512;
+  cDiff.height = 512;
+  const ctx = cDiff.getContext('2d');
+  ctx.fillStyle = '#a33235';
+  ctx.fillRect(0, 0, 512, 512);
+
+  const cBump = document.createElement('canvas');
+  cBump.width = 512;
+  cBump.height = 512;
+  const bCtx = cBump.getContext('2d');
+  bCtx.fillStyle = '#808080';
+  bCtx.fillRect(0, 0, 512, 512);
+
+  // Striature longitudinali fibrose muscolari realistiche (fasci + perimisio)
+  for (let i = 0; i < 340; i++) {
+    const x = Math.random() * 512;
+    const w = 0.8 + Math.random() * 2.6;
+    const isLight = Math.random() > 0.62;
+    ctx.fillStyle = isLight ? 'rgba(232, 168, 162, 0.13)' : 'rgba(62, 14, 18, 0.22)';
+    ctx.fillRect(x, 0, w, 512);
+    bCtx.fillStyle = isLight ? 'rgba(215, 215, 215, 0.26)' : 'rgba(40, 40, 40, 0.28)';
+    bCtx.fillRect(x, 0, w, 512);
+  }
+  // Micro-variazione organica trasversale morbida
+  for (let j = 0; j < 45; j++) {
+    const y = Math.random() * 512;
+    ctx.fillStyle = 'rgba(255, 220, 210, 0.035)';
+    ctx.fillRect(0, y, 512, 2 + Math.random() * 6);
+  }
+
+  const diffTex = new THREE.CanvasTexture(cDiff);
+  diffTex.wrapS = THREE.RepeatWrapping;
+  diffTex.wrapT = THREE.RepeatWrapping;
+  diffTex.colorSpace = THREE.SRGBColorSpace;
+  diffTex.repeat.set(4, 4);
+
+  const bumpTex = new THREE.CanvasTexture(cBump);
+  bumpTex.wrapS = THREE.RepeatWrapping;
+  bumpTex.wrapT = THREE.RepeatWrapping;
+  bumpTex.repeat.set(4, 4);
+  return { diffTex, bumpTex };
+}
+
 const sharedBoneMap = createBoneTexture();
 const sharedBoneBumpMap = createBoneBumpMap();
+const sharedMuscleTextures = createMuscleFiberTextures();
 
-// --- INITIALIZE THREE.JS ENGINE WITH STUDIO TRANSPARENT CANVAS ---
+// --- INITIALIZE THREE.JS ENGINE WITH STUDIO TRANSPARENT OBSIDIAN CANVAS & PBR IBL ---
 const canvas = document.getElementById('canvas3d');
 const scene = new THREE.Scene();
 scene.background = null;
@@ -665,18 +713,28 @@ camera.position.set(0, 1.2, 2.5);
 const renderer = new THREE.WebGLRenderer({
   canvas,
   antialias: true,
+  alpha: true,
   powerPreference: 'high-performance',
   stencil: true,
   preserveDrawingBuffer: false
 });
-renderer.setClearColor(0x111114, 1.0); // Caldo carbone scuro per risalto anatomico
+renderer.setClearColor(0x000000, 0); // Lascia trasparire lo sfondo studio obsidian radiale
 renderer.setSize(window.innerWidth, window.innerHeight);
-
-// Disattiva completamente le Shadow Map per 60 FPS stabili (zero overhead GPU)
 renderer.shadowMap.enabled = false;
-
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
+renderer.toneMappingExposure = 1.12;
+
+// Studio Image-Based Lighting (RoomEnvironment via PMREM — riflessi realistici a 0% costo FPS!)
+try {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = envTex;
+  if ('environmentIntensity' in scene) scene.environmentIntensity = 0.62;
+  pmrem.dispose();
+} catch (e) {
+  console.warn('[KORP3D PBR] RoomEnvironment fallback:', e);
+}
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -719,35 +777,36 @@ controls.addEventListener('end', () => {
   }, 120);
 });
 
-// --- STUDIO LIGHTING SETUP (PBR Naturale a Costo Zero per la GPU) ---
-const ambientLight = new THREE.AmbientLight(0xffffff, 0.45);
+// --- STUDIO LIGHTING SETUP (PBR Medical 3-Point + Rim + Camera Headlamp) ---
+const ambientLight = new THREE.AmbientLight(0xdce6f2, 0.16);
 scene.add(ambientLight);
 
-const hemiLight = new THREE.HemisphereLight(0xdde5ec, 0x24282f, 0.65);
+const hemiLight = new THREE.HemisphereLight(0xf1f6ff, 0x18202c, 0.56);
 hemiLight.position.set(0, 6, 0);
 scene.add(hemiLight);
 
-const keyLight = new THREE.DirectionalLight(0xfff7ec, 1.25);
-keyLight.position.set(2.0, 4.5, 3.2);
+const keyLight = new THREE.DirectionalLight(0xfff3e0, 1.48);
+keyLight.position.set(2.2, 4.2, 3.4);
 keyLight.castShadow = false;
 scene.add(keyLight);
 
-const fillLight = new THREE.DirectionalLight(0x84a2bf, 0.40);
-fillLight.position.set(-3.0, 1.5, 1.8);
+const fillLight = new THREE.DirectionalLight(0x88bdd9, 0.55);
+fillLight.position.set(-3.2, 1.6, 2.0);
 fillLight.castShadow = false;
 scene.add(fillLight);
 
-const rimLight = new THREE.DirectionalLight(0xffffff, 0.70);
-rimLight.position.set(0.0, 2.8, -3.5);
+const rimLight = new THREE.DirectionalLight(0xcdeaff, 1.15);
+rimLight.position.set(-0.4, 2.8, -3.6);
 rimLight.castShadow = false;
 scene.add(rimLight);
 
-const bounceLight = new THREE.DirectionalLight(0x353d48, 0.25);
-bounceLight.position.set(0.0, -3.0, 1.0);
+const bounceLight = new THREE.DirectionalLight(0x475569, 0.36);
+bounceLight.position.set(0.0, -3.2, 1.2);
 bounceLight.castShadow = false;
 scene.add(bounceLight);
 
-const camLight = new THREE.DirectionalLight(0xffffff, 0.28);
+const camLight = new THREE.DirectionalLight(0xfff9f0, 0.58);
+camLight.position.set(0.35, 0.45, 1.0);
 camLight.castShadow = false;
 camera.add(camLight);
 scene.add(camera);
@@ -836,105 +895,229 @@ function setSurfaceZoneHighlight(coord, landmarkName = '', boneDiagLength = 0.25
   landmarkZoneUniforms.uLandmarkIntensity.value = 0.88;
 }
 
-// --- CONDIVISIONE MATERIALI BASE PER SISTEMA (ZERO CLONAZIONI INUTILI, 60 FPS) ---
+// --- CONDIVISIONE MATERIALI PBR ANATOMICI REALISTICI (ZERO CLONAZIONI, 60 FPS) ---
 const sharedMaterials = {
   skeletal: new THREE.MeshStandardMaterial({
-    color: 0xded0b6,
-    roughness: 0.65,
-    metalness: 0.0,
+    color: 0xe8dec9,
+    roughness: 0.54,
+    metalness: 0.02,
+    envMapIntensity: 0.68,
     map: sharedBoneMap,
     bumpMap: sharedBoneBumpMap,
-    bumpScale: 0.003,
+    bumpScale: 0.0045,
     transparent: false,
     opacity: 1.0,
     depthWrite: true
   }),
-  cartilage: new THREE.MeshStandardMaterial({
-    color: 0xe2e7ec,
-    roughness: 0.32,
+  cartilage: new THREE.MeshPhysicalMaterial({
+    color: 0xdce8f2,
+    roughness: 0.26,
     metalness: 0.0,
+    clearcoat: 0.48,
+    clearcoatRoughness: 0.22,
+    envMapIntensity: 0.85,
     transparent: false,
     opacity: 1.0,
     depthWrite: true
   }),
   suture: new THREE.MeshStandardMaterial({
-    color: 0x9a876a,
-    roughness: 0.85,
+    color: 0x9c8668,
+    roughness: 0.82,
     metalness: 0.0,
+    envMapIntensity: 0.45,
     transparent: false,
     opacity: 1.0,
     depthWrite: true
   }),
-  teeth: new THREE.MeshStandardMaterial({
-    color: 0xf4f2ea,
-    roughness: 0.22,
+  teeth: new THREE.MeshPhysicalMaterial({
+    color: 0xf7f4ec,
+    roughness: 0.16,
     metalness: 0.0,
+    clearcoat: 0.85,
+    clearcoatRoughness: 0.10,
+    envMapIntensity: 0.95,
     transparent: false,
     opacity: 1.0,
     depthWrite: true
   }),
-  joints: new THREE.MeshStandardMaterial({
-    color: 0xd6dade,
-    roughness: 0.45,
+  joints: new THREE.MeshPhysicalMaterial({
+    color: 0xe0dad0,
+    roughness: 0.42,
     metalness: 0.0,
+    clearcoat: 0.22,
+    clearcoatRoughness: 0.35,
+    envMapIntensity: 0.72,
     transparent: false,
     opacity: 1.0,
     depthWrite: true
   }),
-  muscular: new THREE.MeshStandardMaterial({
-    color: 0xa83333,
-    roughness: 0.58,
+  muscular: new THREE.MeshPhysicalMaterial({
+    color: 0xc2494b,
+    roughness: 0.46,
     metalness: 0.02,
+    clearcoat: 0.18,
+    clearcoatRoughness: 0.45,
+    envMapIntensity: 0.72,
+    map: sharedMuscleTextures.diffTex,
+    bumpMap: sharedMuscleTextures.bumpTex,
+    bumpScale: 0.0055,
     transparent: false,
     opacity: 1.0,
     depthWrite: true
   }),
-  cardiovascular_artery: new THREE.MeshStandardMaterial({
-    color: 0xdc2626,
+  muscular_deep: new THREE.MeshPhysicalMaterial({
+    color: 0x9a3338,
+    roughness: 0.50,
+    metalness: 0.02,
+    clearcoat: 0.15,
+    clearcoatRoughness: 0.48,
+    envMapIntensity: 0.65,
+    map: sharedMuscleTextures.diffTex,
+    bumpMap: sharedMuscleTextures.bumpTex,
+    bumpScale: 0.005,
+    transparent: false,
+    opacity: 1.0,
+    depthWrite: true
+  }),
+  tendon: new THREE.MeshPhysicalMaterial({
+    color: 0xe6e0d4,
+    roughness: 0.34,
+    metalness: 0.02,
+    clearcoat: 0.32,
+    clearcoatRoughness: 0.28,
+    envMapIntensity: 0.80,
+    transparent: false,
+    opacity: 1.0,
+    depthWrite: true
+  }),
+  cardiovascular_artery: new THREE.MeshPhysicalMaterial({
+    color: 0xcc1e2e,
+    roughness: 0.28,
+    metalness: 0.04,
+    clearcoat: 0.58,
+    clearcoatRoughness: 0.18,
+    envMapIntensity: 0.92,
+    transparent: false,
+    opacity: 1.0,
+    depthWrite: true
+  }),
+  cardiovascular_vein: new THREE.MeshPhysicalMaterial({
+    color: 0x2658a8,
+    roughness: 0.30,
+    metalness: 0.04,
+    clearcoat: 0.52,
+    clearcoatRoughness: 0.22,
+    envMapIntensity: 0.88,
+    transparent: false,
+    opacity: 1.0,
+    depthWrite: true
+  }),
+  nervous: new THREE.MeshPhysicalMaterial({
+    color: 0xe9c456,
+    roughness: 0.40,
+    metalness: 0.02,
+    clearcoat: 0.24,
+    clearcoatRoughness: 0.32,
+    envMapIntensity: 0.78,
+    transparent: false,
+    opacity: 1.0,
+    depthWrite: true
+  }),
+  visceral: new THREE.MeshPhysicalMaterial({
+    color: 0xbe726b,
     roughness: 0.42,
-    metalness: 0.06,
+    metalness: 0.02,
+    clearcoat: 0.28,
+    clearcoatRoughness: 0.34,
+    envMapIntensity: 0.75,
     transparent: false,
     opacity: 1.0,
     depthWrite: true
   }),
-  cardiovascular_vein: new THREE.MeshStandardMaterial({
-    color: 0x2563eb,
-    roughness: 0.42,
-    metalness: 0.06,
-    transparent: false,
-    opacity: 1.0,
-    depthWrite: true
-  }),
-  nervous: new THREE.MeshStandardMaterial({
-    color: 0xf59e0b,
-    roughness: 0.52,
-    metalness: 0.0,
-    transparent: false,
-    opacity: 1.0,
-    depthWrite: true
-  }),
-  visceral: new THREE.MeshStandardMaterial({
-    color: 0x9333ea,
-    roughness: 0.52,
+  visceral_heart: new THREE.MeshPhysicalMaterial({
+    color: 0xa62630,
+    roughness: 0.34,
     metalness: 0.03,
+    clearcoat: 0.44,
+    clearcoatRoughness: 0.24,
+    envMapIntensity: 0.85,
     transparent: false,
     opacity: 1.0,
     depthWrite: true
   }),
-  lymphatic: new THREE.MeshStandardMaterial({
-    color: 0x10b981,
-    roughness: 0.52,
-    metalness: 0.02,
+  visceral_lung: new THREE.MeshPhysicalMaterial({
+    color: 0xc2929a,
+    roughness: 0.48,
+    metalness: 0.01,
+    clearcoat: 0.20,
+    clearcoatRoughness: 0.40,
+    envMapIntensity: 0.72,
     transparent: false,
     opacity: 1.0,
     depthWrite: true
   }),
-  fascia: new THREE.MeshStandardMaterial({
-    color: 0xc4d1dd,
-    roughness: 0.55,
+  visceral_liver: new THREE.MeshPhysicalMaterial({
+    color: 0x73302b,
+    roughness: 0.32,
+    metalness: 0.03,
+    clearcoat: 0.50,
+    clearcoatRoughness: 0.22,
+    envMapIntensity: 0.88,
+    transparent: false,
+    opacity: 1.0,
+    depthWrite: true
+  }),
+  visceral_kidney: new THREE.MeshPhysicalMaterial({
+    color: 0x8e3e36,
+    roughness: 0.36,
     metalness: 0.02,
+    clearcoat: 0.40,
+    clearcoatRoughness: 0.28,
+    envMapIntensity: 0.80,
+    transparent: false,
+    opacity: 1.0,
+    depthWrite: true
+  }),
+  visceral_gi: new THREE.MeshPhysicalMaterial({
+    color: 0xcf8e7c,
+    roughness: 0.38,
+    metalness: 0.01,
+    clearcoat: 0.32,
+    clearcoatRoughness: 0.30,
+    envMapIntensity: 0.76,
+    transparent: false,
+    opacity: 1.0,
+    depthWrite: true
+  }),
+  visceral_brain: new THREE.MeshPhysicalMaterial({
+    color: 0xdcb8ad,
+    roughness: 0.42,
+    metalness: 0.01,
+    clearcoat: 0.24,
+    clearcoatRoughness: 0.34,
+    envMapIntensity: 0.76,
+    transparent: false,
+    opacity: 1.0,
+    depthWrite: true
+  }),
+  lymphatic: new THREE.MeshPhysicalMaterial({
+    color: 0x22b585,
+    roughness: 0.42,
+    metalness: 0.02,
+    clearcoat: 0.28,
+    envMapIntensity: 0.72,
+    transparent: false,
+    opacity: 1.0,
+    depthWrite: true
+  }),
+  fascia: new THREE.MeshPhysicalMaterial({
+    color: 0xd5dfe8,
+    roughness: 0.48,
+    metalness: 0.02,
+    clearcoat: 0.18,
+    envMapIntensity: 0.65,
     transparent: true,
-    opacity: 0.85,
+    opacity: 0.72,
     depthWrite: false
   }),
   insertion_origin: new THREE.MeshStandardMaterial({
@@ -1154,6 +1337,25 @@ async function init() {
     if (state.isolatedRegion) clearRegionIsolation(true);
   });
 
+  // Inizializza motore multilingua rigoroso IT ↔ EN sincronizzato con Homepage
+  initAppI18n();
+  state.currentLanguage = getAppLang();
+  onAppLangChange((lang) => {
+    state.currentLanguage = lang;
+    syncRegionIsolationBanner();
+    if (appState.selectedStructure && !(skullStudio && skullStudio.active) && !(specialStudios && specialStudios.active)) {
+      openInspectionPanelForStructure(appState.selectedStructure);
+    }
+    if (skullStudio && skullStudio.active) {
+      skullStudio.renderPanelLists();
+      skullStudio.renderDetailCard();
+    }
+    if (specialStudios && specialStudios.active) {
+      if (specialStudios.mode === 'dental') specialStudios.renderDentalPanel();
+      else if (specialStudios.mode === 'joints') specialStudios.renderJointsPanel();
+    }
+  });
+
   // Registra Service Worker PWA per installazione e modalità offline
   initPWAOfflineSupport();
 
@@ -1354,18 +1556,45 @@ function loadSystemModel(systemKey, filePath, onProgressCallback) {
                   baseSharedMat = sharedMaterials.skeletal;
                 }
               } else if (cls.system === 'muscular') {
-                baseSharedMat = sharedMaterials.muscular;
+                const cLow = canonicalName.toLowerCase();
+                if (/(tendon|tendine|aponeurosis|aponeurosi|galea|linea alba|iliotibial|achilles|calcaneal tendon|bursa|retinacul)/i.test(cLow)) {
+                  baseSharedMat = sharedMaterials.tendon;
+                } else if (node.userData?.muscleLayer === 'deep') {
+                  baseSharedMat = sharedMaterials.muscular_deep;
+                } else {
+                  baseSharedMat = sharedMaterials.muscular;
+                }
               } else if (cls.system === 'cardiovascular') {
                 const cLower = canonicalName.toLowerCase();
-                if (cLower.includes('vein') || cLower.includes('vena') || cLower.includes('.v') || cLower.includes('jugular')) {
+                if (/(vein|vena|venous|\.v\b|jugular|sinus|cava|saphenous|cephalic|basilic|azygos|portal|brachiocephalic|plexus)/i.test(cLower)) {
                   baseSharedMat = sharedMaterials.cardiovascular_vein;
                 } else {
                   baseSharedMat = sharedMaterials.cardiovascular_artery;
                 }
               } else if (cls.system === 'nervous') {
-                baseSharedMat = sharedMaterials.nervous;
+                const cLow = canonicalName.toLowerCase();
+                if (/(brain|cerebr|cerebell|cortex|gyrus|sulcus|pons|medulla|thalamus|hippocampus|corpus callosum|ventricle)/i.test(cLow)) {
+                  baseSharedMat = sharedMaterials.visceral_brain;
+                } else {
+                  baseSharedMat = sharedMaterials.nervous;
+                }
               } else if (cls.system === 'visceral') {
-                baseSharedMat = sharedMaterials.visceral;
+                const cLow = canonicalName.toLowerCase();
+                if (/(heart|cuore|myocard|atrium|ventricle|pericard|valve|aort)/i.test(cLow)) {
+                  baseSharedMat = sharedMaterials.visceral_heart;
+                } else if (/(lung|polmon|lobe of.*lung|pleura)/i.test(cLow)) {
+                  baseSharedMat = sharedMaterials.visceral_lung;
+                } else if (/(liver|fegato|hepatic|spleen|milza|gallbladder)/i.test(cLow)) {
+                  baseSharedMat = sharedMaterials.visceral_liver;
+                } else if (/(kidney|rene|renal|suprarenal|adrenal)/i.test(cLow)) {
+                  baseSharedMat = sharedMaterials.visceral_kidney;
+                } else if (/(trachea|bronch|larynx|cartilage)/i.test(cLow)) {
+                  baseSharedMat = sharedMaterials.cartilage;
+                } else if (/(stomach|intestin|colon|duodenum|jejunum|ileum|cecum|rectum|esophag|pancreas)/i.test(cLow)) {
+                  baseSharedMat = sharedMaterials.visceral_gi;
+                } else {
+                  baseSharedMat = sharedMaterials.visceral;
+                }
               }
 
               node.material = baseSharedMat;
@@ -2125,26 +2354,30 @@ function initUI() {
         if (hoveredMesh !== topMesh) {
           clearHover();
           hoveredMesh = topMesh;
-          if (hoveredMesh !== appState.selectedMesh && !state.selectedMeshClones.has(hoveredMesh)) {
+          // Non mutare mai il materiale condiviso (altrimenti illumina centinaia di muscoli insieme!)
+          const isSharedMat = hoveredMesh.material === state.meshSharedBaseMaterial.get(hoveredMesh);
+          if (!isSharedMat && hoveredMesh !== appState.selectedMesh && !state.selectedMeshClones.has(hoveredMesh)) {
             if (hoveredMesh.material && hoveredMesh.material.emissive) {
               hoveredOriginalEmissiveHex = hoveredMesh.material.emissive.getHex();
               hoveredOriginalEmissiveIntensity = hoveredMesh.material.emissiveIntensity;
-              hoveredMesh.material.emissive.setHex(0x00E5FF); // Bagliore azzurro ciano sottile
-              hoveredMesh.material.emissiveIntensity = 0.35;
+              hoveredMesh.material.emissive.setHex(0x72B4D0);
+              hoveredMesh.material.emissiveIntensity = 0.30;
               wakeRenderLoop(6);
             }
           }
         }
 
-        // Mostra il badge fluttuante con il nome della struttura
+        // Mostra il badge fluttuante con il nome localizzato (IT o EN) della struttura
         if (hoverTooltip) {
           const struct = state.meshToStructure.get(topMesh);
           const organ = state.meshToOrgan.get(topMesh);
-          const nameIt = struct?.meta?.name_it || (organ ? organ.name_it : topMesh.name.replace(/_/g, ' '));
+          const labelName = struct
+            ? getLocalizedStructName(struct, topMesh.name)
+            : (organ ? (getAppLang() === 'en' ? (organ.name_en || organ.name_it) : organ.name_it) : topMesh.name.replace(/_/g, ' '));
           const sysKey = struct?.system || organ?.system || topMesh.userData?.system || 'skeletal';
-          const sysColor = POP_COLORS[sysKey] || '#38BDF8';
+          const sysColor = POP_COLORS[sysKey] || '#72B4D0';
 
-          hoverTooltip.innerHTML = `<span class="tooltip-dot" style="background:${sysColor};"></span><span>${nameIt}</span>`;
+          hoverTooltip.innerHTML = `<span class="tooltip-dot" style="background:${sysColor};"></span><span>${labelName}</span>`;
           hoverTooltip.style.display = 'flex';
 
           const tipX = Math.min(window.innerWidth - 180, Math.max(10, e.clientX + 14));
@@ -2574,22 +2807,23 @@ function updateBreadcrumb(struct, landmarkName = null) {
   const bc = document.getElementById('anatomical-breadcrumb');
   if (!bc) return;
 
+  const isEn = getAppLang() === 'en';
   if (!struct) {
-    bc.innerHTML = `<button class="breadcrumb-pill root active" data-level="root">Corpo Intero</button>`;
+    bc.innerHTML = `<button class="breadcrumb-pill root active" data-level="root">${tApp('full_body_btn')}</button>`;
     bc.querySelector('.root')?.addEventListener('click', () => resetAllScene());
     return;
   }
 
   const sysKey = struct.system || struct.meta?.system || 'skeletal';
-  const sysLabel = state.systems[sysKey]?.label || sysKey;
+  const sysLabel = tApp(`sys_${sysKey}`) || state.systems[sysKey]?.label || sysKey;
   const sysIcons = { skeletal: '💀', joints: '🔗', muscular: '💪', cardiovascular: '🫀', nervous: '🧠', visceral: '🫁', lymphatic: '🟢' };
   const icon = sysIcons[sysKey] || '✨';
 
-  const region = struct.meta?.region || 'Corpo Umano';
-  const structName = struct.meta?.name_it || struct.id.replace(/_/g, ' ');
+  const region = struct.meta?.region || (isEn ? 'Human Body' : 'Corpo Umano');
+  const structName = getLocalizedStructName(struct, struct.id.replace(/_/g, ' '));
 
   let html = `
-    <button class="breadcrumb-pill root" data-level="root">Corpo Intero</button>
+    <button class="breadcrumb-pill root" data-level="root">${tApp('full_body_btn')}</button>
     <span class="breadcrumb-sep">›</span>
     <button class="breadcrumb-pill system-${sysKey}" data-level="system">${icon} ${sysLabel}</button>
     <span class="breadcrumb-sep">›</span>
@@ -3283,22 +3517,26 @@ function normBoneKey(str) {
   return (str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
-const LANDMARK_NAME_FIXES = {
+const LANDMARK_NAME_FIXES_IT = {
   'lateral lip of linea apera': 'Labbro laterale della linea aspra',
   'medial lip of linea apera': 'Labbro mediale della linea aspra',
   'lateral lip of linea aspera': 'Labbro laterale della linea aspra',
   'medial lip of linea aspera': 'Labbro mediale della linea aspra'
 };
+const LANDMARK_NAME_FIXES_EN = {
+  'lateral lip of linea apera': 'Lateral lip of linea aspera',
+  'medial lip of linea apera': 'Medial lip of linea aspera'
+};
 
-function cleanLandmarkDisplayName(str) {
+function cleanLandmarkDisplayName(str, langOverride = null) {
   if (!str) return '';
   let s = String(str).trim();
-  // Rimuove parentesi esterne superflue tipo "(Terzo trocantere)" -> "Terzo trocantere"
   if (s.startsWith('(') && s.endsWith(')') && s.indexOf('(', 1) === -1) {
     s = s.slice(1, -1).trim();
   }
-  const fixed = LANDMARK_NAME_FIXES[s.toLowerCase()];
-  return fixed || s;
+  const lang = langOverride || getAppLang();
+  const map = lang === 'en' ? LANDMARK_NAME_FIXES_EN : LANDMARK_NAME_FIXES_IT;
+  return map[s.toLowerCase()] || s;
 }
 
 function getLandmarksExactIndex() {
@@ -3649,12 +3887,12 @@ function openInspectionPanelForStructure(struct, customTitle = null, customDesc 
   if (!panel) return;
   trackKofiStructureSelection();
   const meta = struct.meta || {};
-
-  const namePrimary = customTitle || meta.name_it || meta.name_en || struct.id.replace(/_/g, ' ');
-  const nameSecondary = meta.name_la || meta.name_en || '';
+  const isEn = getAppLang() === 'en';
+  const namePrimary = customTitle || getLocalizedStructName(struct, struct.id.replace(/_/g, ' '));
+  const nameSecondary = meta.name_la || (isEn ? meta.name_it : meta.name_en) || '';
   const sysKey = meta.system || struct.system || 'skeletal';
-  const sysLabel = state.systems[sysKey]?.label || sysKey;
-  const region = meta.region || 'Torace / Corpo';
+  const sysLabel = tApp(`sys_${sysKey}`) || state.systems[sysKey]?.label || sysKey;
+  const region = meta.region || (isEn ? 'Human Body' : 'Torace / Corpo');
 
   document.getElementById('panel-title-it').textContent = namePrimary;
   document.getElementById('panel-title-la').textContent = nameSecondary;
@@ -3706,11 +3944,13 @@ function openInspectionPanelForStructure(struct, customTitle = null, customDesc 
     muscleCard.style.display = 'none';
   }
 
-  const rawText = (customDesc && customDesc.trim().length > 0) 
-    ? customDesc 
-    : ((meta.description && meta.description.trim().length > 0) 
-        ? meta.description 
-        : `Struttura anatomica: ${namePrimary}. Fa parte del sistema ${sysLabel} nel distretto di ${region}.`);
+  const rawText = isEn
+    ? `${namePrimary}${nameSecondary ? ` (${nameSecondary})` : ''} — Anatomical structure of the ${sysLabel} system (${region}). Consult the live English Wikipedia reference card above and use the 3D dissection tools (Isolate, Ghost, Hide, Landmarks) to inspect its topography and relations.`
+    : ((customDesc && customDesc.trim().length > 0)
+        ? customDesc
+        : ((meta.description && meta.description.trim().length > 0)
+            ? meta.description
+            : `Struttura anatomica: ${namePrimary}. Fa parte del sistema ${sysLabel} nel distretto di ${region}.`));
 
   populateAnastasiAccordion(rawText, namePrimary, sysKey, region);
 
@@ -4043,8 +4283,11 @@ function populateLandmarksForStructure(struct) {
   }
 
   card.style.display = 'block';
+  const isEn = getAppLang() === 'en';
   if (countBadge) {
-    countBadge.textContent = matched.length === 1 ? '1 repere' : `${matched.length} reperi`;
+    countBadge.textContent = isEn
+      ? (matched.length === 1 ? '1 landmark' : `${matched.length} landmarks`)
+      : (matched.length === 1 ? '1 repere' : `${matched.length} reperi`);
   }
 
   // Configura pulsante "Pin 3D" nella card (attiva/disattiva tutti i pin sull'osso selezionato)
@@ -4092,20 +4335,21 @@ function populateLandmarksForStructure(struct) {
 
     filtered.forEach(sub => {
       const isSelected = activeId && sub.id === activeId;
+      const lmPrimary = getAppLang() === 'en' ? (sub.name_en || sub.name || sub.name_it) : sub.name_it;
       const btnEl = document.createElement('button');
       btnEl.type = 'button';
       btnEl.className = `landmark-item-btn${isSelected ? ' active' : ''}`;
       btnEl.setAttribute('data-landmark-id', sub.id);
-      btnEl.title = `Evidenzia e inquadra ${sub.name_it} sul modello 3D`;
+      btnEl.title = lmPrimary;
       btnEl.innerHTML = `
         <span class="landmark-btn-icon" aria-hidden="true">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.4 7 11.5 7.3 11.8a1 1 0 0 0 1.4 0C13 21.5 20 15.4 20 10a8 8 0 0 0-8-8Z"/></svg>
         </span>
         <span class="landmark-btn-text">
-          <span class="landmark-item-name">${sub.name_it}</span>
+          <span class="landmark-item-name">${lmPrimary}</span>
           ${sub.name_la ? `<span class="landmark-item-la">${sub.name_la}</span>` : ''}
         </span>
-        <span class="landmark-btn-cta">${isSelected ? 'Attivo' : 'Mostra →'}</span>
+        <span class="landmark-btn-cta">${isSelected ? tApp('lm_active') : tApp('lm_show')}</span>
       `;
 
       btnEl.addEventListener('click', (e) => {
@@ -4113,11 +4357,11 @@ function populateLandmarksForStructure(struct) {
         list.querySelectorAll('.landmark-item-btn').forEach(b => {
           b.classList.remove('active');
           const cta = b.querySelector('.landmark-btn-cta');
-          if (cta) cta.textContent = 'Mostra →';
+          if (cta) cta.textContent = tApp('lm_show');
         });
         btnEl.classList.add('active');
         const cta = btnEl.querySelector('.landmark-btn-cta');
-        if (cta) cta.textContent = 'Attivo';
+        if (cta) cta.textContent = tApp('lm_active');
         focusLandmark(sub, struct);
       });
 
@@ -4165,7 +4409,9 @@ function focusLandmark(subpart, struct) {
     ? matchedItem.normal.clone().normalize()
     : targetCoord.clone().sub(resolved.center || new THREE.Vector3(0, 1, 0)).normalize();
 
-  const cleanTitle = cleanLandmarkDisplayName(finalSub.name_it || finalSub.name || finalSub.id);
+  const cleanTitle = cleanLandmarkDisplayName(
+    getAppLang() === 'en' ? (finalSub.name_en || finalSub.name || finalSub.name_it || finalSub.id) : (finalSub.name_it || finalSub.name || finalSub.id)
+  );
   const cleanLa = cleanLandmarkDisplayName(finalSub.name_la || '');
 
   state.activeLandmarkSubpart = finalSub;
@@ -4793,30 +5039,35 @@ const REGION_ISOLATION_ALIASES = {
 const REGION_ISOLATION_META = {
   head_neck: {
     label: 'Testa e Collo',
+    label_en: 'Head & Neck',
     center: new THREE.Vector3(0, 1.54, 0.01),
     distance: 0.58,
     camOffset: new THREE.Vector3(0.08, 0.04, 0.58)
   },
   thorax: {
     label: 'Torace & Mediastino',
+    label_en: 'Thorax & Mediastinum',
     center: new THREE.Vector3(0, 1.25, 0.01),
     distance: 0.72,
     camOffset: new THREE.Vector3(0.08, 0.06, 0.72)
   },
   abdomen_pelvis: {
     label: 'Addome & Pelvi',
+    label_en: 'Abdomen & Pelvis',
     center: new THREE.Vector3(0, 0.96, 0.01),
     distance: 0.74,
     camOffset: new THREE.Vector3(0.08, 0.05, 0.74)
   },
   upper_limb: {
     label: 'Arto Superiore',
+    label_en: 'Upper Limb',
     center: new THREE.Vector3(0.24, 1.12, 0.02),
     distance: 0.98,
     camOffset: new THREE.Vector3(0.18, 0.08, 0.96)
   },
   lower_limb: {
     label: 'Arto Inferiore',
+    label_en: 'Lower Limb',
     center: new THREE.Vector3(0, 0.48, 0.02),
     distance: 1.22,
     camOffset: new THREE.Vector3(0.12, 0.08, 1.20)
@@ -4851,10 +5102,10 @@ function isMeshInIsolatedRegion(node, regionKey) {
   }
 
   if (regionKey === 'thorax') {
-    // Esclude le braccia laterali, conserva gabbia toracica, cuore, polmoni, colonna dorsale e muscoli toracici
-    if (absX > 0.215) return false;
-    if (/(humerus|radius|ulna|carpal|metacarpal|phalan|biceps brachii|triceps|brachialis|deltoid|forearm)/i.test(raw)) return false;
-    return (center.y >= 1.07 && center.y <= 1.45) || (box.min.y <= 1.38 && box.max.y >= 1.12 && absX <= 0.19 && box.max.y <= 1.48 && box.min.y >= 0.98);
+    // Esclude braccia, vasi brachiali e muscoli addominali/pelvici lunghi che sconfinano
+    if (absX > 0.205) return false;
+    if (/(humerus|radius|ulna|carpal|metacarpal|phalan|biceps brachii|triceps|brachialis|deltoid|forearm|brachial|axillary|cephalic|basilic|radial|ulnar|rectus abdominis|oblique|transversus abdominis|quadratus lumborum|psoas|iliacus|pyramidalis|glute|femur|hip bone)/i.test(raw)) return false;
+    return (center.y >= 1.09 && center.y <= 1.44) || (box.min.y <= 1.38 && box.max.y >= 1.12 && absX <= 0.18 && box.max.y <= 1.46 && box.min.y >= 1.02);
   }
 
   if (regionKey === 'abdomen_pelvis') {
@@ -4888,7 +5139,7 @@ function syncRegionIsolationBanner() {
   if (!banner) return;
   if (state.isolatedRegion && !(skullStudio && skullStudio.active) && !(specialStudios && specialStudios.active)) {
     const meta = REGION_ISOLATION_META[state.isolatedRegion];
-    if (labelEl) labelEl.textContent = meta ? meta.label : state.isolatedRegion;
+    if (labelEl) labelEl.textContent = meta ? (getAppLang() === 'en' ? meta.label_en : meta.label) : state.isolatedRegion;
     banner.style.display = 'inline-flex';
   } else {
     banner.style.display = 'none';

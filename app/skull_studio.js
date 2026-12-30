@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { renderWikipediaBox } from './wiki_service.js';
+import { getAppLang, tApp, getLocalizedStructName, getLocalizedCategoryLabel } from './i18n.js';
 
 // ============================================================================
 // VESALIO STUDIO — MODULO DEDICATO: STUDIO DEL CRANIO (OSSA, SUTURE, RAPPORTI)
@@ -780,6 +781,9 @@ export class SkullStudioController {
     this.skullArteryMeshes = new Set();
     this.skullVeinMeshes = new Set();
     this.skullNerveExtraMeshes = new Set();
+    this.selectedExtraMesh = null;
+    this.selectedExtraOrigMat = null;
+    this.hiddenExtraMeshes = new Set();
     this.originalPositions = new Map(); // mesh -> THREE.Vector3
     this.skullMaterials = new Map(); // mesh -> THREE.MeshStandardMaterial (cloned for skull studio)
     this.savedBaseMaterials = new Map(); // mesh -> original material before entering skull mode
@@ -1078,6 +1082,8 @@ export class SkullStudioController {
     this.showSkullArteries = false;
     this.showSkullVeins = false;
     this.showSkullNervesLayer = false;
+    this._clearExtraSelection();
+    this.hiddenExtraMeshes.clear();
     this.cutMode = 'none';
     this.explodeAmount = 0;
     this.neighborsOnly = false;
@@ -1141,6 +1147,8 @@ export class SkullStudioController {
     this.showSkullArteries = false;
     this.showSkullVeins = false;
     this.showSkullNervesLayer = false;
+    this._clearExtraSelection();
+    this.hiddenExtraMeshes.clear();
 
     this.allCranialNerveMeshes.forEach(mesh => {
       const saved = this.nerveSavedMaterials.get(mesh);
@@ -1220,6 +1228,7 @@ export class SkullStudioController {
 
   // --- VISIBILITY CHECK CALLED BY MASTER syncSceneVisibility ---
   isMeshVisibleInSkullMode(mesh) {
+    if (this.hiddenExtraMeshes.has(mesh)) return false;
     if (this.showSkullMuscles && this.skullMuscleMeshes.has(mesh)) return true;
     if (this.showSkullArteries && this.skullArteryMeshes.has(mesh)) return true;
     if (this.showSkullVeins && this.skullVeinMeshes.has(mesh)) return true;
@@ -1648,7 +1657,16 @@ export class SkullStudioController {
     this.showToast(`${n.num} · ${n.name_it}`);
   }
 
+  _clearExtraSelection() {
+    if (this.selectedExtraMesh && this.selectedExtraOrigMat) {
+      this.selectedExtraMesh.material = this.selectedExtraOrigMat;
+    }
+    this.selectedExtraMesh = null;
+    this.selectedExtraOrigMat = null;
+  }
+
   clearSelection() {
+    this._clearExtraSelection();
     this.selectedBoneId = null;
     this.selectedSutureId = null;
     this.selectedPointId = null;
@@ -1668,8 +1686,31 @@ export class SkullStudioController {
     if (!this.active || !mesh) return false;
     const boneId = this.meshNameToBoneId.get(normMeshKey(mesh.userData?.canonicalName || mesh.name));
     if (boneId) {
+      this._clearExtraSelection();
       this.setTab('bones');
       this.selectBone(boneId, false);
+      return true;
+    }
+    // Click su Muscoli / Arterie / Vene / Nervi sovrapposti al Cranio
+    if (this.skullMuscleMeshes.has(mesh) || this.skullArteryMeshes.has(mesh) || this.skullVeinMeshes.has(mesh) || this.skullNerveExtraMeshes.has(mesh) || this.allCranialNerveMeshes.has(mesh)) {
+      this._clearExtraSelection();
+      this.selectedBoneId = null;
+      this.selectedSutureId = null;
+      this.selectedPointId = null;
+      this.selectedForamenId = null;
+      this.selectedNerveId = null;
+      this.selectedExtraMesh = mesh;
+      this.selectedExtraOrigMat = mesh.material;
+      const hlMat = mesh.material.clone();
+      if (hlMat.emissive) {
+        hlMat.emissive.setHex(0xFFB703);
+        hlMat.emissiveIntensity = 0.55;
+      }
+      mesh.material = hlMat;
+      const struct = this.state.meshToStructure?.get(mesh);
+      this.showToast(getLocalizedStructName(struct || { name_en: mesh.name }, mesh.name));
+      this.renderDetailCard();
+      this.wakeRenderLoop(25);
       return true;
     }
     return false;
@@ -2202,6 +2243,62 @@ export class SkullStudioController {
   renderDetailCard() {
     const card = document.getElementById('skull-detail-card');
     if (!card) return;
+
+    if (this.selectedExtraMesh) {
+      const mesh = this.selectedExtraMesh;
+      const struct = this.state.meshToStructure?.get(mesh);
+      const meta = struct?.meta || {};
+      const rawName = (mesh.userData?.canonicalName || mesh.name || '').replace(/_/g, ' ');
+      const sysKey = struct?.system || mesh.userData?.system || 'muscular';
+      const title = getLocalizedStructName(struct || { name_en: rawName }, rawName);
+      const latin = meta.name_la || '';
+      const catLabel = getLocalizedCategoryLabel(sysKey, rawName);
+      const isEn = getAppLang() === 'en';
+      const desc = (!isEn && meta.description)
+        ? meta.description.split('\n').filter(Boolean).slice(0, 2).join(' ')
+        : (isEn
+            ? `${title}${latin ? ` (${latin})` : ''} — ${catLabel} of the cranial/facial region.`
+            : `${title}${latin ? ` (${latin})` : ''} — ${catLabel} del distretto cranio-facciale.`);
+      const hiddenCount = this.hiddenExtraMeshes.size;
+
+      card.innerHTML = `
+        <div class="skull-detail-head">
+          <div>
+            <span class="skull-detail-kicker" style="color:#F59E0B;">${catLabel}</span>
+            <h3 class="skull-detail-title">${title}</h3>
+            ${latin ? `<div class="skull-detail-latin">${latin}</div>` : ''}
+          </div>
+          <button class="bento-close-btn small" id="skull-extra-clear">✕</button>
+        </div>
+        <p class="skull-detail-desc">${desc}</p>
+        <div class="extra-struct-actions">
+          <button type="button" class="extra-action-btn danger" id="btn-skull-extra-hide">${tApp('extra_hide_btn')}</button>
+          ${hiddenCount > 0 ? `<button type="button" class="extra-action-btn" id="btn-skull-extra-restore">${tApp('extra_restore_btn')} (${hiddenCount})</button>` : ''}
+        </div>
+        <div class="wiki-source-card compact" id="skull-extra-wiki-box"></div>
+      `;
+      renderWikipediaBox(card.querySelector('#skull-extra-wiki-box'), {
+        nameIt: meta.name_it || title,
+        nameLa: latin,
+        nameEn: meta.name_en || rawName,
+        contextHint: 'anatomia cranio'
+      });
+      card.querySelector('#skull-extra-clear')?.addEventListener('click', () => this.clearSelection());
+      card.querySelector('#btn-skull-extra-hide')?.addEventListener('click', () => {
+        this.hiddenExtraMeshes.add(mesh);
+        this._clearExtraSelection();
+        this.syncSceneVisibility();
+        this.showToast(`${tApp('extra_hidden_toast')} ${title}`);
+        this.renderDetailCard();
+      });
+      card.querySelector('#btn-skull-extra-restore')?.addEventListener('click', () => {
+        this.hiddenExtraMeshes.clear();
+        this.syncSceneVisibility();
+        this.showToast(tApp('extra_restored_toast'));
+        this.renderDetailCard();
+      });
+      return;
+    }
 
     if (this.selectedSutureId) {
       const s = this.sutureById.get(this.selectedSutureId);

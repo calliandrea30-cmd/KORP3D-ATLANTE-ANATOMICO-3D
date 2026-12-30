@@ -1,11 +1,11 @@
 // ============================================================================
-// VESALIO STUDIO — CONNETTORE WIKIPEDIA DINAMICO (IT -> LATINO -> EN)
+// KORP3D v2.2 — CONNETTORE WIKIPEDIA DINAMICO BILINGUE (IT ↔ EN + LATINO)
 // Usa le API pubbliche MediaWiki / REST (CORS origin=*, nessuna API key)
 // ============================================================================
+import { getAppLang, tApp } from './i18n.js';
 
 const wikiCache = new Map();
 
-// Pulisce i suffissi di lateralità e tecnici per migliorare il match su Wikipedia
 export function cleanAnatomicalTerm(raw) {
   if (!raw) return '';
   return raw
@@ -54,7 +54,6 @@ async function searchMediaWikiTitle(lang, query) {
   const hits = data?.query?.search || [];
   if (hits.length === 0) return null;
 
-  // Preferisce risultati chiaramente anatomici / medici
   const anatomyCue = lang === 'it'
     ? /anatom|osso|ossa|muscol|nerv|arteri|ven|sutur|cranio|organ|articolaz|legament|cartilagin|fossa|foro|tessut|corpo umano|scheletr/i
     : /anatom|bone|muscle|nerve|artery|vein|suture|skull|crani|organ|joint|ligament|cartilage|fossa|foramen|human body|skelet/i;
@@ -71,146 +70,128 @@ async function searchMediaWikiTitle(lang, query) {
       return h.title;
     }
   }
-
-  // Fallback al primo risultato solo se il titolo contiene almeno una parola chiave
   if (qWords.some(w => hits[0].title.toLowerCase().includes(w))) {
     return hits[0].title;
   }
   return null;
 }
 
-/**
- * Risolve una struttura anatomica (o sutura / punto craniometrico) su Wikipedia
- * restituendo estratto verificato, link diretto e lingua (IT o fallback EN).
- */
 export async function resolveWikipediaEntry({ nameIt = '', nameLa = '', nameEn = '', contextHint = 'anatomia' }) {
+  const uiLang = getAppLang();
   const cleanIt = cleanAnatomicalTerm(nameIt);
   const cleanLa = cleanAnatomicalTerm(nameLa);
   const cleanEn = cleanAnatomicalTerm(nameEn);
 
-  const cacheKey = `${cleanIt.toLowerCase()}|${cleanLa.toLowerCase()}|${cleanEn.toLowerCase()}`;
+  const cacheKey = `${uiLang}|${cleanIt.toLowerCase()}|${cleanLa.toLowerCase()}|${cleanEn.toLowerCase()}`;
   if (wikiCache.has(cacheKey)) {
     return wikiCache.get(cacheKey);
   }
 
+  const primaryTerm = uiLang === 'en' ? (cleanEn || cleanLa || cleanIt) : (cleanIt || cleanLa || cleanEn);
   const fallback = {
     found: false,
-    lang: 'IT',
-    title: cleanIt || cleanLa || cleanEn,
+    lang: uiLang.toUpperCase(),
+    title: primaryTerm,
     extract: '',
-    url: buildSearchUrl('it', cleanIt || cleanLa || cleanEn),
+    url: buildSearchUrl(uiLang, primaryTerm),
     fallbackEnUrl: cleanEn || cleanLa ? buildSearchUrl('en', cleanEn || cleanLa) : null
   };
 
-  if (!cleanIt && !cleanLa && !cleanEn) {
-    return fallback;
-  }
+  if (!cleanIt && !cleanLa && !cleanEn) return fallback;
 
   try {
-    // 1. Tentativo diretto su Wikipedia Italia (nome italiano, poi nome latino)
-    const directItCandidates = [cleanIt, cleanIt.replace(/^Ossa\s+/i, 'Osso '), cleanLa].filter(Boolean);
-    for (const cand of [...new Set(directItCandidates)]) {
-      const hit = await fetchRestSummary('it', cand);
-      if (hit) {
-        wikiCache.set(cacheKey, hit);
-        return hit;
+    if (uiLang === 'en') {
+      // EN Mode: English Wikipedia first (direct -> search), then Italian fallback
+      for (const cand of [...new Set([cleanEn, cleanLa].filter(Boolean))]) {
+        const hit = await fetchRestSummary('en', cand);
+        if (hit) { wikiCache.set(cacheKey, hit); return hit; }
       }
-    }
-
-    // 2. Ricerca mirata su Wikipedia Italia (es. "Sutura coronale", "Osso sfenoide")
-    if (cleanIt) {
-      const searchedIt = await searchMediaWikiTitle('it', `${cleanIt} ${contextHint}`);
-      if (searchedIt) {
-        const hit = await fetchRestSummary('it', searchedIt);
-        if (hit) {
-          wikiCache.set(cacheKey, hit);
-          return hit;
+      if (cleanEn || cleanLa) {
+        const qEn = `${cleanEn || cleanLa} anatomy`;
+        const enTitle = await searchMediaWikiTitle('en', qEn);
+        if (enTitle) {
+          const hit = await fetchRestSummary('en', enTitle);
+          if (hit) { wikiCache.set(cacheKey, hit); return hit; }
         }
       }
-    }
-
-    // 3. Fallback Wikipedia Inglese (copertura quasi totale per TA2 / termini anatomici specifici)
-    const enQuery = cleanEn || cleanLa;
-    if (enQuery) {
-      const directEn = await fetchRestSummary('en', enQuery);
-      if (directEn) {
-        wikiCache.set(cacheKey, directEn);
-        return directEn;
+    } else {
+      // IT Mode: Italian Wikipedia first, then English fallback
+      const directItCandidates = [cleanIt, cleanIt.replace(/^Ossa\s+/i, 'Osso '), cleanLa].filter(Boolean);
+      for (const cand of [...new Set(directItCandidates)]) {
+        const hit = await fetchRestSummary('it', cand);
+        if (hit) { wikiCache.set(cacheKey, hit); return hit; }
       }
-      const searchedEn = await searchMediaWikiTitle('en', `${enQuery} anatomy`);
-      if (searchedEn) {
-        const hit = await fetchRestSummary('en', searchedEn);
-        if (hit) {
-          wikiCache.set(cacheKey, hit);
-          return hit;
+      const queryIt = contextHint ? `${cleanIt || cleanLa} ${contextHint}` : (cleanIt || cleanLa);
+      if (queryIt) {
+        const searchedTitle = await searchMediaWikiTitle('it', queryIt);
+        if (searchedTitle) {
+          const hit = await fetchRestSummary('it', searchedTitle);
+          if (hit) { wikiCache.set(cacheKey, hit); return hit; }
+        }
+      }
+      for (const candEn of [...new Set([cleanEn, cleanLa].filter(Boolean))]) {
+        const hit = await fetchRestSummary('en', candEn);
+        if (hit) { wikiCache.set(cacheKey, hit); return hit; }
+      }
+      if (cleanEn || cleanLa) {
+        const enTitle = await searchMediaWikiTitle('en', `${cleanEn || cleanLa} anatomy`);
+        if (enTitle) {
+          const hit = await fetchRestSummary('en', enTitle);
+          if (hit) { wikiCache.set(cacheKey, hit); return hit; }
         }
       }
     }
   } catch (err) {
-    console.warn('[Vesalio Wikipedia] Avviso lookup:', err);
+    console.warn('[Wikipedia Service]', err);
   }
 
   wikiCache.set(cacheKey, fallback);
   return fallback;
 }
 
-/**
- * Renderizza una card pulita "Fonte Wikipedia" dentro un contenitore DOM.
- */
-export function renderWikipediaBox(containerEl, params) {
+export function renderWikipediaBox(containerEl, queryObj) {
   if (!containerEl) return;
-
-  const reqToken = String(Date.now()) + '_' + Math.random().toString(36).slice(2, 7);
-  containerEl.dataset.wikiReq = reqToken;
-
-  const cleanLabel = cleanAnatomicalTerm(params.nameIt || params.nameLa || params.nameEn || 'Anatomia');
-  const instantSearchUrl = buildSearchUrl('it', cleanLabel);
-
+  const reqId = String(Date.now()) + Math.random();
+  containerEl.dataset.wikiReq = reqId;
   containerEl.style.display = 'block';
   containerEl.innerHTML = `
-    <div class="wiki-source-head">
-      <div class="wiki-source-brand">
-        <span class="wiki-w-badge">W</span>
-        <span>Fonte Wikipedia</span>
-      </div>
-      <a class="wiki-ext-link" href="${instantSearchUrl}" target="_blank" rel="noopener noreferrer">Cerca ↗</a>
+    <div class="wiki-box-head">
+      <span class="wiki-badge">W</span>
+      <span class="wiki-label">Wikipedia</span>
+      <span class="wiki-status">${tApp('wiki_loading')}</span>
     </div>
-    <div class="wiki-source-body wiki-loading">Ricerca voce ufficiale su Wikipedia...</div>
   `;
 
-  resolveWikipediaEntry(params).then(info => {
-    if (containerEl.dataset.wikiReq !== reqToken) return; // Richiesta superata da un nuovo click
+  resolveWikipediaEntry(queryObj).then((res) => {
+    if (containerEl.dataset.wikiReq !== reqId) return;
 
-    if (info.found) {
-      const shortExtract = info.extract.length > 260
-        ? info.extract.slice(0, 257).trimEnd() + '...'
-        : info.extract;
-
+    if (res.found) {
+      const shortExtract = res.extract.length > 260 ? `${res.extract.slice(0, 257).trim()}…` : res.extract;
       containerEl.innerHTML = `
-        <div class="wiki-source-head">
-          <div class="wiki-source-brand">
-            <span class="wiki-w-badge">W</span>
-            <span>Wikipedia · <strong>${info.lang}</strong></span>
-          </div>
-          <a class="wiki-ext-link" href="${info.url}" target="_blank" rel="noopener noreferrer">Apri voce ↗</a>
+        <div class="wiki-box-head">
+          <span class="wiki-badge">W</span>
+          <span class="wiki-label">Wikipedia · ${res.lang}</span>
+          <a class="wiki-link-btn" href="${res.url}" target="_blank" rel="noopener noreferrer">${tApp('wiki_open')}</a>
         </div>
-        <div class="wiki-source-title">${info.title}</div>
-        <p class="wiki-source-body">${shortExtract}</p>
-        <div class="wiki-source-foot">Fonte libera · Licenza CC BY-SA 4.0</div>
+        <div class="wiki-title">${res.title}</div>
+        <p class="wiki-extract">${shortExtract}</p>
+        <div class="wiki-license">${tApp('wiki_source_cc')}</div>
       `;
     } else {
+      const isEn = getAppLang() === 'en';
       containerEl.innerHTML = `
-        <div class="wiki-source-head">
-          <div class="wiki-source-brand">
-            <span class="wiki-w-badge">W</span>
-            <span>Fonte Wikipedia</span>
-          </div>
-          <div class="wiki-fallback-links">
-            <a class="wiki-ext-link" href="${info.url}" target="_blank" rel="noopener noreferrer">Cerca IT ↗</a>
-            ${info.fallbackEnUrl ? `<a class="wiki-ext-link secondary" href="${info.fallbackEnUrl}" target="_blank" rel="noopener noreferrer">EN ↗</a>` : ''}
-          </div>
+        <div class="wiki-box-head">
+          <span class="wiki-badge">W</span>
+          <span class="wiki-label">Wikipedia</span>
         </div>
-        <p class="wiki-source-body muted">Nessuna voce dedicata esatta trovata: usa il link diretto per consultare i risultati su Wikipedia.</p>
+        <p class="wiki-extract muted">${tApp('wiki_not_found')}</p>
+        <div class="wiki-fallback-links">
+          ${isEn
+            ? `<a class="wiki-link-btn" href="${res.fallbackEnUrl || res.url}" target="_blank" rel="noopener noreferrer">${tApp('wiki_search_en')}</a>`
+            : `<a class="wiki-link-btn" href="${res.url}" target="_blank" rel="noopener noreferrer">${tApp('wiki_search_it')}</a>
+               ${res.fallbackEnUrl ? `<a class="wiki-link-btn secondary" href="${res.fallbackEnUrl}" target="_blank" rel="noopener noreferrer">${tApp('wiki_search_en')}</a>` : ''}`
+          }
+        </div>
       `;
     }
   });

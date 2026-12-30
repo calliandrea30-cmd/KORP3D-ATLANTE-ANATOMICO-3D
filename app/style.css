@@ -4597,3 +4597,104 @@ body {
     max-width: calc(100vw - 24px);
   }
 }
+
+
+/* ==========================================================================
+   SELETTORE LINGUA IT / EN & PULSANTI STRUTTURA EXTRA NEI MODULI (v2.2)
+   ========================================================================== */
+.app-lang-switcher {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  height: 36px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.app-lang-btn {
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  font-family: 'Figtree', var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 0 8px;
+  height: 28px;
+  border-radius: 999px;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: all 0.16s ease;
+}
+
+.app-lang-btn:hover {
+  color: #ffffff;
+}
+
+.app-lang-btn.active {
+  background: #72b4d0;
+  color: #070a0d;
+}
+
+.extra-struct-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+
+.extra-action-btn {
+  flex: 1;
+  min-width: 115px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.06);
+  color: #eef3f6;
+  font-family: 'Figtree', var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.extra-action-btn:hover {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.extra-action-btn.danger {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.42);
+  color: #fecaca;
+}
+
+.extra-action-btn.danger:hover {
+  background: rgba(239, 68, 68, 0.28);
+  border-color: #ef4444;
+  color: #ffffff;
+}
+
+
+/* High-Contrast Wikipedia Link Pill (IT / EN) */
+.wiki-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(114, 180, 208, 0.18) !important;
+  border: 1px solid rgba(114, 180, 208, 0.45) !important;
+  color: #e0f2fe !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  transition: all 0.16s ease;
+}
+
+.wiki-link-btn:hover {
+  background: #72b4d0 !important;
+  color: #070a0d !important;
+}

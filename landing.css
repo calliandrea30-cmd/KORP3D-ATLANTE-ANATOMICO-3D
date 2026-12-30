@@ -377,6 +377,11 @@ main, header, footer {
   font-size: 14.5px;
 }
 
+.hero-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 .hero-search-input::placeholder {
   color: rgba(238, 243, 246, 0.44);
 }
@@ -1208,58 +1213,103 @@ main, header, footer {
 
 
 /* ==========================================================================
-   HERO 3D LIVE INTERACTIVE STAGE & PHOTOREALISTIC PLATE RENDERS (v2.1)
+   HERO SHOWCASE CINEMATOGRAFICA 60 FPS GPU (ZERO LAG) & LANG SWITCHER (v2.2)
    ========================================================================== */
-.hero-3d-stage {
+.lang-switcher {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  gap: 2px;
+}
+
+.lang-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: all 0.16s ease;
+}
+
+.lang-btn:hover {
+  color: #ffffff;
+}
+
+.lang-btn.active {
+  background: var(--accent);
+  color: #070a0d;
+}
+
+.hero-showcase {
   background: radial-gradient(circle at 50% 42%, #131c26 0%, #070a0d 76%);
-  cursor: grab;
+  perspective: 950px;
 }
 
-.hero-3d-stage:active {
-  cursor: grabbing;
+.hero-tilt-layer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
 }
 
-.hero-3d-poster {
+.hero-slide {
   position: absolute;
   inset: 0;
-  transition: opacity 0.7s ease;
-  z-index: 1;
-}
-
-.hero-3d-poster.faded {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
   opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 5.8s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
   pointer-events: none;
 }
 
-.hero-3d-canvas {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  height: 100%;
-  display: block;
-  opacity: 0;
-  transition: opacity 0.75s ease;
+.hero-slide.active {
+  opacity: 1;
+  transform: scale(1.0);
 }
 
-.hero-3d-canvas.ready {
-  opacity: 1;
+.hero-light-sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 42%), rgba(114, 180, 208, 0.16) 0%, transparent 52%);
+  transition: opacity 0.3s ease;
 }
 
 .hero-3d-status {
   position: absolute;
   top: 16px;
   right: 16px;
-  z-index: 4;
+  z-index: 5;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 6px 12px;
+  padding: 7px 13px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
-  color: var(--ink-2);
-  pointer-events: none;
-  transition: opacity 0.3s ease;
+  color: #ffffff;
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.hero-3d-status:hover {
+  transform: translateY(-1px);
+  background: rgba(114, 180, 208, 0.25);
+  border-color: rgba(114, 180, 208, 0.65);
 }
 
 .live-pulse-dot {
@@ -1268,7 +1318,7 @@ main, header, footer {
   border-radius: 50%;
   background: var(--emerald);
   box-shadow: 0 0 10px var(--emerald);
-  animation: korpPulse 2s infinite;
+  animation: korpPulse 2.2s infinite;
 }
 
 @keyframes korpPulse {
@@ -1278,7 +1328,7 @@ main, header, footer {
 
 .hero-3d-controls {
   position: absolute;
-  bottom: 16px;
+  bottom: 18px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 5;
@@ -1312,6 +1362,30 @@ main, header, footer {
   background: #ffffff;
   color: #070a0d;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+.hero-progress-track {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 0;
+  height: 2.5px;
+  background: rgba(255, 255, 255, 0.08);
+  z-index: 5;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.hero-progress-bar {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--gold));
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide, .hero-tilt-layer { transition: none !important; transform: none !important; }
 }
 
 /* Photorealistic Plate Render Cards */
