@@ -18,9 +18,10 @@
       nav_install: 'App & Offline',
       nav_kofi: 'Ko-fi',
       nav_launch: 'Apri Atlante',
-      hero_kicker_left: 'ATLANTE ANATOMICO INTERATTIVO · WEBGL 3D',
+      hero_kicker_left: 'ATLANTE ANATOMICO INTERATTIVO · WEBGL 3D · GRATUITO',
       hero_kicker_right: 'TA2 NOMENCLATURE · OPEN ACCESS · IT / EN',
       hero_headline: 'L’Anatomia Umana.<br><span class="headline-serif">Ripensata in 3D.</span>',
+      quick_try: 'Prova:',
       idx_0_t: 'Corpo Sistematico',
       idx_0_s: '8 apparati · 6 strati · Sezioni',
       idx_1_t: 'Osteologia Cranica',
@@ -159,9 +160,10 @@
       nav_install: 'App & Offline',
       nav_kofi: 'Ko-fi',
       nav_launch: 'Launch Atlas',
-      hero_kicker_left: 'INTERACTIVE HUMAN ANATOMY ATLAS · WEBGL 3D',
+      hero_kicker_left: 'INTERACTIVE 3D HUMAN ANATOMY ATLAS · FREE & OPEN',
       hero_kicker_right: 'TA2 NOMENCLATURE · OPEN ACCESS · IT / EN',
       hero_headline: 'Human Anatomy.<br><span class="headline-serif">Reimagined in 3D.</span>',
+      quick_try: 'Try:',
       idx_0_t: 'Systematic Body',
       idx_0_s: '8 systems · 6 layers · Sections',
       idx_1_t: 'Cranial Osteology',
@@ -650,6 +652,17 @@
   searchInput?.addEventListener('input', (e) => renderSearch(e.target.value));
   searchInput?.addEventListener('focus', (e) => {
     if (e.target.value.trim().length >= 2) renderSearch(e.target.value);
+  });
+  document.querySelectorAll('.quick-chip').forEach(chip => {
+    chip.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const term = chip.getAttribute('data-quick-search') || '';
+      if (searchInput) {
+        searchInput.value = term;
+        searchInput.focus();
+      }
+      renderSearch(term);
+    });
   });
   document.addEventListener('click', (e) => {
     if (resultsBox && !resultsBox.contains(e.target) && e.target !== searchInput) {

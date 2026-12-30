@@ -1,4 +1,4 @@
-name: Deploy Vesalio Studio to GitHub Pages
+name: Deploy KORP3D Atlas to GitHub Pages
 
 on:
   push:
@@ -23,12 +23,18 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Assemble static site (Home + 3D App)
+        run: |
+          mkdir -p _site
+          cp index.html landing.css landing.js manifest.webmanifest robots.txt sitemap.xml .nojekyll _site/
+          cp -r assets _site/assets
+          cp -r app _site/app
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "./app"
+          path: "./_site"
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

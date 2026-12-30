@@ -12,46 +12,44 @@
   <link rel="apple-touch-icon" href="app/icon.png">
 
   <title>KORP3D — Atlante di Anatomia Umana 3D Gratis | Free 3D Human Anatomy Atlas</title>
-  <meta name="description" content="KORP3D v5.0 — Atlante anatomico 3D interattivo gratuito in italiano e inglese. Esplora 8 apparati, 1.200+ reperi ossei BVH, Studio del Cranio (22 ossa, 18 suture, Fori e Nervi I–XII), Odontoiatria FDI & ATM e Articolazioni Chiave direttamente dal browser.">
+  <meta name="description" content="KORP3D v5.1 — Atlante anatomico 3D interattivo gratuito in italiano e inglese. Esplora 8 apparati, 1.200+ reperi ossei BVH, Studio del Cranio (22 ossa, 18 suture, Fori e Nervi I–XII), Odontoiatria FDI & ATM e Articolazioni Chiave direttamente dal browser.">
   <meta name="keywords" content="KORP3D, atlante anatomico 3D, free 3D anatomy atlas, anatomia umana online gratis, studio del cranio 3D, suture craniche, odontoiatria FDI, articolazioni 3D, medicina, fisioterapia">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://calliandrea30-cmd.github.io/KORP3D-ATLANTE-ANATOMICO-3D/">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="KORP3D">
-  <meta property="og:title" content="KORP3D v5.0 — Free Interactive 3D Human Anatomy Atlas">
+  <meta property="og:title" content="KORP3D — Free Interactive 3D Human Anatomy Atlas">
   <meta property="og:description" content="Explore human anatomy in sculpted 3D for free: 8 systems, 1,200+ millimetric bony landmarks, Cranial Osteology & Sutures, Dental FDI & TMJ, and Key Joints.">
   <meta property="og:url" content="https://calliandrea30-cmd.github.io/KORP3D-ATLANTE-ANATOMICO-3D/">
   <meta property="og:image" content="https://calliandrea30-cmd.github.io/KORP3D-ATLANTE-ANATOMICO-3D/assets/korp3d-hero.jpg">
   <meta name="twitter:card" content="summary_large_image">
 
-  <!-- Editorial Typography: Instrument Serif + Inter + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="landing.css?v=5.0">
+  <link rel="stylesheet" href="landing.css?v=5.1">
 </head>
 <body>
   <a href="#main-content" class="skip-link" data-i18n="skip_to_content">Vai al contenuto principale</a>
 
-  <!-- Subtle architectural atmospheric vignette -->
   <div class="ambient-backdrop" aria-hidden="true"></div>
 
   <!-- ======================================================================
-       HEADER — SWISS ARCHITECTURAL INDEX BAR
+       FLOATING ARCHITECTURAL HEADER CAPSULE
        ====================================================================== -->
   <header class="site-header" id="site-header">
-    <div class="container header-inner">
+    <div class="header-capsule">
       <a href="#top" class="brand-lockup" aria-label="KORP3D Home">
-        <img src="app/icon-192.png" alt="KORP3D" class="brand-mark" width="28" height="28">
+        <img src="app/icon-192.png" alt="KORP3D" class="brand-mark" width="26" height="26">
         <span class="brand-wordmark">KORP<em>3D</em></span>
         <span class="brand-version">ED. 05</span>
       </a>
 
       <nav class="main-nav" aria-label="Navigazione principale">
-        <a href="#dissection" data-i18n="nav_layers">Strati 3D</a>
         <a href="#modules" data-i18n="nav_modules">Moduli</a>
+        <a href="#dissection" data-i18n="nav_layers">Strati 3D</a>
         <a href="#regions" data-i18n="nav_regions">Distretti</a>
         <a href="#capabilities" data-i18n="nav_features">Motore</a>
         <a href="#install" data-i18n="nav_install">App &amp; Offline</a>
@@ -76,102 +74,91 @@
 
   <main id="main-content">
     <!-- ====================================================================
-         HERO — MONOGRAPH EXHIBITION STAGE + INSTANT SEARCH
+         NEW HERO — CENTERED EDITORIAL MASTHEAD + PANORAMIC SPECIMEN STAGE
          ==================================================================== -->
     <section class="hero-section" id="top">
       <div class="container">
-        <!-- Archival Catalog Meta Strip -->
-        <div class="hero-catalog-bar hero-choreo-meta">
-          <span class="catalog-status">
+        <div class="hero-masthead">
+          <div class="hero-kicker-pill hero-choreo-meta">
             <span class="catalog-dot" aria-hidden="true"></span>
-            <span data-i18n="hero_kicker_left">ATLANTE ANATOMICO INTERATTIVO · WEBGL 3D</span>
-          </span>
-          <span class="catalog-right" data-i18n="hero_kicker_right">TA2 NOMENCLATURE · OPEN ACCESS · IT / EN</span>
-        </div>
-
-        <div class="hero-layout">
-          <!-- Left Column: Monumental Mixed Serif/Sans Typography & Command Search -->
-          <div class="hero-editorial">
-            <h1 class="hero-headline hero-choreo-lead" data-i18n-html="hero_headline">
-              L’Anatomia Umana.<br><span class="headline-serif">Ripensata in 3D.</span>
-            </h1>
-
-            <p class="hero-lead hero-choreo-support" data-i18n="hero_lead">
-              Un atlante anatomico tridimensionale ad alta fedeltà direttamente nel browser, senza abbonamenti né installazioni obbligatorie. Progettato per Medicina, Odontoiatria, Fisioterapia e Professioni Sanitarie.
-            </p>
-
-            <!-- Unified Instant Search (IT / EN / Latin -> Direct 3D Launch) -->
-            <div class="hero-search-wrap hero-choreo-actions">
-              <div class="hero-search-box">
-                <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                <input
-                  type="search"
-                  id="landing-search-input"
-                  placeholder="Cerca osso, muscolo, nervo, sutura o dente FDI (es. Omero, Pterion, Vago)..."
-                  data-i18n-placeholder="search_placeholder"
-                  autocomplete="off"
-                  spellcheck="false"
-                  aria-label="Cerca struttura anatomica"
-                >
-                <kbd class="search-kbd" aria-hidden="true">⌘K</kbd>
-              </div>
-              <div class="landing-search-results" id="landing-search-results" role="listbox" hidden></div>
-            </div>
-
-            <!-- Architectural Action Row -->
-            <div class="hero-cta-row hero-choreo-actions">
-              <a href="app/" class="btn-studio-primary" data-app-link="app/">
-                <span data-i18n="cta_launch">Avvia Atlante 3D</span>
-                <span class="btn-arrow" aria-hidden="true">↗</span>
-              </a>
-              <a href="app/?mode=skull" class="btn-studio-secondary" data-app-link="app/?mode=skull">
-                <span data-i18n="cta_skull">Studio del Cranio</span>
-              </a>
-              <a href="app/?mode=dental" class="btn-studio-ghost" data-app-link="app/?mode=dental">
-                <span data-i18n="cta_dental">Odontoiatria FDI</span>
-              </a>
-            </div>
-
-            <!-- Specimen Telemetry Hairline Strip -->
-            <dl class="hero-telemetry hero-choreo-meta">
-              <div class="telemetry-item">
-                <dt data-i18n="metric_structures">Strutture TA2</dt>
-                <dd data-i18n="metric_v1">1.500+</dd>
-              </div>
-              <div class="telemetry-item">
-                <dt data-i18n="metric_landmarks">Reperi Ossei BVH</dt>
-                <dd data-i18n="metric_v2">1.200+</dd>
-              </div>
-              <div class="telemetry-item">
-                <dt data-i18n="metric_systems">Apparati 3D</dt>
-                <dd>08</dd>
-              </div>
-              <div class="telemetry-item">
-                <dt data-i18n="metric_free">Accesso</dt>
-                <dd data-i18n="metric_free_val">Gratuito</dd>
-              </div>
-            </dl>
+            <span data-i18n="hero_kicker_left">ATLANTE ANATOMICO INTERATTIVO · WEBGL 3D · GRATUITO</span>
           </div>
 
-          <!-- Right Column: Museum Specimen Plate Frame -->
-          <div class="specimen-stage hero-choreo-stage" id="blueprint-stage">
-            <div class="specimen-topbar">
+          <h1 class="hero-headline hero-choreo-lead" data-i18n-html="hero_headline">
+            L’Anatomia Umana.<br><span class="headline-serif">Ripensata in 3D.</span>
+          </h1>
+
+          <p class="hero-lead hero-choreo-support" data-i18n="hero_lead">
+            Un atlante anatomico tridimensionale ad alta fedeltà direttamente nel browser, senza abbonamenti né installazioni obbligatorie. Progettato per Medicina, Odontoiatria, Fisioterapia e Professioni Sanitarie.
+          </p>
+
+          <!-- Centered Spotlight Search + Instant Quick-Search Chips -->
+          <div class="hero-search-wrap hero-choreo-actions">
+            <div class="hero-search-box">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input
+                type="search"
+                id="landing-search-input"
+                placeholder="Cerca osso, muscolo, nervo, sutura o dente FDI (es. Omero, Pterion, Vago)..."
+                data-i18n-placeholder="search_placeholder"
+                autocomplete="off"
+                spellcheck="false"
+                aria-label="Cerca struttura anatomica"
+              >
+              <kbd class="search-kbd" aria-hidden="true">⌘K</kbd>
+            </div>
+            <div class="landing-search-results" id="landing-search-results" role="listbox" hidden></div>
+
+            <div class="quick-chips" aria-label="Ricerche rapide">
+              <span class="quick-chips-label" data-i18n="quick_try">Prova:</span>
+              <button type="button" class="quick-chip" data-quick-search="Omero">Omero</button>
+              <button type="button" class="quick-chip" data-quick-search="Pterion">Pterion</button>
+              <button type="button" class="quick-chip" data-quick-search="Vago">Nervo Vago</button>
+              <button type="button" class="quick-chip" data-quick-search="Ginocchio">Ginocchio</button>
+              <button type="button" class="quick-chip" data-quick-search="Odontoiatria">FDI 11–47</button>
+            </div>
+          </div>
+
+          <!-- Centered Primary Actions -->
+          <div class="hero-cta-row hero-choreo-actions">
+            <a href="app/" class="btn-studio-primary" data-app-link="app/">
+              <span data-i18n="cta_launch">Avvia Atlante 3D</span>
+              <span class="btn-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a href="app/?mode=skull" class="btn-studio-secondary" data-app-link="app/?mode=skull">
+              <span data-i18n="cta_skull">Studio del Cranio</span>
+            </a>
+            <a href="app/?mode=dental" class="btn-studio-secondary" data-app-link="app/?mode=dental">
+              <span data-i18n="cta_dental">Odontoiatria FDI</span>
+            </a>
+            <a href="app/?mode=joints&joint=knee" class="btn-studio-ghost" data-app-link="app/?mode=joints&joint=knee">
+              <span data-i18n="flt_joints">Articolazioni</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Panoramic Cinema Specimen Showcase Frame -->
+        <div class="panoramic-stage hero-choreo-stage" id="blueprint-stage">
+          <div class="panoramic-viewport">
+            <span class="viewport-tick tick-tl" aria-hidden="true"></span>
+            <span class="viewport-tick tick-tr" aria-hidden="true"></span>
+            <span class="viewport-tick tick-bl" aria-hidden="true"></span>
+            <span class="viewport-tick tick-br" aria-hidden="true"></span>
+
+            <!-- Floating Top HUD Bar inside Viewport -->
+            <div class="panoramic-hud-top">
               <span class="specimen-code" id="bp-code">TAV. 01 / 04</span>
               <span class="specimen-tag" id="bp-tag" data-i18n="bp_tag_0">Corpo Intero · 8 Apparati</span>
             </div>
 
-            <div class="specimen-viewport">
-              <span class="viewport-tick tick-tl" aria-hidden="true"></span>
-              <span class="viewport-tick tick-tr" aria-hidden="true"></span>
-              <span class="viewport-tick tick-bl" aria-hidden="true"></span>
-              <span class="viewport-tick tick-br" aria-hidden="true"></span>
-              <img src="assets/korp3d-hero.jpg" alt="KORP3D Anatomia Sistematica Corpo Intero" class="bp-plate active" data-plate="0" loading="eager">
-              <img src="assets/hero-muscles.jpg" alt="KORP3D Strato Muscolare e Nervoso" class="bp-plate" data-plate="1" loading="lazy">
-              <img src="assets/plate-skull.jpg" alt="KORP3D Osteologia Cranica e Suture" class="bp-plate" data-plate="2" loading="lazy">
-              <img src="assets/plate-knee.jpg" alt="KORP3D Articolazioni Chiave" class="bp-plate" data-plate="3" loading="lazy">
-            </div>
+            <img src="assets/korp3d-hero.jpg" alt="KORP3D Anatomia Sistematica Corpo Intero" class="bp-plate active" data-plate="0" loading="eager">
+            <img src="assets/hero-muscles.jpg" alt="KORP3D Strato Muscolare e Nervoso" class="bp-plate" data-plate="1" loading="lazy">
+            <img src="assets/plate-skull.jpg" alt="KORP3D Osteologia Cranica e Suture" class="bp-plate" data-plate="2" loading="lazy">
+            <img src="assets/plate-knee.jpg" alt="KORP3D Articolazioni Chiave" class="bp-plate" data-plate="3" loading="lazy">
 
-            <div class="specimen-caption">
+            <!-- Floating Bottom Caption + Launch Bar -->
+            <div class="panoramic-scrim" aria-hidden="true"></div>
+            <div class="panoramic-hud-bottom">
               <div class="specimen-caption-text">
                 <strong id="bp-title" data-i18n="bp_title_0">Anatomia Sistematica Completa</strong>
                 <span id="bp-sub" data-i18n="bp_sub_0">Dissezione a 6 strati, ossa scolpite PBR e piani di sezione</span>
@@ -181,183 +168,60 @@
                 <span aria-hidden="true">↗</span>
               </a>
             </div>
+          </div>
 
-            <div class="specimen-tabs" role="tablist" aria-label="Tavole anatomiche">
-              <div class="specimen-tab-indicator" id="bp-tab-indicator" aria-hidden="true"></div>
-              <button type="button" class="bp-tab active" data-plate-btn="0" role="tab" aria-selected="true">
-                <span class="bp-idx">01</span>
-                <span class="bp-name" data-i18n="bp_tab_0">Corpo Intero</span>
-              </button>
-              <button type="button" class="bp-tab" data-plate-btn="1" role="tab" aria-selected="false">
-                <span class="bp-idx">02</span>
-                <span class="bp-name" data-i18n="bp_tab_1">Muscoli &amp; Nervi</span>
-              </button>
-              <button type="button" class="bp-tab" data-plate-btn="2" role="tab" aria-selected="false">
-                <span class="bp-idx">03</span>
-                <span class="bp-name" data-i18n="bp_tab_2">Cranio</span>
-              </button>
-              <button type="button" class="bp-tab" data-plate-btn="3" role="tab" aria-selected="false">
-                <span class="bp-idx">04</span>
-                <span class="bp-name" data-i18n="bp_tab_3">Articolazioni</span>
-              </button>
-            </div>
+          <!-- Integrated Plate Switcher Dock -->
+          <div class="specimen-tabs" role="tablist" aria-label="Tavole anatomiche">
+            <div class="specimen-tab-indicator" id="bp-tab-indicator" aria-hidden="true"></div>
+            <button type="button" class="bp-tab active" data-plate-btn="0" role="tab" aria-selected="true">
+              <span class="bp-idx">01</span>
+              <span class="bp-name" data-i18n="bp_tab_0">Corpo Intero</span>
+            </button>
+            <button type="button" class="bp-tab" data-plate-btn="1" role="tab" aria-selected="false">
+              <span class="bp-idx">02</span>
+              <span class="bp-name" data-i18n="bp_tab_1">Muscoli &amp; Nervi</span>
+            </button>
+            <button type="button" class="bp-tab" data-plate-btn="2" role="tab" aria-selected="false">
+              <span class="bp-idx">03</span>
+              <span class="bp-name" data-i18n="bp_tab_2">Cranio</span>
+            </button>
+            <button type="button" class="bp-tab" data-plate-btn="3" role="tab" aria-selected="false">
+              <span class="bp-idx">04</span>
+              <span class="bp-name" data-i18n="bp_tab_3">Articolazioni</span>
+            </button>
           </div>
         </div>
 
-        <!-- 4-Studio Direct Launch Architectural Index Strip -->
-        <div class="studio-index-strip" aria-label="Accesso rapido agli studi 3D">
-          <a href="app/" class="studio-index-cell" data-app-link="app/">
-            <span class="studio-index-num">01</span>
-            <div class="studio-index-body">
-              <strong data-i18n="idx_0_t">Corpo Sistematico</strong>
-              <span data-i18n="idx_0_s">8 apparati · 6 strati · Sezioni</span>
-            </div>
-            <span class="studio-index-go" aria-hidden="true">↗</span>
-          </a>
-          <a href="app/?mode=skull" class="studio-index-cell" data-app-link="app/?mode=skull">
-            <span class="studio-index-num">02</span>
-            <div class="studio-index-body">
-              <strong data-i18n="idx_1_t">Osteologia Cranica</strong>
-              <span data-i18n="idx_1_s">22 ossa · 18 suture · Nervi I–XII</span>
-            </div>
-            <span class="studio-index-go" aria-hidden="true">↗</span>
-          </a>
-          <a href="app/?mode=dental" class="studio-index-cell" data-app-link="app/?mode=dental">
-            <span class="studio-index-num">03</span>
-            <div class="studio-index-body">
-              <strong data-i18n="idx_2_t">Odontoiatria &amp; ATM</strong>
-              <span data-i18n="idx_2_s">Arcate FDI 11–47 · Trigemino V2/V3</span>
-            </div>
-            <span class="studio-index-go" aria-hidden="true">↗</span>
-          </a>
-          <a href="app/?mode=joints&joint=knee" class="studio-index-cell" data-app-link="app/?mode=joints&joint=knee">
-            <span class="studio-index-num">04</span>
-            <div class="studio-index-body">
-              <strong data-i18n="idx_3_t">Articolazioni Chiave</strong>
-              <span data-i18n="idx_3_s">Ginocchio · Spalla · Anca · Gomito</span>
-            </div>
-            <span class="studio-index-go" aria-hidden="true">↗</span>
-          </a>
-        </div>
+        <!-- Unified 4-Column Metric Ribbon -->
+        <dl class="hero-telemetry hero-choreo-meta">
+          <div class="telemetry-item">
+            <dt data-i18n="metric_structures">Strutture TA2</dt>
+            <dd data-i18n="metric_v1">1.500+</dd>
+          </div>
+          <div class="telemetry-item">
+            <dt data-i18n="metric_landmarks">Reperi Ossei BVH</dt>
+            <dd data-i18n="metric_v2">1.200+</dd>
+          </div>
+          <div class="telemetry-item">
+            <dt data-i18n="metric_systems">Apparati 3D</dt>
+            <dd>08</dd>
+          </div>
+          <div class="telemetry-item">
+            <dt data-i18n="metric_free">Accesso</dt>
+            <dd data-i18n="metric_free_val">Gratuito</dd>
+          </div>
+        </dl>
       </div>
     </section>
 
     <!-- ====================================================================
-         SCROLL-LINKED ANATOMICAL DISSECTION SHOWCASE
-         ==================================================================== -->
-    <section class="dissection-section" id="dissection" aria-label="Esplorazione a strati">
-      <div class="container">
-        <div class="section-header-editorial">
-          <span class="section-eyebrow">01 · <span data-i18n="sec_eyebrow_dissection">DISSEZIONE STRATIGRAFICA</span></span>
-          <div class="section-intro-split">
-            <h2 class="section-title" data-i18n="scroll_title">Dallo scheletro ai rapporti profondi, strato dopo strato</h2>
-            <p class="section-lead" data-i18n="scroll_lead">Scorri per attraversare le principali modalità di dissezione dell’atlante: ogni vista si apre direttamente nel visualizzatore WebGL 3D.</p>
-          </div>
-        </div>
-
-        <div class="dissection-grid" id="dissection-grid">
-          <!-- Left: Scrollable Editorial Chapters with Vermilion Progress Rail -->
-          <div class="dissection-chapters">
-            <div class="dissection-rail" aria-hidden="true">
-              <div class="dissection-rail-fill" id="dissection-rail-fill"></div>
-            </div>
-
-            <article class="dissection-step active" data-step="0">
-              <div class="step-meta">
-                <span class="step-num">01</span>
-                <span class="step-dot" style="--dot-color: #eab308;"></span>
-                <span class="step-tag" data-i18n="sc_tag_0">Strato 1 · Sistematica</span>
-              </div>
-              <h3 data-i18n="sc_t_0">Corpo intero e dissezione progressiva</h3>
-              <p data-i18n="sc_d_0">Alterna visibilità piena, modalità Ghost trasparente e rimozione mirata su 8 apparati completi. Il bisturi e i piani Assiale, Coronale e Sagittale tagliano il modello in tempo reale.</p>
-              <a href="app/" class="inline-action-link" data-app-link="app/">
-                <span data-i18n="sc_cta_0">Apri Corpo Intero</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-            </article>
-
-            <article class="dissection-step" data-step="1">
-              <div class="step-meta">
-                <span class="step-num">02</span>
-                <span class="step-dot" style="--dot-color: #e05a3a;"></span>
-                <span class="step-tag" data-i18n="sc_tag_1">Strato 2 · Miologia &amp; Nervi</span>
-              </div>
-              <h3 data-i18n="sc_t_1">Origini, inserzioni e decorso neurovascolare</h3>
-              <p data-i18n="sc_d_1">Seleziona un muscolo per proiettare direttamente sull’osso le esatte impronte di origine e inserzione, affiancate ai rapporti con arterie, vene, nervi e fasce.</p>
-              <a href="app/?region=upper_limb" class="inline-action-link" data-app-link="app/?region=upper_limb">
-                <span data-i18n="sc_cta_1">Esplora Arto Superiore</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-            </article>
-
-            <article class="dissection-step" data-step="2">
-              <div class="step-meta">
-                <span class="step-num">03</span>
-                <span class="step-dot" style="--dot-color: #d9a441;"></span>
-                <span class="step-tag" data-i18n="sc_tag_2">Strato 3 · Neurocranio</span>
-              </div>
-              <h3 data-i18n="sc_t_2">Studio del Cranio, 18 suture e nervi I–XII</h3>
-              <p data-i18n="sc_d_2">Esplodi le 22 ossa craniche con controllo continuo, rimuovi la calotta per osservare le fosse endocraniche e ispeziona i 10 fori della base con il tracciato dei nervi cranici.</p>
-              <a href="app/?mode=skull" class="inline-action-link" data-app-link="app/?mode=skull">
-                <span data-i18n="sc_cta_2">Apri Studio del Cranio</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-            </article>
-
-            <article class="dissection-step" data-step="3">
-              <div class="step-meta">
-                <span class="step-num">04</span>
-                <span class="step-dot" style="--dot-color: #34d399;"></span>
-                <span class="step-tag" data-i18n="sc_tag_3">Strato 4 · Artrologia</span>
-              </div>
-              <h3 data-i18n="sc_t_3">Articolazioni chiave con capsula apribile</h3>
-              <p data-i18n="sc_d_3">Ginocchio, Spalla, Anca e Gomito isolati con legamenti intra-articolari, menischi, labbri fibrocartilaginei e sovrapposizione cliccabile di vasi e nervi circostanti.</p>
-              <a href="app/?mode=joints&joint=knee" class="inline-action-link" data-app-link="app/?mode=joints&joint=knee">
-                <span data-i18n="sc_cta_3">Apri Articolazioni</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-            </article>
-          </div>
-
-          <!-- Right: Sticky Vitrine Viewport -->
-          <div class="dissection-sticky-col">
-            <div class="dissection-viewport" id="dissection-viewport">
-              <div class="dissection-hud">
-                <span class="dissection-hud-index" id="dissection-hud-index">01 / 04</span>
-                <span class="dissection-hud-label" id="dissection-hud-label" data-i18n="sc_tag_0">Strato 1 · Sistematica</span>
-              </div>
-              <div class="dissection-media-stack">
-                <img src="assets/korp3d-hero.jpg" alt="Dissezione Corpo Intero" class="dissection-img active" data-stage-img="0" loading="lazy">
-                <img src="assets/hero-muscles.jpg" alt="Strato Muscolare e Neurovascolare" class="dissection-img" data-stage-img="1" loading="lazy">
-                <img src="assets/plate-skull.jpg" alt="Studio del Cranio 3D" class="dissection-img" data-stage-img="2" loading="lazy">
-                <img src="assets/plate-knee.jpg" alt="Articolazione del Ginocchio 3D" class="dissection-img" data-stage-img="3" loading="lazy">
-              </div>
-              <div class="dissection-footer-bar">
-                <div class="dissection-dots" role="tablist" aria-label="Seleziona strato">
-                  <button type="button" class="d-step-pill active" data-jump-step="0" aria-label="Strato 1"></button>
-                  <button type="button" class="d-step-pill" data-jump-step="1" aria-label="Strato 2"></button>
-                  <button type="button" class="d-step-pill" data-jump-step="2" aria-label="Strato 3"></button>
-                  <button type="button" class="d-step-pill" data-jump-step="3" aria-label="Strato 4"></button>
-                </div>
-                <a href="app/" id="dissection-stage-link" class="dissection-launch" data-app-link="app/">
-                  <span data-i18n="bp_open">Apri in 3D</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         SPECIALIST MODULES — EXHIBITION HAIRLINE CATALOG
+         SPECIALIST MODULES — BENTO MOSAIC GALLERY (FRONT & CENTER FOR UX)
          ==================================================================== -->
     <section class="section-block" id="modules">
       <div class="container">
-        <span class="section-eyebrow">02 · <span data-i18n="sec_eyebrow_modules">CATALOGO TAVOLE</span></span>
         <div class="section-head-row">
           <div>
+            <span class="section-eyebrow">01 · <span data-i18n="sec_eyebrow_modules">AMBIENTI SPECIALISTICI</span></span>
             <h2 class="section-title" data-i18n="mod_title">Tavole specialistiche pronte per lo studio</h2>
             <p class="section-sub" data-i18n="mod_sub">Otto ambienti di dissezione mirati, accessibili in un clic senza configurazioni preliminari.</p>
           </div>
@@ -369,8 +233,8 @@
           </div>
         </div>
 
-        <div class="modules-editorial" id="modules-grid">
-          <!-- Featured Wide Plate 1: Skull Studio -->
+        <div class="bento-modules-grid" id="modules-grid">
+          <!-- Featured Overlay Plate 1: Skull Studio -->
           <a href="app/?mode=skull" class="module-plate featured" data-cat="neuro" data-app-link="app/?mode=skull">
             <div class="module-media">
               <span class="module-fig-badge">FIG. 01</span>
@@ -386,7 +250,7 @@
             </div>
           </a>
 
-          <!-- Featured Wide Plate 2: Dental FDI & TMJ -->
+          <!-- Featured Overlay Plate 2: Dental FDI & TMJ -->
           <a href="app/?mode=dental" class="module-plate featured" data-cat="dental" data-app-link="app/?mode=dental">
             <div class="module-media">
               <span class="module-fig-badge">FIG. 02</span>
@@ -402,7 +266,7 @@
             </div>
           </a>
 
-          <!-- Standard Specimen Plates -->
+          <!-- 6 Standard Bento Plates -->
           <a href="app/?mode=skull&tab=foramina" class="module-plate" data-cat="neuro" data-app-link="app/?mode=skull&tab=foramina">
             <div class="module-media">
               <span class="module-fig-badge">FIG. 03</span>
@@ -497,9 +361,115 @@
     </section>
 
     <!-- ====================================================================
-         ISOLATED TOPOGRAPHICAL REGIONS — SWISS ARCHIVAL LEDGER
+         NEW DISSECTION DECK — REVERSED INTERACTIVE VIEWPORT LEFT + CARDS RIGHT
          ==================================================================== -->
-    <section class="section-block section-tinted" id="regions">
+    <section class="dissection-section section-tinted" id="dissection" aria-label="Esplorazione a strati">
+      <div class="container">
+        <span class="section-eyebrow">02 · <span data-i18n="sec_eyebrow_dissection">DISSEZIONE STRATIGRAFICA</span></span>
+        <div class="section-intro-split">
+          <h2 class="section-title" data-i18n="scroll_title">Dallo scheletro ai rapporti profondi, strato dopo strato</h2>
+          <p class="section-lead" data-i18n="scroll_lead">Seleziona o scorri le principali modalità di dissezione dell’atlante: ogni vista si apre direttamente nel visualizzatore WebGL 3D.</p>
+        </div>
+
+        <div class="dissection-deck" id="dissection-grid">
+          <!-- Left: Sticky Large Specimen Vitrine -->
+          <div class="dissection-sticky-col">
+            <div class="dissection-viewport" id="dissection-viewport">
+              <div class="dissection-hud">
+                <span class="dissection-hud-index" id="dissection-hud-index">01 / 04</span>
+                <span class="dissection-hud-label" id="dissection-hud-label" data-i18n="sc_tag_0">Strato 1 · Sistematica</span>
+              </div>
+              <div class="dissection-media-stack">
+                <img src="assets/korp3d-hero.jpg" alt="Dissezione Corpo Intero" class="dissection-img active" data-stage-img="0" loading="lazy">
+                <img src="assets/hero-muscles.jpg" alt="Strato Muscolare e Neurovascolare" class="dissection-img" data-stage-img="1" loading="lazy">
+                <img src="assets/plate-skull.jpg" alt="Studio del Cranio 3D" class="dissection-img" data-stage-img="2" loading="lazy">
+                <img src="assets/plate-knee.jpg" alt="Articolazione del Ginocchio 3D" class="dissection-img" data-stage-img="3" loading="lazy">
+              </div>
+              <div class="dissection-footer-bar">
+                <div class="dissection-dots" role="tablist" aria-label="Seleziona strato">
+                  <button type="button" class="d-step-pill active" data-jump-step="0" aria-label="Strato 1"></button>
+                  <button type="button" class="d-step-pill" data-jump-step="1" aria-label="Strato 2"></button>
+                  <button type="button" class="d-step-pill" data-jump-step="2" aria-label="Strato 3"></button>
+                  <button type="button" class="d-step-pill" data-jump-step="3" aria-label="Strato 4"></button>
+                </div>
+                <a href="app/" id="dissection-stage-link" class="dissection-launch" data-app-link="app/">
+                  <span data-i18n="bp_open">Apri in 3D</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Tactile Layer Cards -->
+          <div class="dissection-chapters">
+            <div class="dissection-rail" aria-hidden="true">
+              <div class="dissection-rail-fill" id="dissection-rail-fill"></div>
+            </div>
+
+            <article class="dissection-step active" data-step="0">
+              <div class="step-meta">
+                <span class="step-num">01</span>
+                <span class="step-dot" style="--dot-color: #e5c46a;"></span>
+                <span class="step-tag" data-i18n="sc_tag_0">Strato 1 · Sistematica</span>
+              </div>
+              <h3 data-i18n="sc_t_0">Corpo intero e dissezione progressiva</h3>
+              <p data-i18n="sc_d_0">Alterna visibilità piena, modalità Ghost trasparente e rimozione mirata su 8 apparati completi. Il bisturi e i piani Assiale, Coronale e Sagittale tagliano il modello in tempo reale.</p>
+              <a href="app/" class="inline-action-link" data-app-link="app/">
+                <span data-i18n="sc_cta_0">Apri Corpo Intero</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+
+            <article class="dissection-step" data-step="1">
+              <div class="step-meta">
+                <span class="step-num">02</span>
+                <span class="step-dot" style="--dot-color: #e05a3a;"></span>
+                <span class="step-tag" data-i18n="sc_tag_1">Strato 2 · Miologia &amp; Nervi</span>
+              </div>
+              <h3 data-i18n="sc_t_1">Origini, inserzioni e decorso neurovascolare</h3>
+              <p data-i18n="sc_d_1">Seleziona un muscolo per proiettare direttamente sull’osso le esatte impronte di origine e inserzione, affiancate ai rapporti con arterie, vene, nervi e fasce.</p>
+              <a href="app/?region=upper_limb" class="inline-action-link" data-app-link="app/?region=upper_limb">
+                <span data-i18n="sc_cta_1">Esplora Arto Superiore</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+
+            <article class="dissection-step" data-step="2">
+              <div class="step-meta">
+                <span class="step-num">03</span>
+                <span class="step-dot" style="--dot-color: #d9a441;"></span>
+                <span class="step-tag" data-i18n="sc_tag_2">Strato 3 · Neurocranio</span>
+              </div>
+              <h3 data-i18n="sc_t_2">Studio del Cranio, 18 suture e nervi I–XII</h3>
+              <p data-i18n="sc_d_2">Esplodi le 22 ossa craniche con controllo continuo, rimuovi la calotta per osservare le fosse endocraniche e ispeziona i 10 fori della base con il tracciato dei nervi cranici.</p>
+              <a href="app/?mode=skull" class="inline-action-link" data-app-link="app/?mode=skull">
+                <span data-i18n="sc_cta_2">Apri Studio del Cranio</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+
+            <article class="dissection-step" data-step="3">
+              <div class="step-meta">
+                <span class="step-num">04</span>
+                <span class="step-dot" style="--dot-color: #4aa87c;"></span>
+                <span class="step-tag" data-i18n="sc_tag_3">Strato 4 · Artrologia</span>
+              </div>
+              <h3 data-i18n="sc_t_3">Articolazioni chiave con capsula apribile</h3>
+              <p data-i18n="sc_d_3">Ginocchio, Spalla, Anca e Gomito isolati con legamenti intra-articolari, menischi, labbri fibrocartilaginei e sovrapposizione cliccabile di vasi e nervi circostanti.</p>
+              <a href="app/?mode=joints&joint=knee" class="inline-action-link" data-app-link="app/?mode=joints&joint=knee">
+                <span data-i18n="sc_cta_3">Apri Articolazioni</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         NEW TOPOGRAPHICAL REGIONS — 5-COLUMN MONOLITHIC CARD STRIP
+         ==================================================================== -->
+    <section class="section-block" id="regions">
       <div class="container">
         <span class="section-eyebrow">03 · <span data-i18n="sec_eyebrow_regions">ANATOMIA TOPOGRAFICA</span></span>
         <div class="section-intro-split">
@@ -507,144 +477,149 @@
           <p class="section-lead" data-i18n="reg_note">Ogni distretto isola realmente le proprie strutture dal resto del corpo mantenendo interattivi tutti i livelli anatomici.</p>
         </div>
 
-        <div class="regions-ledger" role="list">
-          <a href="app/?region=head_neck" class="region-row" role="listitem" data-app-link="app/?region=head_neck">
-            <span class="region-index">01</span>
-            <div class="region-row-title">
-              <h3 data-i18n="r_head_t">Testa &amp; Collo</h3>
-              <span class="region-latin">Caput et Collum</span>
+        <div class="regions-cards-grid" role="list">
+          <a href="app/?region=head_neck" class="region-card" role="listitem" data-app-link="app/?region=head_neck">
+            <div class="region-card-top">
+              <span class="region-index">01</span>
+              <span class="region-arrow" aria-hidden="true">↗</span>
             </div>
-            <p class="region-row-desc" data-i18n="r_head_d">Cranio, rachide cervicale, carotidi, giugulari, plesso cervicale e muscoli mimici.</p>
-            <span class="region-row-action"><span data-i18n="reg_isolate">Isola distretto</span> ↗</span>
+            <h3 data-i18n="r_head_t">Testa &amp; Collo</h3>
+            <span class="region-latin">Caput et Collum</span>
+            <p data-i18n="r_head_d">Cranio, rachide cervicale, carotidi, giugulari, plesso cervicale e muscoli mimici.</p>
+            <span class="region-card-cta" data-i18n="reg_isolate">Isola distretto</span>
           </a>
 
-          <a href="app/?region=thorax" class="region-row" role="listitem" data-app-link="app/?region=thorax">
-            <span class="region-index">02</span>
-            <div class="region-row-title">
-              <h3 data-i18n="r_thorax_t">Torace &amp; Mediastino</h3>
-              <span class="region-latin">Thorax</span>
+          <a href="app/?region=thorax" class="region-card" role="listitem" data-app-link="app/?region=thorax">
+            <div class="region-card-top">
+              <span class="region-index">02</span>
+              <span class="region-arrow" aria-hidden="true">↗</span>
             </div>
-            <p class="region-row-desc" data-i18n="r_thorax_d">Gabbia toracica, cuore con cavità interne apribili, polmoni, aorta e grandi vasi.</p>
-            <span class="region-row-action"><span data-i18n="reg_isolate">Isola distretto</span> ↗</span>
+            <h3 data-i18n="r_thorax_t">Torace &amp; Mediastino</h3>
+            <span class="region-latin">Thorax</span>
+            <p data-i18n="r_thorax_d">Gabbia toracica, cuore con cavità interne apribili, polmoni, aorta e grandi vasi.</p>
+            <span class="region-card-cta" data-i18n="reg_isolate">Isola distretto</span>
           </a>
 
-          <a href="app/?region=abdomen_pelvis" class="region-row" role="listitem" data-app-link="app/?region=abdomen_pelvis">
-            <span class="region-index">03</span>
-            <div class="region-row-title">
-              <h3 data-i18n="r_abdomen_t">Addome &amp; Pelvi</h3>
-              <span class="region-latin">Abdomen et Pelvis</span>
+          <a href="app/?region=abdomen_pelvis" class="region-card" role="listitem" data-app-link="app/?region=abdomen_pelvis">
+            <div class="region-card-top">
+              <span class="region-index">03</span>
+              <span class="region-arrow" aria-hidden="true">↗</span>
             </div>
-            <p class="region-row-desc" data-i18n="r_abdomen_d">Visceri digerenti, reni, bacino, rachide lombosacrale, vena porta e plesso lombosacrale.</p>
-            <span class="region-row-action"><span data-i18n="reg_isolate">Isola distretto</span> ↗</span>
+            <h3 data-i18n="r_abdomen_t">Addome &amp; Pelvi</h3>
+            <span class="region-latin">Abdomen et Pelvis</span>
+            <p data-i18n="r_abdomen_d">Visceri digerenti, reni, bacino, rachide lombosacrale, vena porta e plesso lombosacrale.</p>
+            <span class="region-card-cta" data-i18n="reg_isolate">Isola distretto</span>
           </a>
 
-          <a href="app/?region=upper_limb" class="region-row" role="listitem" data-app-link="app/?region=upper_limb">
-            <span class="region-index">04</span>
-            <div class="region-row-title">
-              <h3 data-i18n="r_upper_t">Arto Superiore</h3>
-              <span class="region-latin">Membrum superius</span>
+          <a href="app/?region=upper_limb" class="region-card" role="listitem" data-app-link="app/?region=upper_limb">
+            <div class="region-card-top">
+              <span class="region-index">04</span>
+              <span class="region-arrow" aria-hidden="true">↗</span>
             </div>
-            <p class="region-row-desc" data-i18n="r_upper_d">Cingolo scapolare, omero, avambraccio, mano, plesso brachiale e origini/inserzioni.</p>
-            <span class="region-row-action"><span data-i18n="reg_isolate">Isola distretto</span> ↗</span>
+            <h3 data-i18n="r_upper_t">Arto Superiore</h3>
+            <span class="region-latin">Membrum superius</span>
+            <p data-i18n="r_upper_d">Cingolo scapolare, omero, avambraccio, mano, plesso brachiale e origini/inserzioni.</p>
+            <span class="region-card-cta" data-i18n="reg_isolate">Isola distretto</span>
           </a>
 
-          <a href="app/?region=lower_limb" class="region-row" role="listitem" data-app-link="app/?region=lower_limb">
-            <span class="region-index">05</span>
-            <div class="region-row-title">
-              <h3 data-i18n="r_lower_t">Arto Inferiore</h3>
-              <span class="region-latin">Membrum inferius</span>
+          <a href="app/?region=lower_limb" class="region-card" role="listitem" data-app-link="app/?region=lower_limb">
+            <div class="region-card-top">
+              <span class="region-index">05</span>
+              <span class="region-arrow" aria-hidden="true">↗</span>
             </div>
-            <p class="region-row-desc" data-i18n="r_lower_d">Femore, tibia, piede, nervo sciatico, vasi femorali e reperi ossei millimetrici.</p>
-            <span class="region-row-action"><span data-i18n="reg_isolate">Isola distretto</span> ↗</span>
+            <h3 data-i18n="r_lower_t">Arto Inferiore</h3>
+            <span class="region-latin">Membrum inferius</span>
+            <p data-i18n="r_lower_d">Femore, tibia, piede, nervo sciatico, vasi femorali e reperi ossei millimetrici.</p>
+            <span class="region-card-cta" data-i18n="reg_isolate">Isola distretto</span>
           </a>
         </div>
       </div>
     </section>
 
     <!-- ====================================================================
-         CORE ENGINE CAPABILITIES — ARCHITECTURAL SPECIFICATION MATRIX
+         NEW CAPABILITIES — COMPACT 3x2 SWISS SPECIFICATION CARDS
          ==================================================================== -->
-    <section class="section-block" id="capabilities">
+    <section class="section-block section-tinted" id="capabilities">
       <div class="container">
-        <span class="section-eyebrow">04 · <span data-i18n="sec_eyebrow_engine">SPECIFICHE DEL MOTORE</span></span>
-        <div class="capabilities-asymmetric">
-          <div class="capabilities-lead-col">
+        <div class="section-head-row">
+          <div>
+            <span class="section-eyebrow">04 · <span data-i18n="sec_eyebrow_engine">SPECIFICHE DEL MOTORE</span></span>
             <h2 class="section-title" data-i18n="cap_title">Costruito per la precisione anatomica</h2>
-            <p class="section-lead" data-i18n="cap_sub">Ogni strumento risponde al metodo di studio universitario: nomenclatura TA2 rigorosa, reperi agganciati sulla superficie reale e accesso immediato alle fonti.</p>
-            <a href="app/" class="btn-studio-secondary" data-app-link="app/">
-              <span data-i18n="cap_cta">Esplora il visualizzatore 3D</span>
-              <span aria-hidden="true">↗</span>
-            </a>
+            <p class="section-sub" data-i18n="cap_sub">Ogni strumento risponde al metodo di studio universitario: nomenclatura TA2 rigorosa, reperi agganciati sulla superficie reale e accesso immediato alle fonti.</p>
           </div>
+          <a href="app/" class="btn-studio-secondary" data-app-link="app/">
+            <span data-i18n="cap_cta">Esplora il visualizzatore 3D</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
 
-          <div class="capabilities-matrix">
-            <article class="cap-cell">
-              <div class="cap-index-row">
-                <span class="cap-num">SPEC 01</span>
-                <svg class="cap-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.4 7 11.5 7.3 11.8a1 1 0 0 0 1.4 0C13 21.5 20 15.4 20 10a8 8 0 0 0-8-8Z"/></svg>
-              </div>
-              <h3 data-i18n="c1_t">Osteologia scolpita e 1.200+ reperi BVH</h3>
-              <p data-i18n="c1_d">Shading osseo PBR con profondità di solchi, condili e creste. Ogni repere aggancia la superficie reale tramite BVH con pin 3D e inquadratura automatica.</p>
-            </article>
+        <div class="capabilities-cards-grid">
+          <article class="cap-card">
+            <div class="cap-index-row">
+              <span class="cap-num">SPEC 01</span>
+              <svg class="cap-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.4 7 11.5 7.3 11.8a1 1 0 0 0 1.4 0C13 21.5 20 15.4 20 10a8 8 0 0 0-8-8Z"/></svg>
+            </div>
+            <h3 data-i18n="c1_t">Osteologia scolpita e 1.200+ reperi BVH</h3>
+            <p data-i18n="c1_d">Shading osseo PBR con profondità di solchi, condili e creste. Ogni repere aggancia la superficie reale tramite BVH con pin 3D e inquadratura automatica.</p>
+          </article>
 
-            <article class="cap-cell">
-              <div class="cap-index-row">
-                <span class="cap-num">SPEC 02</span>
-                <svg class="cap-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-              </div>
-              <h3 data-i18n="c2_t">Dissezione a 6 strati e piani di sezione</h3>
-              <p data-i18n="c2_d">Rimuovi strati progressivamente, usa il Bisturi per nascondere al tocco, attiva i Raggi X o seziona il corpo sui piani Assiale, Coronale, Sagittale e Cardiaco.</p>
-            </article>
+          <article class="cap-card">
+            <div class="cap-index-row">
+              <span class="cap-num">SPEC 02</span>
+              <svg class="cap-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            </div>
+            <h3 data-i18n="c2_t">Dissezione a 6 strati e piani di sezione</h3>
+            <p data-i18n="c2_d">Rimuovi strati progressivamente, usa il Bisturi per nascondere al tocco, attiva i Raggi X o seziona il corpo sui piani Assiale, Coronale, Sagittale e Cardiaco.</p>
+          </article>
 
-            <article class="cap-cell">
-              <div class="cap-index-row">
-                <span class="cap-num">SPEC 03</span>
-                <svg class="cap-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3"/></svg>
-              </div>
-              <h3 data-i18n="c3_t">Origini e inserzioni 3D sullo scheletro</h3>
-              <p data-i18n="c3_d">Seleziona un muscolo per proiettare e isolare le esatte aree di origine e inserzione direttamente sulle ossa, con nomenclatura TA2 bilingue.</p>
-            </article>
+          <article class="cap-card">
+            <div class="cap-index-row">
+              <span class="cap-num">SPEC 03</span>
+              <svg class="cap-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3"/></svg>
+            </div>
+            <h3 data-i18n="c3_t">Origini e inserzioni 3D sullo scheletro</h3>
+            <p data-i18n="c3_d">Seleziona un muscolo per proiettare e isolare le esatte aree di origine e inserzione direttamente sulle ossa, con nomenclatura TA2 bilingue.</p>
+          </article>
 
-            <article class="cap-cell">
-              <div class="cap-index-row">
-                <span class="cap-num">SPEC 04</span>
-                <svg class="cap-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-              </div>
-              <h3 data-i18n="c4_t">Wikipedia live e dossier clinico bilingue</h3>
-              <p data-i18n="c4_d">Ogni struttura, sutura, nervo o dente si collega dinamicamente a Wikipedia IT o EN in base alla lingua scelta, affiancato a note cliniche e rapporti.</p>
-            </article>
+          <article class="cap-card">
+            <div class="cap-index-row">
+              <span class="cap-num">SPEC 04</span>
+              <svg class="cap-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            </div>
+            <h3 data-i18n="c4_t">Wikipedia live e dossier clinico bilingue</h3>
+            <p data-i18n="c4_d">Ogni struttura, sutura, nervo o dente si collega dinamicamente a Wikipedia IT o EN in base alla lingua scelta, affiancato a note cliniche e rapporti.</p>
+          </article>
 
-            <article class="cap-cell">
-              <div class="cap-index-row">
-                <span class="cap-num">SPEC 05</span>
-                <svg class="cap-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
-              </div>
-              <h3 data-i18n="c5_t">Sovrapposizione neurovascolare negli studi</h3>
-              <p data-i18n="c5_d">In Cranio, Odontoiatria e Articolazioni puoi sovrapporre Muscoli, Arterie, Vene e Nervi, cliccarli per leggerne il nome e nasconderli uno per uno.</p>
-            </article>
+          <article class="cap-card">
+            <div class="cap-index-row">
+              <span class="cap-num">SPEC 05</span>
+              <svg class="cap-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+            </div>
+            <h3 data-i18n="c5_t">Sovrapposizione neurovascolare negli studi</h3>
+            <p data-i18n="c5_d">In Cranio, Odontoiatria e Articolazioni puoi sovrapporre Muscoli, Arterie, Vene e Nervi, cliccarli per leggerne il nome e nasconderli uno per uno.</p>
+          </article>
 
-            <article class="cap-cell">
-              <div class="cap-index-row">
-                <span class="cap-num">SPEC 06</span>
-                <svg class="cap-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
-              </div>
-              <h3 data-i18n="c6_t">Web App installabile e modalità offline</h3>
-              <p data-i18n="c6_d">Funziona su Mac, Windows, iPad, iPhone e Android. Installala come App nativa PWA e scarica i modelli 3D per studiare anche senza connessione.</p>
-            </article>
-          </div>
+          <article class="cap-card">
+            <div class="cap-index-row">
+              <span class="cap-num">SPEC 06</span>
+              <svg class="cap-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+            </div>
+            <h3 data-i18n="c6_t">Web App installabile e modalità offline</h3>
+            <p data-i18n="c6_d">Funziona su Mac, Windows, iPad, iPhone e Android. Installala come App nativa PWA e scarica i modelli 3D per studiare anche senza connessione.</p>
+          </article>
         </div>
       </div>
     </section>
 
     <!-- ====================================================================
-         INSTALL PWA & INDEPENDENT SUPPORT — ARCHITECTURAL SPLIT
+         NEW INSTALL PWA & KO-FI — DUAL ELEVATED STUDIO CARDS
          ==================================================================== -->
-    <section class="section-block section-tinted" id="install">
+    <section class="section-block" id="install">
       <div class="container">
         <span class="section-eyebrow">05 · <span data-i18n="sec_eyebrow_install">DISTRIBUZIONE &amp; SOSTEGNO</span></span>
-        <div class="utility-split">
-          <!-- Install PWA Pane -->
-          <div class="utility-pane">
+        <div class="utility-cards">
+          <!-- Install PWA Card -->
+          <div class="utility-card">
             <h2 class="pane-title" data-i18n="pwa_title">Installa KORP3D sul tuo dispositivo</h2>
             <p class="pane-desc" data-i18n="pwa_desc">Salva l’atlante sulla schermata Home di iPad, smartphone o computer per aprirlo a tutto schermo e usarlo offline in aula o in treno.</p>
 
@@ -687,8 +662,8 @@
             </div>
           </div>
 
-          <!-- Independent Support / Ko-fi Pane -->
-          <div class="utility-pane support-pane">
+          <!-- Independent Support / Ko-fi Card -->
+          <div class="utility-card support-card">
             <h2 class="pane-title" data-i18n="kofi_title">Ti aiuta a studiare? Offri un caffè.</h2>
             <p class="pane-desc" data-i18n="kofi_desc">Gli atlanti 3D commerciali costano oltre 40€ l’anno. KORP3D resta gratuito e senza pubblicità per tutti gli studenti. Un piccolo contributo su Ko-fi finanzia nuovi moduli e aggiornamenti.</p>
 
@@ -712,7 +687,7 @@
   </main>
 
   <!-- ======================================================================
-       FOOTER — ARCHITECTURAL COLOPHON & CREATIVE COMMONS ATTRIBUTIONS
+       FOOTER — EDITORIAL COLOPHON & CREATIVE COMMONS ATTRIBUTIONS
        ====================================================================== -->
   <footer class="site-footer">
     <div class="container">
@@ -755,8 +730,7 @@
     </div>
   </footer>
 
-  <!-- Lightweight search index loader (no WebGL on homepage) -->
   <script src="app/data/structures.js" defer></script>
-  <script src="landing.js?v=5.0" defer></script>
+  <script src="landing.js?v=5.1" defer></script>
 </body>
 </html>

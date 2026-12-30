@@ -592,30 +592,31 @@ function isOriginInsertionMesh(node, canonicalName, meta = null) {
   return classifyMesh(node, canonicalName, meta).isOriginInsertion;
 }
 
-// --- PROCEDURAL BONE TEXTURES (SCULPTED WARM IVORY + OSTEON GRAIN, ZERO OVEREXPOSURE) ---
+// --- PROCEDURAL BONE TEXTURES (NATURAL CORTICAL BONE IVORY + FINE OSTEON GRAIN) ---
 function createBoneTexture() {
   const c = document.createElement('canvas');
   c.width = 512;
   c.height = 512;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#b9a585';
+  // Natural clean bone ivory (never muddy yellow-sand when lit in ACES Filmic)
+  ctx.fillStyle = '#efeae0';
   ctx.fillRect(0, 0, 512, 512);
 
-  // Sottili striature longitudinali trabecolari ossee + micro-porosità organica
-  for (let s = 0; s < 160; s++) {
+  // Subtle longitudinal Haversian / cortical bone grain
+  for (let s = 0; s < 140; s++) {
     const x = Math.random() * 512;
-    const w = 1 + Math.random() * 3.5;
-    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(222, 206, 178, 0.14)' : 'rgba(116, 98, 72, 0.16)';
+    const w = 1 + Math.random() * 3.0;
+    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255, 254, 250, 0.22)' : 'rgba(202, 195, 182, 0.16)';
     ctx.fillRect(x, 0, w, 512);
   }
 
   const imgData = ctx.getImageData(0, 0, 512, 512);
   const d = imgData.data;
   for (let i = 0; i < d.length; i += 4) {
-    const n = (Math.random() - 0.5) * 26;
+    const n = (Math.random() - 0.5) * 14;
     d[i] = Math.min(255, Math.max(0, d[i] + n));
-    d[i+1] = Math.min(255, Math.max(0, d[i+1] + n * 0.92));
-    d[i+2] = Math.min(255, Math.max(0, d[i+2] + n * 0.72));
+    d[i+1] = Math.min(255, Math.max(0, d[i+1] + n));
+    d[i+2] = Math.min(255, Math.max(0, d[i+2] + n * 0.96));
   }
   ctx.putImageData(imgData, 0, 0);
 
@@ -790,7 +791,7 @@ const hemiLight = new THREE.HemisphereLight(0xeef5ff, 0x1a202a, 0.46);
 hemiLight.position.set(0, 6, 0);
 scene.add(hemiLight);
 
-const keyLight = new THREE.DirectionalLight(0xfff1dc, 1.28);
+const keyLight = new THREE.DirectionalLight(0xfffaf2, 1.34);
 keyLight.position.set(2.4, 4.4, 3.0);
 keyLight.castShadow = false;
 scene.add(keyLight);
@@ -871,11 +872,11 @@ function injectSurfaceZoneShader(material) {
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <dithering_fragment>',
       `#include <dithering_fragment>
-       // Micro-sculpting osteologico: approfondisce solchi, creste, condili e bordi ossei!
+       // Micro-sculpting osteologico: approfondisce solchi, creste e condili mantenendo il colore avorio osseo naturale
        vec3 boneViewDir = normalize(cameraPosition - vWorldPosition);
        float boneNdotV = clamp(abs(dot(normalize(vBoneWorldNormal), boneViewDir)), 0.0, 1.0);
-       float contourAO = mix(0.68, 1.02, smoothstep(0.04, 0.78, boneNdotV));
-       gl_FragColor.rgb *= vec3(contourAO, contourAO * 0.985, contourAO * 0.945);
+       float contourAO = mix(0.84, 1.04, smoothstep(0.05, 0.72, boneNdotV));
+       gl_FragColor.rgb *= vec3(contourAO, contourAO * 0.997, contourAO * 0.992);
 
        if (uLandmarkIntensity > 0.001) {
          float dist = distance(vWorldPosition, uLandmarkCenter);
@@ -911,33 +912,33 @@ function setSurfaceZoneHighlight(coord, landmarkName = '', boneDiagLength = 0.25
 // --- CONDIVISIONE MATERIALI PBR ANATOMICI REALISTICI (ZERO CLONAZIONI, 60 FPS) ---
 const sharedMaterials = {
   skeletal: new THREE.MeshStandardMaterial({
-    color: 0xd6c3a3,
-    roughness: 0.72,
+    color: 0xf7f4ec,
+    roughness: 0.62,
     metalness: 0.0,
-    envMapIntensity: 0.28,
+    envMapIntensity: 0.42,
     map: sharedBoneMap,
     bumpMap: sharedBoneBumpMap,
-    bumpScale: 0.011,
+    bumpScale: 0.008,
     transparent: false,
     opacity: 1.0,
     depthWrite: true
   }),
   cartilage: new THREE.MeshPhysicalMaterial({
-    color: 0x86acc4,
-    roughness: 0.40,
+    color: 0xd0dce6,
+    roughness: 0.36,
     metalness: 0.0,
-    clearcoat: 0.36,
-    clearcoatRoughness: 0.26,
-    envMapIntensity: 0.36,
+    clearcoat: 0.34,
+    clearcoatRoughness: 0.24,
+    envMapIntensity: 0.38,
     transparent: false,
     opacity: 1.0,
     depthWrite: true
   }),
   suture: new THREE.MeshStandardMaterial({
-    color: 0x8a7456,
-    roughness: 0.88,
+    color: 0xc2b9a7,
+    roughness: 0.85,
     metalness: 0.0,
-    envMapIntensity: 0.25,
+    envMapIntensity: 0.28,
     transparent: false,
     opacity: 1.0,
     depthWrite: true
@@ -1577,11 +1578,14 @@ function loadSystemModel(systemKey, filePath, onProgressCallback) {
               } else if (cls.isLymphatic) {
                 baseSharedMat = sharedMaterials.lymphatic;
               } else if (cls.system === 'skeletal') {
-                if (matName.includes('cartilage') || node.name.includes('_1')) {
+                const cLow = canonicalName.toLowerCase();
+                const isTrueCartilage = matName.includes('cartilage') ||
+                  /(cartilage|cartilagin|costal cartilage|meniscus|menisco|labrum|labbro|intervertebral disc|disco intervertebr|symphysis|sinfisi)/i.test(cLow);
+                if (isTrueCartilage) {
                   baseSharedMat = sharedMaterials.cartilage;
                 } else if (matName.includes('suture')) {
                   baseSharedMat = sharedMaterials.suture;
-                } else if (matName.includes('teeth')) {
+                } else if (matName.includes('teeth') || /(tooth|teeth|dente|incisor|canine|premolar|molar)/i.test(cLow)) {
                   baseSharedMat = sharedMaterials.teeth;
                 } else if (systemKey === 'joints') {
                   baseSharedMat = sharedMaterials.joints;
