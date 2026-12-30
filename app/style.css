@@ -6781,3 +6781,184 @@ input[type="range"] {
     animation: none !important;
   }
 }
+
+/* ============================================================================
+   KORP3D v7.0 — COHESIVE POP-CLINICAL VIBRANT ACCENT SYSTEM (3D WEBGL VIEWER)
+   Matches the Home OS Dashboard: Acid Volt (#D9FF4B), Electric Cobalt (#1F5EFF),
+   Pop Coral (#FF4D6D), Sky (#0EA5E9), Amber (#F59E0B), Mint (#10B981), Violet (#7C3AED)
+   High-contrast crisp white surfaces + sculpted cool slate-mist 3D depth preserved!
+   ============================================================================ */
+
+/* Vibrant Pop Active Mode Tabs (Top Bar) */
+.mode-switcher {
+  background: #111318 !important;
+  border: 1px solid rgba(15, 23, 42, 0.16) !important;
+  padding: 4px !important;
+}
+.mode-tab {
+  color: rgba(248, 250, 252, 0.78) !important;
+  font-weight: 700 !important;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.16s ease !important;
+}
+.mode-tab:hover {
+  color: #FFFFFF !important;
+  background: rgba(255, 255, 255, 0.10) !important;
+}
+#mode-btn-body.active {
+  background: #D9FF4B !important;
+  color: #0F172A !important;
+  box-shadow: 0 6px 16px -6px rgba(217, 255, 75, 0.65) !important;
+}
+#mode-btn-skull.active {
+  background: #4F46E5 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 16px -6px rgba(79, 70, 229, 0.65) !important;
+}
+#mode-btn-dental.active {
+  background: #84CC16 !important;
+  color: #0F172A !important;
+  box-shadow: 0 6px 16px -6px rgba(132, 204, 22, 0.65) !important;
+}
+#mode-btn-joints.active {
+  background: #FF4D6D !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 16px -6px rgba(255, 77, 109, 0.65) !important;
+}
+
+/* Vibrant Pop Language Toggle */
+.app-lang-switcher {
+  background: #111318 !important;
+  border-color: rgba(15, 23, 42, 0.18) !important;
+}
+.app-lang-btn {
+  color: rgba(248, 250, 252, 0.74) !important;
+}
+.app-lang-btn.active {
+  background: #D9FF4B !important;
+  color: #0F172A !important;
+}
+
+/* Color-Coded Pop System Pills in Bottom Quick Systems Dock */
+#quick-systems-dock .bento-dock-btn.state-100[data-sys="skeletal"] {
+  background: #FEF3C7 !important;
+  border-color: #F59E0B !important;
+  color: #0F172A !important;
+}
+#quick-systems-dock .bento-dock-btn.state-100[data-sys="muscular"] {
+  background: #FFE4E6 !important;
+  border-color: #FF4D6D !important;
+  color: #0F172A !important;
+}
+#quick-systems-dock .bento-dock-btn.state-100[data-sys="cardiovascular"] {
+  background: #FFE4EA !important;
+  border-color: #E11D48 !important;
+  color: #0F172A !important;
+}
+#quick-systems-dock .bento-dock-btn.state-100[data-sys="nervous"] {
+  background: #EDE9FE !important;
+  border-color: #7C3AED !important;
+  color: #0F172A !important;
+}
+#quick-systems-dock .bento-dock-btn.state-100[data-sys="visceral"] {
+  background: #D1FAE5 !important;
+  border-color: #10B981 !important;
+  color: #0F172A !important;
+}
+#quick-systems-dock .bento-dock-btn.state-100 .dock-state-badge {
+  background: #111318 !important;
+  color: #D9FF4B !important;
+}
+
+/* Vibrant Pop 5-Organ Tabs in Studio Apparati */
+#joints-studio-panel .joint-switch-btn.active[data-joint-id="heart"] {
+  background: #FF4D6D !important;
+  color: #FFFFFF !important;
+  border-color: #FF4D6D !important;
+}
+#joints-studio-panel .joint-switch-btn.active[data-joint-id="respiratory"] {
+  background: #0EA5E9 !important;
+  color: #FFFFFF !important;
+  border-color: #0EA5E9 !important;
+}
+#joints-studio-panel .joint-switch-btn.active[data-joint-id="digestive"] {
+  background: #F59E0B !important;
+  color: #0F172A !important;
+  border-color: #F59E0B !important;
+}
+#joints-studio-panel .joint-switch-btn.active[data-joint-id="urinary"] {
+  background: #10B981 !important;
+  color: #FFFFFF !important;
+  border-color: #10B981 !important;
+}
+#joints-studio-panel .joint-switch-btn.active[data-joint-id="genital"] {
+  background: #7C3AED !important;
+  color: #FFFFFF !important;
+  border-color: #7C3AED !important;
+}
+
+/* Acid Volt Lime active "Apri Cavità" & Studio Primary Controls */
+#btn-joint-capsule.active,
+#btn-skull-cap.active,
+#btn-skull-color.active,
+#btn-dental-nerves.active {
+  background: #D9FF4B !important;
+  color: #0F172A !important;
+  border-color: #0F172A !important;
+  font-weight: 800 !important;
+  box-shadow: 0 8px 18px -8px rgba(217, 255, 75, 0.8) !important;
+}
+
+/* Pop-Colored Active Neurovascular Overlay Pills (High Contrast Light) */
+.skull-dock-btn.layer-pill-artery.active {
+  background: #FFE4E6 !important;
+  border-color: #E11D48 !important;
+  color: #9F1239 !important;
+}
+.skull-dock-btn.layer-pill-vein.active {
+  background: #DBEAFE !important;
+  border-color: #2563EB !important;
+  color: #1E3A8A !important;
+}
+.skull-dock-btn.layer-pill-nerve.active {
+  background: #FEF3C7 !important;
+  border-color: #D97706 !important;
+  color: #78350F !important;
+}
+
+/* Studio Panel Eyebrow Pop Pill & Vibrant Accent Borders */
+.skull-panel-eyebrow {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #E8FF82 !important;
+  color: #0F172A !important;
+  font-weight: 800 !important;
+  margin-bottom: 4px;
+}
+
+/* Subtle Pop Range Slider Thumb */
+#organ-explode-slider,
+#skull-explode-slider,
+#dental-jaw-slider {
+  accent-color: #1F5EFF !important;
+}
+
+/* Compact Inline Embed Mode when launched via Home Dashboard "WebGL Live" */
+html.embed-mode #top-bar,
+html.embed-mode #vertical-toolbar,
+html.embed-mode #sidebar-left,
+html.embed-mode #skull-studio-panel,
+html.embed-mode #dental-studio-panel,
+html.embed-mode #joints-studio-panel,
+html.embed-mode #inspection-panel {
+  display: none !important;
+}
+html.embed-mode body::before,
+html.embed-mode body::after {
+  left: 50% !important;
+}
+html.embed-mode #quick-systems-dock,
+html.embed-mode .skull-dock-container {
+  left: 50% !important;
+  bottom: 14px !important;
+}
