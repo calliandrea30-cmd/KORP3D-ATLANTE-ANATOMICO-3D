@@ -1,723 +1,483 @@
 // ============================================================================
-// KORP3D v2.2 — LANDING HUB: 60FPS CINEMATIC HERO SHOWCASE + RIGOROUS IT/EN i18n
+// KORP3D v3.0 — LANDING ENGINE (BILINGUAL IT ↔ EN · BLUEPRINT STAGE · SEARCH)
+// Zero heavy WebGL on homepage: 60 FPS GPU-only UI & instant deep-link search
 // ============================================================================
 
-const LANG_STORAGE_KEY = 'korp3d_lang';
+(function () {
+  const LANG_KEY = 'korp3d_lang';
 
-const LANDING_I18N = {
-  it: {
-    page_title: 'KORP3D — Atlante Anatomico 3D Gratuito Online | Anatomia Umana, Cranio, Articolazioni e Reperi',
-    nav_plates: 'Tavole 3D',
-    nav_features: 'Funzionalità',
-    nav_app: 'App & Offline',
-    nav_sources: 'Fonti',
-    nav_support: 'Sostieni',
-    nav_open_atlas: 'Atlante Completo',
-    hero_kicker: 'ATLANTE ANATOMICO 3D · GRATUITO & OFFLINE · RELEASE 2.2',
-    hero_lead_main: 'Anatomia umana completa da esplorare, dissezionare e studiare in tre dimensioni.',
-    hero_lead_dim: 'Corpo intero, cranio, suture, articolazioni, odontoiatria e reperi ossei — gratis nel browser.',
-    search_placeholder: 'Cerca osso, muscolo, nervo, sutura o repere (es. femore, sfenoide, forame)...',
-    search_btn: 'Cerca',
-    suggested_label: 'Suggeriti:',
-    chip_skull: 'Cranio & Suture',
-    chip_femur: 'Femore & Reperi',
-    chip_cn: 'Nervi Cranici I–XII',
-    chip_knee: 'Ginocchio',
-    chip_dental: 'Arcate FDI',
-    cta_explore: 'Esplora le tavole 3D',
-    cta_full_atlas: 'Apri Atlante Completo',
-    slide_full: 'Corpo',
-    slide_muscles: 'Muscoli & Nervi',
-    slide_skull: 'Cranio',
-    slide_joints: 'Articolazioni',
-    hero_slide_cta_0: 'Apri Corpo 3D ↗',
-    hero_slide_cta_1: 'Apri Muscoli & Nervi ↗',
-    hero_slide_cta_2: 'Apri Studio del Cranio ↗',
-    hero_slide_cta_3: 'Apri Articolazioni 3D ↗',
-    badge_systems_t: '8 Apparati 3D',
-    badge_systems_s: 'Dissezione a 6 strati',
-    badge_lm_t: '1.200+ Reperi Ossei',
-    badge_lm_s: 'Pin BVH millimetrici',
-    overview_kicker: 'L’ATLANTE',
-    overview_h_main: 'Ogni tavola è un modello 3D vivo,',
-    overview_h_dim: 'pronto per l’esame.',
-    overview_lead: 'Ruota a 360°, sfoglia gli strati anatomici uno per uno, isola singoli organi o studia i rapporti vascolo-nervosi, i rilievi ossei e le suture craniche con schede sistematiche e voci Wikipedia integrate — su PC, Mac, iPad e Smartphone.',
-    stat1_l: 'Sistemi 3D completi',
-    stat1_s: 'Scheletro, articolazioni, muscoli, vasi, nervi, visceri, fasce e linfatico',
-    stat2_l: 'Reperi & rilievi ossei',
-    stat2_s: 'Agganciati con precisione millimetrica sulla superficie reale di ogni osso',
-    stat3_l: 'Ossa & Suture Cranio',
-    stat3_s: 'Più 10 Fori della Base, 12 Nervi Cranici (I–XII) e 28 Denti FDI',
-    stat4_l: 'Interattivo & Offline',
-    stat4_s: 'Piani di taglio, bisturi virtuale, Raggi X e installazione PWA senza internet',
-    plates_kicker: 'INDICE DELLE TAVOLE',
-    plates_heading: 'Moduli & Tavole 3D',
-    plates_sub: 'Scegli una tavola tematica mirata oppure entra direttamente nell’atlante completo del corpo umano.',
-    filter_all: 'Tutte (8)',
-    filter_core: 'Moduli Principali',
-    filter_joints: 'Articolazioni',
-    p1_tag_l: 'ATLANTE COMPLETO',
-    p1_tag_r: 'CORPO INTERO',
-    p1_title: 'Corpo Intero 3D',
-    p1_desc: 'Tutti gli 8 apparati, dissezione 6 strati, bisturi, Raggi X, piani di taglio, origini/inserzioni e reperi ossei 3D.',
-    p1_count: 'TUTTI GLI APPARATI · VERSIONE COMPLETA',
-    p2_tag_l: 'OSTEOLOGIA',
-    p2_tag_r: 'TESTA',
-    p2_title: 'Studio del Cranio',
-    p2_desc: '22 ossa colorate, 18 suture 3D, esploso cranico 0–100%, calotta e livelli Muscoli/Arterie/Vene/Nervi.',
-    p2_count: '22 OSSA · 18 SUTURE · LIVELLI NEUROVASCOLARI',
-    p3_tag_l: 'NEUROANATOMIA',
-    p3_tag_r: 'BASE CRANICA',
-    p3_title: 'Fori & Nervi Cranici I–XII',
-    p3_desc: 'Base endocranica interattiva: fori di emergenza, seni venosi, arterie e tutti i 12 nervi cranici.',
-    p3_count: '10 FORI DELLA BASE · 12 NERVI CRANICI',
-    p4_tag_l: 'ODONTOIATRIA',
-    p4_tag_r: 'ARCATE & ATM',
-    p4_title: 'Odontoiatria & ATM',
-    p4_desc: 'Odontogramma FDI sui 28 denti 3D, apertura bocca, ATM e livelli Muscoli, Arterie, Vene e Trigemino.',
-    p4_count: '28 DENTI FDI · ATM · MUSCOLI & VASI',
-    p_joint_tag: 'ARTICOLAZIONE',
-    p_upper_tag: 'ARTO SUPERIORE',
-    p_lower_tag: 'ARTO INFERIORE',
-    p5_title: 'Spalla',
-    p5_desc: 'Isolata dal resto del corpo: cercine glenoideo, capsula apribile, cuffia dei rotatori, vasi e nervi.',
-    p5_count: 'ISOLATA · CAPSULA · CUFFIA · VASI & NERVI',
-    p6_title: 'Ginocchio',
-    p6_desc: 'Isolato in 3D: crociati (LCA/LCP), menischi, collaterali, capsula, muscoli motori e fascio popliteo.',
-    p6_count: 'ISOLATO · LCA · LCP · MENISCHI · VASI',
-    p7_title: 'Anca',
-    p7_desc: 'Isolata in 3D: acetabolo, legamento di Bertin, muscoli pelvi-trocanterici, vasi femorali e nervo sciatico.',
-    p7_count: 'ISOLATA · ACETABOLO · BERTIN · VASI & NERVI',
-    p8_title: 'Gomito',
-    p8_desc: 'Isolato in 3D: troclea, capitello radiale, legamento anulare, collaterali, vasi brachiali e nervo ulnare.',
-    p8_count: 'ISOLATO · ANULARE · COLLATERALI · VASI',
-    reg_kicker: 'DISTRETTI ISOLATI IN 3D',
-    reg_title: 'Isola subito il distretto anatomico dal resto del corpo',
-    reg_head: 'Testa e Collo',
-    reg_thorax: 'Torace',
-    reg_abdomen: 'Addome & Pelvi',
-    reg_upper: 'Arto Superiore',
-    reg_lower: 'Arto Inferiore',
-    feat_kicker: 'STRUMENTI DI STUDIO',
-    feat_h_main: 'Tutta la potenza di un atlante desktop,',
-    feat_h_dim: 'senza abbonamenti.',
-    f1_t: 'Reperi & Rilievi Ossei Millimetrici',
-    f1_d: 'Oltre 1.200 reperi agganciati tramite BVH sulla superficie reale dell’osso (sinistro e destro), con pin 3D, linea guida, filtro rapido e toggle <strong>Pin 3D</strong>.',
-    f2_t: 'Dissezione, Bisturi & Piani di Sezione',
-    f2_d: 'Ciclo <code>ON → Ghost → OFF</code> per ogni apparato, dissezione progressiva in 6 strati, bisturi al tocco, Raggi X e piani di taglio Assiale, Coronale, Sagittale e Cardiaco.',
-    f3_t: 'Origini, Inserzioni & Rapporti 3D',
-    f3_d: 'Isola un intero organo o una singola parte, sovrapponi vasi, nervi e linfatici per studiarne i decorsi e visualizza le aree di origine/inserzione muscolare sullo scheletro.',
-    f4_t: 'Fonti Wikipedia Dinamiche',
-    f4_d: 'Ogni singola struttura 3D, osso, sutura, foro cranico, dente o repere osseo richiama automaticamente la voce Wikipedia verificata nella lingua selezionata (IT / EN).',
-    f5_t: 'Moduli Specialistici + Livelli Neurovascolari',
-    f5_d: 'Studio del Cranio, Fori & Nervi I–XII, Odontoiatria FDI & ATM e 4 Articolazioni Chiave, ognuno con livelli dedicati Muscoli, Arterie, Vene e Nervi completamente cliccabili.',
-    f6_t: 'Rendering PBR da Studio & Eco GPU',
-    f6_d: 'Illuminazione ambientale IBL, materiali anatomici realistici, caricamento progressivo e modalità GPU a riposo 0 FPS per preservare la batteria di iPad e laptop.',
-    pwa_kicker: 'APP INSTALLABILE · PWA OFFLINE',
-    pwa_h_main: 'Ogni modello,',
-    pwa_h_dim: 'a portata di mano.',
-    pwa_lead: 'Installando <strong>KORP3D</strong> sulla schermata Home del tuo dispositivo si apre a tutto schermo come un’app nativa e salva i modelli 3D in cache per studiare anche in treno, in aula o senza connessione.',
-    pwa_btn_install: 'Installa KORP3D App',
-    pwa_btn_browser: 'Avvia nel Browser →',
-    pwa_hint: 'Compatibile con Safari (iPad/iPhone), Chrome (Android/Desktop) ed Edge.',
-    pwa_ios_steps: '<li>Apri <strong>KORP3D</strong> in <strong>Safari</strong>.</li><li>Tocca il pulsante <strong>Condividi</strong> (quadrato con freccia verso l’alto).</li><li>Scorri e seleziona <strong>"Aggiungi alla schermata Home"</strong>, poi conferma su <strong>Aggiungi</strong>.</li><li>Dentro l’app apri il Menu → <strong>Scarica tutto per Offline</strong> per salvare tutti gli 8 modelli 3D.</li>',
-    pwa_android_steps: '<li>Apri <strong>KORP3D</strong> in <strong>Google Chrome</strong>.</li><li>Tocca il pulsante <strong>Installa KORP3D App</strong> qui a sinistra (oppure il menu <strong>⋮</strong> in alto a destra).</li><li>Scegli <strong>"Installa app"</strong> o <strong>"Aggiungi a schermata Home"</strong>.</li><li>Avvia l’icona <strong>KORP3D</strong> a schermo intero anche senza connessione.</li>',
-    pwa_desktop_steps: '<li>Apri <strong>KORP3D</strong> in <strong>Chrome</strong>, <strong>Edge</strong> o <strong>Safari (macOS Sonoma+)</strong>.</li><li>Clicca sull’icona di <strong>installazione</strong> nella barra indirizzi (o <em>File → Aggiungi al Dock</em> su Safari).</li><li>Usa le scorciatoie rapide <code>Cmd/Ctrl+K</code> (ricerca), <code>Cmd/Ctrl+Z</code> (annulla) ed <code>Esc</code>.</li>',
-    comm_kicker: 'PROGETTO INDIPENDENTE & GRATUITO',
-    comm_h_main: 'Un atlante che cresce',
-    comm_h_dim: 'con chi studia.',
-    kofi_eyebrow: '☕ Supporto Volontario',
-    kofi_title: 'Sostieni KORP3D su Ko-fi',
-    kofi_desc: 'Gli atlanti 3D commerciali costano oltre 40€ l’anno. KORP3D resta <strong>100% gratuito e senza pubblicità</strong>: anche un singolo caffè aiuta a sviluppare nuovi distretti e quiz d’esame.',
-    kofi_cta: 'Offri un caffè su Ko-fi ↗',
-    kofi_qr_cap: 'Scansiona da telefono',
-    gh_eyebrow: 'Open Source & Feedback',
-    gh_title: 'Repository GitHub & Segnalazioni',
-    gh_desc: 'Vuoi segnalare un miglioramento anatomico, un repere o proporre una nuova sezione specialistica? Il codice e la roadmap sono pubblici su GitHub.',
-    gh_cta: 'Apri su GitHub ↗',
-    gh_licenses: 'Fonti & Licenze',
-    footer_bio: 'Atlante anatomico 3D interattivo, gratuito e open-source in italiano e inglese, pensato per studenti di Medicina, Odontoiatria, Infermieristica, Fisioterapia, Osteopatia e Scienze Motorie.',
-    fcol_modules: 'Moduli 3D',
-    fcol_joints: 'Articolazioni & Distretti',
-    fcol_project: 'Progetto',
-    fl_pwa: 'Installa come App (PWA)',
-    fl_kofi: 'Sostieni su Ko-fi ↗',
-    fl_top: 'Torna in cima ↑',
-    footer_credits: '<strong>Fonti, Modelli 3D &amp; Licenze:</strong> Basato su <strong>Z-Anatomy</strong> (CC BY-SA 4.0) e <strong>BodyParts3D</strong> (DBCLS, Kousaku Okubo — CC BY-SA 2.1 Japan), con modelli adattati da <em>University of Dundee CAHID</em> (CC BY 4.0 / CC BY-NC-SA 4.0), <em>Brainder / University of Washington</em> e <em>Lissie Cowley</em>; voci enciclopediche collegate dinamicamente da <strong>Wikipedia</strong> (CC BY-SA 4.0); nomenclatura <strong>Terminologia Anatomica (TA2)</strong>. <a href="./LICENSE">Licenza CC BY-NC-SA 4.0</a> · <a href="./ATTRIBUTIONS.md">Attribuzioni complete</a>.',
-    footer_disclaimer: 'Materiale didattico gratuito non commerciale. Non costituisce dispositivo medico né sostituisce manuali accademici o valutazioni cliniche. · <strong>KORP3D Release v2.2</strong>',
-    search_open_3d: 'Apri 3D →',
-    search_fallback_sub: 'Apri direttamente il viewer completo KORP3D'
-  },
-  en: {
-    page_title: 'KORP3D — Free Interactive 3D Human Anatomy Atlas | Skull, Joints, Dental & Bony Landmarks',
-    nav_plates: '3D Plates',
-    nav_features: 'Features',
-    nav_app: 'App & Offline',
-    nav_sources: 'Sources',
-    nav_support: 'Support',
-    nav_open_atlas: 'Full 3D Atlas',
-    hero_kicker: '3D HUMAN ANATOMY ATLAS · FREE & OFFLINE · RELEASE 2.2',
-    hero_lead_main: 'Complete human anatomy to explore, dissect, and master in three dimensions.',
-    hero_lead_dim: 'Full body, skull, cranial sutures, joints, dentistry, and bony landmarks — free in your browser.',
-    search_placeholder: 'Search bone, muscle, nerve, suture, or landmark (e.g. femur, sphenoid, foramen)...',
-    search_btn: 'Search',
-    suggested_label: 'Popular:',
-    chip_skull: 'Skull & Sutures',
-    chip_femur: 'Femur & Landmarks',
-    chip_cn: 'Cranial Nerves I–XII',
-    chip_knee: 'Knee Joint',
-    chip_dental: 'FDI Dental Arches',
-    cta_explore: 'Explore 3D Plates',
-    cta_full_atlas: 'Open Full 3D Atlas',
-    slide_full: 'Full Body',
-    slide_muscles: 'Muscles & Nerves',
-    slide_skull: 'Skull',
-    slide_joints: 'Joints',
-    hero_slide_cta_0: 'Open Full 3D Body ↗',
-    hero_slide_cta_1: 'Open Muscles & Nerves ↗',
-    hero_slide_cta_2: 'Open Skull Studio ↗',
-    hero_slide_cta_3: 'Open Key Joints 3D ↗',
-    badge_systems_t: '8 3D Systems',
-    badge_systems_s: '6-layer dissection',
-    badge_lm_t: '1,200+ Landmarks',
-    badge_lm_s: 'Millimetric BVH pins',
-    overview_kicker: 'THE ATLAS',
-    overview_h_main: 'Every plate is a live 3D model,',
-    overview_h_dim: 'built for exam mastery.',
-    overview_lead: 'Orbit 360°, peel back anatomical layers step by step, isolate organs, and inspect neurovascular relationships, bony landmarks, and cranial sutures with systematic notes and live Wikipedia articles — on PC, Mac, iPad, and Smartphone.',
-    stat1_l: 'Complete 3D Systems',
-    stat1_s: 'Skeleton, joints, muscles, vessels, nerves, viscera, fasciae, and lymphatics',
-    stat2_l: 'Bony Landmarks',
-    stat2_s: 'Surface-snapped with millimetric BVH precision on every left and right bone',
-    stat3_l: 'Skull Bones & Sutures',
-    stat3_s: 'Plus 10 Skull Base Foramina, 12 Cranial Nerves (I–XII), and 28 FDI Teeth',
-    stat4_l: 'Interactive & Offline',
-    stat4_s: 'Clipping planes, virtual scalpel, X-Ray mode, and installable offline PWA',
-    plates_kicker: 'INDEX OF PLATES',
-    plates_heading: '3D Modules & Plates',
-    plates_sub: 'Choose a focused regional plate or jump straight into the full human body atlas.',
-    filter_all: 'All (8)',
-    filter_core: 'Core Modules',
-    filter_joints: 'Key Joints',
-    p1_tag_l: 'COMPLETE ATLAS',
-    p1_tag_r: 'FULL BODY',
-    p1_title: 'Full Body 3D Atlas',
-    p1_desc: 'All 8 systems, 6-layer dissection, virtual scalpel, X-Ray, clipping planes, muscle origins/insertions, and 3D bony landmarks.',
-    p1_count: 'ALL ANATOMICAL SYSTEMS · FULL EDITION',
-    p2_tag_l: 'OSTEOLOGY',
-    p2_tag_r: 'HEAD',
-    p2_title: 'Skull Studio',
-    p2_desc: '22 color-coded bones, 18 interactive 3D sutures, 0–100% exploded view, calvaria cut, plus Muscles/Arteries/Veins/Nerves layers.',
-    p2_count: '22 BONES · 18 SUTURES · NEUROVASCULAR LAYERS',
-    p3_tag_l: 'NEUROANATOMY',
-    p3_tag_r: 'CRANIAL BASE',
-    p3_title: 'Foramina & Cranial Nerves I–XII',
-    p3_desc: 'Interactive endocranial base: exit foramina, dural venous sinuses, cranial arteries, and all 12 cranial nerves.',
-    p3_count: '10 BASE FORAMINA · 12 CRANIAL NERVES',
-    p4_tag_l: 'DENTISTRY',
-    p4_tag_r: 'ARCHES & TMJ',
-    p4_title: 'Dentistry & TMJ',
-    p4_desc: 'Interactive FDI odontogram linked to 28 3D teeth, jaw opening slider, TMJ disc, plus Muscles, Arteries, Veins & Trigeminal layers.',
-    p4_count: '28 FDI TEETH · TMJ · MUSCLES & VESSELS',
-    p_joint_tag: 'ARTICULATION',
-    p_upper_tag: 'UPPER LIMB',
-    p_lower_tag: 'LOWER LIMB',
-    p5_title: 'Shoulder Joint',
-    p5_desc: 'Isolated glenohumeral plate: glenoid labrum, openable capsule, rotator cuff muscles, axillary vessels, and brachial nerves.',
-    p5_count: 'ISOLATED · CAPSULE · ROTATOR CUFF · VESSELS',
-    p6_title: 'Knee Joint',
-    p6_desc: 'Isolated 3D knee: ACL & PCL, medial/lateral menisci, collateral ligaments, motor muscles, and popliteal neurovascular bundle.',
-    p6_count: 'ISOLATED · ACL · PCL · MENISCI · VESSELS',
-    p7_title: 'Hip Joint',
-    p7_desc: 'Isolated coxofemoral joint: acetabular labrum, iliofemoral ligament, pelvic muscles, femoral vessels, and sciatic nerve.',
-    p7_count: 'ISOLATED · ACETABULUM · LIGAMENTS · VESSELS',
-    p8_title: 'Elbow Joint',
-    p8_desc: 'Isolated 3D elbow: humeral trochlea, radial head, annular & collateral ligaments, brachial vessels, and ulnar/radial nerves.',
-    p8_count: 'ISOLATED · ANNULAR · COLLATERALS · VESSELS',
-    reg_kicker: 'ISOLATED 3D REGIONS',
-    reg_title: 'Isolate any anatomical region from the rest of the body',
-    reg_head: 'Head & Neck',
-    reg_thorax: 'Thorax',
-    reg_abdomen: 'Abdomen & Pelvis',
-    reg_upper: 'Upper Limb',
-    reg_lower: 'Lower Limb',
-    feat_kicker: 'STUDY TOOLKIT',
-    feat_h_main: 'Desktop-grade anatomical power,',
-    feat_h_dim: 'zero subscriptions.',
-    f1_t: 'Millimetric 3D Bony Landmarks',
-    f1_d: 'Over 1,200 landmarks BVH-snapped onto the exact bone surface (left and right), featuring 3D pins, SVG leader lines, instant filter, and a <strong>3D Pins</strong> toggle.',
-    f2_t: 'Dissection, Scalpel & Clipping Planes',
-    f2_d: 'One-tap <code>ON → Ghost → OFF</code> system cycling, 6-layer progressive dissection, touch scalpel, X-Ray transparency, and Axial, Coronal, Sagittal & Cardiac section planes.',
-    f3_t: 'Origins, Insertions & 3D Relations',
-    f3_d: 'Isolate a whole organ or individual subpart, overlay vessels, nerves, and lymphatics to study topography, and inspect muscle origin/insertion footprints on bone.',
-    f4_t: 'Live Wikipedia Reference Cards',
-    f4_d: 'Every 3D structure, bone, suture, cranial foramen, tooth, or bony landmark dynamically fetches its verified Wikipedia article in your selected language (EN / IT).',
-    f5_t: 'Specialist Studios + Neurovascular Layers',
-    f5_d: 'Skull Studio, Foramina & CN I–XII, Dental FDI & TMJ, and 4 Key Joints — each equipped with fully clickable Muscles, Arteries, Veins, and Nerves layers.',
-    f6_t: 'Studio PBR Rendering & Eco GPU',
-    f6_d: 'Physically-based IBL lighting, realistic anatomical tissues, progressive web loading, and 0-FPS idle GPU sleep to keep iPads and laptops cool and silent.',
-    pwa_kicker: 'INSTALLABLE APP · OFFLINE PWA',
-    pwa_h_main: 'Every 3D model,',
-    pwa_h_dim: 'right in your pocket.',
-    pwa_lead: 'Install <strong>KORP3D</strong> on your home screen for a full-screen native app experience with persistent 3D model caching — study smoothly in lecture halls, libraries, or offline.',
-    pwa_btn_install: 'Install KORP3D App',
-    pwa_btn_browser: 'Launch in Browser →',
-    pwa_hint: 'Works seamlessly on Safari (iPad/iPhone), Chrome (Android/Desktop), and Edge.',
-    pwa_ios_steps: '<li>Open <strong>KORP3D</strong> in <strong>Safari</strong>.</li><li>Tap the <strong>Share</strong> icon (square with upward arrow).</li><li>Scroll down, tap <strong>"Add to Home Screen"</strong>, and confirm <strong>Add</strong>.</li><li>Inside the app open Menu → <strong>Download all for Offline</strong> to cache all 8 3D models.</li>',
-    pwa_android_steps: '<li>Open <strong>KORP3D</strong> in <strong>Google Chrome</strong>.</li><li>Tap <strong>Install KORP3D App</strong> on the left (or tap the <strong>⋮</strong> menu in the top-right corner).</li><li>Select <strong>"Install app"</strong> or <strong>"Add to Home screen"</strong>.</li><li>Launch the <strong>KORP3D</strong> icon full-screen anytime, even offline.</li>',
-    pwa_desktop_steps: '<li>Open <strong>KORP3D</strong> in <strong>Chrome</strong>, <strong>Edge</strong>, or <strong>Safari (macOS Sonoma+)</strong>.</li><li>Click the <strong>Install</strong> icon in the address bar (or <em>File → Add to Dock</em> in Safari).</li><li>Use quick shortcuts: <code>Cmd/Ctrl+K</code> (search), <code>Cmd/Ctrl+Z</code> (undo), and <code>Esc</code>.</li>',
-    comm_kicker: 'INDEPENDENT & FREE PROJECT',
-    comm_h_main: 'An atlas that grows',
-    comm_h_dim: 'with its students.',
-    kofi_eyebrow: '☕ Voluntary Support',
-    kofi_title: 'Support KORP3D on Ko-fi',
-    kofi_desc: 'Commercial 3D anatomy apps charge €40+/year. KORP3D stays <strong>100% free and ad-free</strong> for students worldwide — even a single coffee helps fund new modules and 3D exam quizzes.',
-    kofi_cta: 'Buy a coffee on Ko-fi ↗',
-    kofi_qr_cap: 'Scan with phone',
-    gh_eyebrow: 'Open Source & Feedback',
-    gh_title: 'GitHub Repository & Reports',
-    gh_desc: 'Spotted an anatomical detail to improve or want to request a new specialist module? The source code and roadmap are open on GitHub.',
-    gh_cta: 'View on GitHub ↗',
-    gh_licenses: 'Sources & Licenses',
-    footer_bio: 'Free, open-source interactive 3D human anatomy atlas in English and Italian, crafted for Medical, Dental, Nursing, Physiotherapy, Osteopathy, and Sports Science students.',
-    fcol_modules: '3D Modules',
-    fcol_joints: 'Joints & Regions',
-    fcol_project: 'Project',
-    fl_pwa: 'Install as App (PWA)',
-    fl_kofi: 'Support on Ko-fi ↗',
-    fl_top: 'Back to top ↑',
-    footer_credits: '<strong>Sources, 3D Models &amp; Licenses:</strong> Built on <strong>Z-Anatomy</strong> (CC BY-SA 4.0) and <strong>BodyParts3D</strong> (DBCLS, Kousaku Okubo — CC BY-SA 2.1 Japan), with adapted models from <em>University of Dundee CAHID</em> (CC BY 4.0 / CC BY-NC-SA 4.0), <em>Brainder / University of Washington</em>, and <em>Lissie Cowley</em>; live encyclopedia summaries from <strong>Wikipedia</strong> (CC BY-SA 4.0); <strong>Terminologia Anatomica (TA2)</strong> nomenclature. <a href="./LICENSE">CC BY-NC-SA 4.0 License</a> · <a href="./ATTRIBUTIONS.md">Full Attributions</a>.',
-    footer_disclaimer: 'Free non-commercial educational resource. Not a certified medical device and not a substitute for textbooks or clinical evaluation. · <strong>KORP3D Release v2.2</strong>',
-    search_open_3d: 'Open 3D →',
-    search_fallback_sub: 'Open directly inside KORP3D 3D Viewer'
-  }
-};
-
-function detectInitialLang() {
-  const urlLang = new URLSearchParams(window.location.search).get('lang');
-  if (urlLang === 'en' || urlLang === 'it') return urlLang;
-  try {
-    const saved = localStorage.getItem(LANG_STORAGE_KEY);
-    if (saved === 'en' || saved === 'it') return saved;
-  } catch (_) {}
-  const navLang = (navigator.language || 'it').toLowerCase();
-  return navLang.startsWith('it') ? 'it' : 'en';
-}
-
-let currentLang = detectInitialLang();
-let currentSlideIdx = 0;
-
-const HERO_SLIDE_URLS = [
-  './app/?mode=body',
-  './app/?mode=body',
-  './app/?mode=skull',
-  './app/?mode=joints&joint=knee'
-];
-
-function applyLandingLanguage(lang) {
-  currentLang = (lang === 'en') ? 'en' : 'it';
-  try { localStorage.setItem(LANG_STORAGE_KEY, currentLang); } catch (_) {}
-  document.documentElement.lang = currentLang;
-  const dict = LANDING_I18N[currentLang];
-  document.title = dict.page_title;
-
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.getAttribute('data-i18n');
-    if (dict[key] !== undefined) el.textContent = dict[key];
-  });
-  document.querySelectorAll('[data-i18n-html]').forEach(el => {
-    const key = el.getAttribute('data-i18n-html');
-    if (dict[key] !== undefined) el.innerHTML = dict[key];
-  });
-  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-    const key = el.getAttribute('data-i18n-placeholder');
-    if (dict[key] !== undefined) el.setAttribute('placeholder', dict[key]);
-  });
-
-  document.querySelectorAll('.lang-btn').forEach(btn => {
-    const isAct = btn.getAttribute('data-lang') === currentLang;
-    btn.classList.toggle('active', isAct);
-    btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
-  });
-
-  // Aggiorna label pulsante Hero slide corrente
-  const ctaLabel = document.getElementById('hero-slide-cta-label');
-  if (ctaLabel) {
-    ctaLabel.textContent = dict[`hero_slide_cta_${currentSlideIdx}`] || dict.hero_slide_cta_0;
-  }
-
-  // Invalida indice ricerca così i risultati si aggiornano subito nella nuova lingua
-  window.__landingResetSearchIndex?.();
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  // 1. Language Switcher IT / EN
-  document.querySelectorAll('.lang-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      applyLandingLanguage(btn.getAttribute('data-lang'));
-    });
-  });
-
-  // 2. Floating Glass Navbar on Scroll
-  const topbar = document.getElementById('topbar');
-  const syncTopbar = () => {
-    if (!topbar) return;
-    topbar.classList.toggle('scrolled', window.scrollY > 28);
-  };
-  window.addEventListener('scroll', syncTopbar, { passive: true });
-  syncTopbar();
-
-  // 3. 60 FPS GPU Cinematic Hero Showcase (Zero WebGL Lag + Mouse Parallax)
-  const showcase = document.getElementById('hero-showcase');
-  const tiltLayer = document.getElementById('hero-tilt-layer');
-  const slides = document.querySelectorAll('#hero-showcase .hero-slide');
-  const slideBtns = document.querySelectorAll('#hero-showcase [data-slide-btn]');
-  const slideCta = document.getElementById('hero-slide-cta');
-  const slideCtaLabel = document.getElementById('hero-slide-cta-label');
-  const progressBar = document.getElementById('hero-progress-bar');
-  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const SLIDE_DURATION = 5200;
-  let slideTimer = null;
-  let isHoveringHero = false;
-
-  function restartProgressBar() {
-    if (!progressBar || reducedMotion) return;
-    progressBar.style.transition = 'none';
-    progressBar.style.transform = 'scaleX(0)';
-    void progressBar.offsetWidth;
-    progressBar.style.transition = `transform ${SLIDE_DURATION}ms linear`;
-    progressBar.style.transform = 'scaleX(1)';
-  }
-
-  function setHeroSlide(idx) {
-    currentSlideIdx = ((idx % slides.length) + slides.length) % slides.length;
-    slides.forEach((img, i) => img.classList.toggle('active', i === currentSlideIdx));
-    slideBtns.forEach((b, i) => b.classList.toggle('active', i === currentSlideIdx));
-    if (slideCta) slideCta.setAttribute('href', HERO_SLIDE_URLS[currentSlideIdx] || './app/');
-    if (slideCtaLabel) {
-      const dict = LANDING_I18N[currentLang];
-      slideCtaLabel.textContent = dict[`hero_slide_cta_${currentSlideIdx}`] || dict.hero_slide_cta_0;
+  const DICT = {
+    it: {
+      page_title: 'KORP3D — Atlante di Anatomia Umana 3D Gratis | Free 3D Human Anatomy Atlas',
+      nav_modules: 'Moduli 3D',
+      nav_regions: 'Distretti',
+      nav_features: 'Strumenti',
+      nav_install: 'App & Offline',
+      nav_kofi: 'Ko-fi',
+      nav_launch: 'Apri Atlante',
+      hero_eyebrow: 'TA2 OPEN ANATOMY ENGINE · 100% GRATUITO',
+      hero_headline: 'L’Anatomia Umana.<br><span>Ripensata in 3D.</span>',
+      hero_lead: 'Un atlante anatomico tridimensionale ad alta fedeltà direttamente nel browser, senza abbonamenti né installazioni obbligatorie. Progettato per Medicina, Odontoiatria, Fisioterapia e Professioni Sanitarie.',
+      search_placeholder: 'Cerca osso, muscolo, nervo, sutura o dente FDI (es. Omero, Pterion, Vago)...',
+      cta_launch: 'Avvia Atlante 3D',
+      cta_skull: 'Studio del Cranio',
+      metric_v1: '1.500+',
+      metric_v2: '1.200+',
+      metric_structures: 'Strutture TA2',
+      metric_landmarks: 'Reperi Ossei BVH',
+      metric_systems: 'Apparati 3D',
+      metric_free: 'Gratis per sempre',
+      bp_open: 'Apri in 3D',
+      bp_tab_0: 'Corpo Intero',
+      bp_tab_1: 'Muscoli & Nervi',
+      bp_tab_2: 'Osteologia Cranica',
+      bp_tab_3: 'Articolazioni',
+      bp_tag_0: 'CORPO INTERO · 8 APPARATI',
+      bp_title_0: 'Anatomia Sistematica Completa',
+      bp_sub_0: 'Dissezione a 6 strati · Ossa scolpite PBR · Piani di sezione',
+      bp_tag_1: 'MIO-NEUROLOGIA · LIVELLI',
+      bp_title_1: 'Muscoli, Nervi & Origini 3D',
+      bp_sub_1: 'Fibre striate realistiche · Origini e inserzioni proiettate sullo scheletro',
+      bp_tag_2: 'CRANIO · 22 OSSA · 18 SUTURE',
+      bp_title_2: 'Studio del Cranio & Base Cranica',
+      bp_sub_2: 'Esploso 3D · Apertura calotta · Fori della base e Nervi Cranici I–XII',
+      bp_tag_3: 'ARTROLOGIA · BIOMECCANICA',
+      bp_title_3: 'Articolazioni Chiave Isolate',
+      bp_sub_3: 'Ginocchio, Spalla, Anca e Gomito con capsula apribile e vasi/nervi',
+      mod_kicker: 'MODULI SPECIALISTICI 3D',
+      mod_title: 'Tavole interattive pronte per lo studio',
+      flt_all: 'Tutti (8)',
+      flt_neuro: 'Cranio & Neuro',
+      flt_dental: 'Odontoiatria',
+      flt_joints: 'Articolazioni',
+      open_module: 'Apri modulo 3D →',
+      m_skull_t: 'Studio del Cranio & Suture',
+      m_skull_d: 'Tutte le 22 ossa craniche, 18 suture interattive con tracciato 3D, vista esplosa, apertura calotta, taglio sagittale e livelli Muscoli · Arterie · Vene · Nervi.',
+      m_dental_t: 'Odontoiatria, Arcate FDI & ATM',
+      m_dental_d: 'Odontogramma interattivo 11–47 con radici e innervazione, apertura mandibolare dinamica, disco/legamenti ATM, Trigemino V2/V3 e muscoli masticatori cliccabili.',
+      m_foramina_t: 'Fori della Base & Nervi I–XII',
+      m_foramina_d: 'Fosse craniche anteriore, media e posteriore con i 10 fori principali e le 12 paia di nervi cranici mappati in 3D.',
+      m_knee_t: 'Ginocchio (LCA · LCP · Menischi)',
+      m_knee_d: 'Crociati anteriore e posteriore, menischi mediale e laterale, collaterali, capsula apribile e rapporti neurovascolari poplitei.',
+      m_shoulder_t: 'Spalla & Cuffia dei Rotatori',
+      m_shoulder_d: 'Cercine glenoideo, legamenti gleno-omerali e coraco-omerale, muscoli della cuffia e plesso brachiale sovrapponibili.',
+      m_hip_t: 'Anca (Coxo-Femorale)',
+      m_hip_d: 'Labbro acetabolare e legamenti a spirale ileofemorale, pubofemorale e ischiofemorale con capsula apribile.',
+      m_elbow_t: 'Gomito & Legamento Anulare',
+      m_elbow_d: 'Complesso omero-ulnare, omero-radiale e radio-ulnare con collaterali mediale/laterale e vasi/nervi brachiali.',
+      m_body_t: 'Corpo Intero & Dissezione',
+      m_body_d: 'Scheletro, Muscoli, Vasi, Nervi, Organi, Articolazioni, Linfatico e Fasce con bisturi, raggi X, sezioni e origini/inserzioni 3D.',
+      reg_kicker: 'ANATOMIA TOPOGRAFICA ISOLATA',
+      reg_title: 'Isola un intero distretto corporeo in un clic',
+      reg_note: 'Ogni distretto isola realmente le proprie strutture dal resto del corpo mantenendo attivi tutti i livelli 3D.',
+      r_head_t: 'Testa & Collo',
+      r_head_d: 'Cranio, rachide cervicale, carotidi, giugulari, plesso cervicale e muscoli mimici.',
+      r_thorax_t: 'Torace & Mediastino',
+      r_thorax_d: 'Gabbia toracica, cuore con cavità interne apribili, polmoni, aorta e grandi vasi.',
+      r_abdomen_t: 'Addome & Pelvi',
+      r_abdomen_d: 'Visceri digerenti, reni, bacino, rachide lombosacrale, vena porta e plesso lombosacrale.',
+      r_upper_t: 'Arto Superiore',
+      r_upper_d: 'Cingolo scapolare, omero, avambraccio, mano, plesso brachiale e origini/inserzioni.',
+      r_lower_t: 'Arto Inferiore',
+      r_lower_d: 'Femore, tibia, piede, nervo sciatico, vasi femorali e reperi ossei millimetrici.',
+      cap_kicker: 'MOTORE CLINICO & DIDATTICO',
+      cap_title: 'Ogni strumento dell’atlante, potenziato',
+      c1_t: 'Osteologia Scolpita & 1.200+ Reperi BVH',
+      c1_d: 'Shading osseo PBR con profondità di solchi, condili e creste. Ogni repere osseo aggancia la superficie reale tramite BVH con pin 3D e focus automatico.',
+      c2_t: 'Dissezione a 6 Strati & Piani di Sezione',
+      c2_d: 'Rimuovi strati progressivamente, usa il Bisturi per nascondere al tocco, attiva i Raggi X o seziona il corpo sui piani Assiale, Coronale, Sagittale e Cardiaco.',
+      c3_t: 'Origini & Inserzioni 3D sullo Scheletro',
+      c3_d: 'Seleziona un muscolo per proiettare e isolare le esatte aree di origine e inserzione direttamente sulle ossa, con nomenclatura TA2 bilingue.',
+      c4_t: 'Wikipedia Live & Dossier Clinico Bilingue',
+      c4_d: 'Ogni struttura, sutura, nervo o dente si collega dinamicamente a Wikipedia IT o EN in base alla lingua scelta, affiancato a note cliniche e rapporti.',
+      c5_t: 'Sovrapposizione Neurovascolare negli Studi',
+      c5_d: 'In Cranio, Odontoiatria e Articolazioni puoi sovrapporre Muscoli, Arterie, Vene e Nervi, cliccarli per leggerne il nome e nasconderli uno per uno.',
+      c6_t: 'Web App Installabile & Modalità Offline',
+      c6_d: 'Funziona su Mac, Windows, iPad, iPhone e Android. Installala come App nativa PWA e scarica i modelli 3D per studiare anche senza connessione.',
+      pwa_kicker: 'PWA · SENZA APP STORE',
+      pwa_title: 'Installa KORP3D sul tuo dispositivo',
+      pwa_desc: 'Salva l’atlante sulla schermata Home di iPad, smartphone o computer per aprirlo a tutto schermo e usarlo offline in aula o in treno.',
+      pwa_ios_steps: '<li>Apri <strong>KORP3D</strong> in Safari sul tuo iPad o iPhone.</li><li>Tocca l’icona <strong>Condividi</strong> (quadrato con freccia verso l’alto).</li><li>Scegli <strong>Aggiungi alla schermata Home</strong> e conferma.</li>',
+      pwa_android_steps: '<li>Apri <strong>KORP3D</strong> in Google Chrome sul tuo dispositivo Android.</li><li>Tocca il menu <strong>⋮</strong> in alto a destra e seleziona <strong>Installa app</strong>.</li><li>L’icona KORP3D comparirà tra le tue app con supporto offline.</li>',
+      pwa_desktop_steps: '<li>Apri <strong>KORP3D</strong> su Chrome, Edge o Safari (macOS Sonoma+).</li><li>Clicca l’icona <strong>Installa App</strong> nella barra degli indirizzi (o <em>File → Aggiungi al Dock</em>).</li><li>Usa il menu laterale nell’atlante per scaricare tutti i modelli offline.</li>',
+      pwa_btn_install: 'Installa ora sul dispositivo',
+      pwa_btn_open: 'Apri Web App 3D →',
+      kofi_kicker: 'PROGETTO INDIPENDENTE · 0€',
+      kofi_title: 'Ti aiuta a studiare? Offri un caffè.',
+      kofi_desc: 'Gli atlanti 3D commerciali costano oltre 40€/anno. KORP3D è gratuito e senza pubblicità per tutti gli studenti. Un piccolo contributo su Ko-fi sostiene nuovi moduli e miglioramenti.',
+      kofi_qr_title: 'Scansiona o dona online',
+      kofi_qr_desc: 'Apple Pay, Google Pay, Carta o PayPal in 10 secondi.',
+      kofi_cta: 'Sostieni su ko-fi.com/calliandrea ↗',
+      footer_tagline: 'Atlante anatomico 3D gratuito e open-knowledge basato su terminologia TA2, progettato per lo studio universitario dell’anatomia umana.',
+      footer_explore: 'Esplora',
+      footer_credits: 'Fonti & Licenze',
+      footer_legal: 'Modelli 3D derivati da <strong>Z-Anatomy</strong> (CC BY-SA 4.0), <strong>BodyParts3D / DBCLS</strong> (CC BY-SA 2.1 JP) e <strong>University of Dundee CAHID</strong> (CC BY 4.0). Definizioni live da <strong>Wikipedia</strong> (CC BY-SA 4.0) e nomenclatura <strong>TA2</strong>.'
+    },
+    en: {
+      page_title: 'KORP3D — Free Interactive 3D Human Anatomy Atlas | Skull, Dental & Joints',
+      nav_modules: '3D Modules',
+      nav_regions: 'Regions',
+      nav_features: 'Capabilities',
+      nav_install: 'App & Offline',
+      nav_kofi: 'Ko-fi',
+      nav_launch: 'Launch Atlas',
+      hero_eyebrow: 'TA2 OPEN ANATOMY ENGINE · 100% FREE',
+      hero_headline: 'Human Anatomy.<br><span>Reimagined in 3D.</span>',
+      hero_lead: 'A high-fidelity interactive 3D human anatomy atlas right in your browser — zero subscriptions, zero ads. Engineered for Medical, Dental, Physiotherapy, and Health Sciences students worldwide.',
+      search_placeholder: 'Search bone, muscle, nerve, suture, or FDI tooth (e.g. Humerus, Pterion, Vagus)...',
+      cta_launch: 'Launch 3D Atlas',
+      cta_skull: 'Skull Studio',
+      metric_v1: '1,500+',
+      metric_v2: '1,200+',
+      metric_structures: 'TA2 Structures',
+      metric_landmarks: 'BVH Landmarks',
+      metric_systems: '3D Systems',
+      metric_free: 'Free Forever',
+      bp_open: 'Open in 3D',
+      bp_tab_0: 'Full Body',
+      bp_tab_1: 'Muscles & Nerves',
+      bp_tab_2: 'Cranial Osteology',
+      bp_tab_3: 'Key Joints',
+      bp_tag_0: 'FULL BODY · 8 SYSTEMS',
+      bp_title_0: 'Complete Systematic Anatomy',
+      bp_sub_0: '6-layer dissection · Sculpted PBR osteology · Section planes',
+      bp_tag_1: 'MYO-NEUROLOGY · LAYERS',
+      bp_title_1: 'Muscles, Nerves & 3D Attachments',
+      bp_sub_1: 'Striated muscle shading · Origins & insertions mapped on bone',
+      bp_tag_2: 'SKULL · 22 BONES · 18 SUTURES',
+      bp_title_2: 'Cranial Osteology & Skull Base',
+      bp_sub_2: '3D Explode · Open Calvaria · Skull Base Foramina & CN I–XII',
+      bp_tag_3: 'ARTHROLOGY · BIOMECHANICS',
+      bp_title_3: 'Isolated Key Joints',
+      bp_sub_3: 'Knee, Shoulder, Hip & Elbow with open capsule and neurovascular layers',
+      mod_kicker: 'SPECIALIST 3D MODULES',
+      mod_title: 'Interactive study plates ready for dissection',
+      flt_all: 'All (8)',
+      flt_neuro: 'Skull & Neuro',
+      flt_dental: 'Dentistry',
+      flt_joints: 'Joints',
+      open_module: 'Open 3D module →',
+      m_skull_t: 'Skull Studio & Sutures',
+      m_skull_d: 'All 22 cranial bones, 18 interactive 3D sutures, exploded view, open calvaria, sagittal cut, plus Muscles · Arteries · Veins · Nerves overlays.',
+      m_dental_t: 'Dentistry, FDI Arches & TMJ',
+      m_dental_d: 'Interactive FDI 11–47 odontogram with roots & innervation, dynamic jaw opening, TMJ disc/ligaments, Trigeminal V2/V3, and clickable masticatory muscles.',
+      m_foramina_t: 'Skull Base Foramina & CN I–XII',
+      m_foramina_d: 'Anterior, middle, and posterior cranial fossae with 10 key foramina and all 12 cranial nerve pairs mapped in 3D.',
+      m_knee_t: 'Knee Joint (ACL · PCL · Menisci)',
+      m_knee_d: 'Anterior and posterior cruciate ligaments, medial & lateral menisci, collaterals, open capsule, and popliteal neurovascular relations.',
+      m_shoulder_t: 'Shoulder & Rotator Cuff',
+      m_shoulder_d: 'Glenoid labrum, glenohumeral and coracohumeral ligaments, rotator cuff muscles, and brachial plexus overlays.',
+      m_hip_t: 'Hip (Coxofemoral Joint)',
+      m_hip_d: 'Acetabular labrum and spiral iliofemoral, pubofemoral, and ischiofemoral ligaments with openable capsule.',
+      m_elbow_t: 'Elbow & Annular Ligament',
+      m_elbow_d: 'Humeroulnar, humeroradial, and radioulnar complex with medial/lateral collaterals and brachial vessels & nerves.',
+      m_body_t: 'Full Body & 6-Layer Dissection',
+      m_body_d: 'Skeleton, Muscles, Vessels, Nerves, Organs, Joints, Lymphatic & Fasciae with scalpel, X-Ray, clipping planes, and 3D attachments.',
+      reg_kicker: 'ISOLATED TOPOGRAPHICAL ANATOMY',
+      reg_title: 'Isolate any body region in a single click',
+      reg_note: 'Each region truly isolates its structures from the rest of the body while keeping every 3D layer interactive.',
+      r_head_t: 'Head & Neck',
+      r_head_d: 'Skull, cervical spine, carotids, jugulars, cervical plexus, and facial muscles.',
+      r_thorax_t: 'Thorax & Mediastinum',
+      r_thorax_d: 'Rib cage, heart with openable cavities, lungs, aorta, and great vessels.',
+      r_abdomen_t: 'Abdomen & Pelvis',
+      r_abdomen_d: 'Digestive viscera, kidneys, pelvis, lumbosacral spine, portal vein, and plexuses.',
+      r_upper_t: 'Upper Limb',
+      r_upper_d: 'Shoulder girdle, humerus, forearm, hand, brachial plexus, and muscle attachments.',
+      r_lower_t: 'Lower Limb',
+      r_lower_d: 'Femur, tibia, foot, sciatic nerve, femoral vessels, and millimetric bony landmarks.',
+      cap_kicker: 'CLINICAL & EDUCATIONAL ENGINE',
+      cap_title: 'Every atlas tool, refined for precision',
+      c1_t: 'Sculpted Osteology & 1,200+ BVH Landmarks',
+      c1_d: 'PBR bone shading with crisp sulci, condyles, and crests. Every landmark locks onto the real 3D mesh via BVH with interactive 3D pins and smart framing.',
+      c2_t: '6-Layer Dissection & Clipping Planes',
+      c2_d: 'Peel layers progressively, hide structures with the Scalpel, toggle X-Ray ghosting, or slice on Axial, Coronal, Sagittal, and Cardiac planes.',
+      c3_t: '3D Muscle Origins & Insertions',
+      c3_d: 'Select any muscle to isolate its exact bony origin and insertion footprints directly on the skeleton, paired with bilingual TA2 terminology.',
+      c4_t: 'Live Wikipedia & Bilingual Clinical Dossier',
+      c4_d: 'Every structure, suture, nerve, or tooth links dynamically to English or Italian Wikipedia based on your active language, alongside clinical notes.',
+      c5_t: 'Neurovascular Overlays in Specialist Studios',
+      c5_d: 'Overlay Muscles, Arteries, Veins, and Nerves inside Skull, Dental, and Key Joints — click any structure to inspect its name or hide it individually.',
+      c6_t: 'Installable PWA & Full Offline Mode',
+      c6_d: 'Runs smoothly on Mac, Windows, iPad, iPhone, and Android. Install as a native PWA and cache all 3D models for offline study anywhere.',
+      pwa_kicker: 'PWA · NO APP STORE NEEDED',
+      pwa_title: 'Install KORP3D on your device',
+      pwa_desc: 'Add the atlas to your iPad, phone, or desktop Home Screen for a full-screen native experience and offline study in lectures or on the go.',
+      pwa_ios_steps: '<li>Open <strong>KORP3D</strong> in Safari on your iPad or iPhone.</li><li>Tap the <strong>Share</strong> icon (square with upward arrow).</li><li>Select <strong>Add to Home Screen</strong> and confirm.</li>',
+      pwa_android_steps: '<li>Open <strong>KORP3D</strong> in Google Chrome on your Android device.</li><li>Tap the <strong>⋮</strong> menu in the top-right and choose <strong>Install app</strong>.</li><li>KORP3D will appear in your app drawer with offline support.</li>',
+      pwa_desktop_steps: '<li>Open <strong>KORP3D</strong> in Chrome, Edge, or Safari (macOS Sonoma+).</li><li>Click the <strong>Install App</strong> icon in the address bar (or <em>File → Add to Dock</em>).</li><li>Use the atlas side menu to cache all 3D models offline.</li>',
+      pwa_btn_install: 'Install now on this device',
+      pwa_btn_open: 'Open 3D Web App →',
+      kofi_kicker: 'INDEPENDENT PROJECT · €0',
+      kofi_title: 'Helping you ace anatomy? Buy me a coffee.',
+      kofi_desc: 'Commercial 3D anatomy apps cost €40+/year. KORP3D stays 100% free and ad-free for students worldwide. A quick coffee on Ko-fi funds new modules and updates.',
+      kofi_qr_title: 'Scan or support online',
+      kofi_qr_desc: 'Apple Pay, Google Pay, Card, or PayPal in 10 seconds.',
+      kofi_cta: 'Support on ko-fi.com/calliandrea ↗',
+      footer_tagline: 'Free open-knowledge 3D human anatomy atlas grounded in TA2 nomenclature, engineered for university-level medical & health sciences study.',
+      footer_explore: 'Explore',
+      footer_credits: 'Sources & Licenses',
+      footer_legal: '3D models derived from <strong>Z-Anatomy</strong> (CC BY-SA 4.0), <strong>BodyParts3D / DBCLS</strong> (CC BY-SA 2.1 JP), and <strong>University of Dundee CAHID</strong> (CC BY 4.0). Live articles from <strong>Wikipedia</strong> (CC BY-SA 4.0) &amp; <strong>TA2</strong>.'
     }
-    restartProgressBar();
+  };
+
+  const PLATES = [
+    { code: 'PLATE 01 / 04', href: 'app/' },
+    { code: 'PLATE 02 / 04', href: 'app/?region=head_neck' },
+    { code: 'PLATE 03 / 04', href: 'app/?mode=skull' },
+    { code: 'PLATE 04 / 04', href: 'app/?mode=joints&joint=knee' }
+  ];
+
+  let currentLang = detectLang();
+  let activePlate = 0;
+
+  function detectLang() {
+    try {
+      const q = new URLSearchParams(window.location.search).get('lang');
+      if (q === 'en' || q === 'it') {
+        localStorage.setItem(LANG_KEY, q);
+        return q;
+      }
+      const saved = localStorage.getItem(LANG_KEY);
+      if (saved === 'en' || saved === 'it') return saved;
+    } catch (_) {}
+    return (navigator.language || 'it').toLowerCase().startsWith('it') ? 'it' : 'en';
   }
 
-  function scheduleNextSlide() {
-    clearTimeout(slideTimer);
-    if (reducedMotion || isHoveringHero) return;
-    slideTimer = setTimeout(() => {
-      setHeroSlide(currentSlideIdx + 1);
-      scheduleNextSlide();
-    }, SLIDE_DURATION);
+  function withLang(url) {
+    if (!url) return url;
+    const sep = url.includes('?') ? '&' : '?';
+    return `${url}${sep}lang=${currentLang}`;
   }
 
-  slideBtns.forEach(btn => {
+  function updateBlueprintText() {
+    const t = DICT[currentLang] || DICT.it;
+    const p = PLATES[activePlate] || PLATES[0];
+    const codeEl = document.getElementById('bp-code');
+    const tagEl = document.getElementById('bp-tag');
+    const titleEl = document.getElementById('bp-title');
+    const subEl = document.getElementById('bp-sub');
+    const linkEl = document.getElementById('bp-launch-link');
+
+    if (codeEl) codeEl.textContent = p.code;
+    if (tagEl) tagEl.textContent = t[`bp_tag_${activePlate}`] || '';
+    if (titleEl) titleEl.textContent = t[`bp_title_${activePlate}`] || '';
+    if (subEl) subEl.textContent = t[`bp_sub_${activePlate}`] || '';
+    if (linkEl) {
+      linkEl.setAttribute('data-app-link', p.href);
+      linkEl.setAttribute('href', withLang(p.href));
+    }
+  }
+
+  function setPlate(idx) {
+    activePlate = idx;
+    document.querySelectorAll('.bp-plate').forEach(img => {
+      img.classList.toggle('active', Number(img.getAttribute('data-plate')) === idx);
+    });
+    document.querySelectorAll('.bp-tab').forEach(btn => {
+      const isAct = Number(btn.getAttribute('data-plate-btn')) === idx;
+      btn.classList.toggle('active', isAct);
+      btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+    });
+    updateBlueprintText();
+  }
+
+  function applyLang(lang) {
+    currentLang = lang === 'en' ? 'en' : 'it';
+    try {
+      localStorage.setItem(LANG_KEY, currentLang);
+      localStorage.setItem('vesalio_language', currentLang);
+    } catch (_) {}
+
+    const t = DICT[currentLang];
+    document.documentElement.lang = currentLang;
+    document.title = t.page_title;
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.getAttribute('data-i18n');
+      if (t[k] !== undefined) el.textContent = t[k];
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(el => {
+      const k = el.getAttribute('data-i18n-html');
+      if (t[k] !== undefined) el.innerHTML = t[k];
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const k = el.getAttribute('data-i18n-placeholder');
+      if (t[k] !== undefined) el.setAttribute('placeholder', t[k]);
+    });
+    document.querySelectorAll('[data-app-link]').forEach(a => {
+      a.setAttribute('href', withLang(a.getAttribute('data-app-link')));
+    });
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      const isAct = btn.getAttribute('data-lang') === currentLang;
+      btn.classList.toggle('active', isAct);
+      btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+    });
+    updateBlueprintText();
+  }
+
+  // Language switcher
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => applyLang(btn.getAttribute('data-lang')));
+  });
+
+  // Blueprint stage tabs (clean manual switching — no annoying jump loops!)
+  document.querySelectorAll('.bp-tab').forEach(btn => {
     btn.addEventListener('click', () => {
-      const idx = parseInt(btn.getAttribute('data-slide-btn'), 10) || 0;
-      setHeroSlide(idx);
-      scheduleNextSlide();
+      setPlate(Number(btn.getAttribute('data-plate-btn')) || 0);
     });
   });
 
-  if (showcase && tiltLayer && !reducedMotion) {
-    showcase.addEventListener('pointerenter', () => {
-      isHoveringHero = true;
-      clearTimeout(slideTimer);
-    });
-    showcase.addEventListener('pointermove', (e) => {
-      const rect = showcase.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / rect.width) - 0.5;
-      const ny = ((e.clientY - rect.top) / rect.height) - 0.5;
-      tiltLayer.style.transform = `rotateX(${(-ny * 5.5).toFixed(2)}deg) rotateY(${(nx * 6.5).toFixed(2)}deg) scale(1.02)`;
-      showcase.style.setProperty('--mx', `${((nx + 0.5) * 100).toFixed(1)}%`);
-      showcase.style.setProperty('--my', `${((ny + 0.5) * 100).toFixed(1)}%`);
-    });
-    showcase.addEventListener('pointerleave', () => {
-      isHoveringHero = false;
-      tiltLayer.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
-      restartProgressBar();
-      scheduleNextSlide();
-    });
-  }
-
-  setHeroSlide(0);
-  scheduleNextSlide();
-
-  // 4. Plate Filter Pills
-  const filterBtns = document.querySelectorAll('.plates-filter-bar .filter-pill');
-  const plateCards = document.querySelectorAll('#plates-grid .plate-card');
-  filterBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const cat = btn.getAttribute('data-filter');
-      filterBtns.forEach(b => b.classList.toggle('active', b === btn));
-      plateCards.forEach(card => {
-        const cardCat = card.getAttribute('data-cat');
-        card.classList.toggle('hidden-card', !(cat === 'all' || cardCat === cat));
+  // Module category filter pills
+  document.querySelectorAll('.filter-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      const f = pill.getAttribute('data-filter');
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.toggle('active', p === pill));
+      document.querySelectorAll('.module-card').forEach(card => {
+        const match = f === 'all' || card.getAttribute('data-cat') === f;
+        card.classList.toggle('hidden-by-filter', !match);
       });
     });
   });
 
-  // 5. PWA Device Tabs
-  const deviceTabs = document.querySelectorAll('.pwa-device-tabs .device-tab');
-  const devicePanels = document.querySelectorAll('.pwa-guide-card .device-panel');
-  deviceTabs.forEach(tab => {
+  // Device install tabs
+  document.querySelectorAll('.dev-tab').forEach(tab => {
     tab.addEventListener('click', () => {
-      const dev = tab.getAttribute('data-device');
-      deviceTabs.forEach(t => t.classList.toggle('active', t === tab));
-      devicePanels.forEach(p => p.classList.toggle('active', p.getAttribute('data-panel') === dev));
+      const dev = tab.getAttribute('data-dev');
+      document.querySelectorAll('.dev-tab').forEach(t => t.classList.toggle('active', t === tab));
+      document.querySelectorAll('.dev-guide').forEach(g => {
+        g.classList.toggle('active', g.getAttribute('data-dev-panel') === dev);
+      });
     });
   });
 
-  // 6. Native PWA Install Prompt
-  let deferredInstall = null;
-  const installBtn = document.getElementById('btn-landing-pwa-install');
-  const statusEl = document.getElementById('landing-pwa-status');
-
+  // PWA install prompt
+  let deferredPrompt = null;
+  const pwaBtn = document.getElementById('btn-install-pwa');
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
-    deferredInstall = e;
-    if (statusEl) {
-      statusEl.textContent = currentLang === 'en'
-        ? 'Ready for direct installation on this device.'
-        : 'Pronta per l’installazione diretta su questo dispositivo.';
-    }
+    deferredPrompt = e;
+    if (pwaBtn) pwaBtn.hidden = false;
+  });
+  pwaBtn?.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    pwaBtn.hidden = true;
   });
 
-  installBtn?.addEventListener('click', async () => {
-    if (deferredInstall) {
-      deferredInstall.prompt();
-      const choice = await deferredInstall.userChoice;
-      deferredInstall = null;
-      if (choice?.outcome === 'accepted' && statusEl) {
-        statusEl.textContent = currentLang === 'en'
-          ? 'KORP3D successfully installed on your Home Screen!'
-          : 'KORP3D installata con successo sulla schermata Home!';
-      }
-      return;
-    }
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    if (isIOS && statusEl) {
-      statusEl.textContent = currentLang === 'en'
-        ? 'On iPhone/iPad (Safari): tap Share ⎋ below → "Add to Home Screen".'
-        : 'Su iPhone/iPad (Safari): tocca Condividi ⎋ in basso → "Aggiungi alla schermata Home".';
-    } else if (statusEl) {
-      statusEl.textContent = currentLang === 'en'
-        ? 'Click the Install icon in your browser address bar or follow the 3 steps on the right.'
-        : 'Clicca l’icona Installa nella barra indirizzi del browser oppure segui i 3 passi qui a destra.';
-    }
-  });
-
-  // 7. Global Live Search (IT + EN + Latin)
+  // Unified Instant Search (Structures + Special Shortcuts)
   const searchInput = document.getElementById('landing-search-input');
-  const searchClear = document.getElementById('landing-search-clear');
-  const searchGo = document.getElementById('landing-search-go');
-  const dropdown = document.getElementById('landing-search-dropdown');
+  const resultsBox = document.getElementById('landing-search-results');
+
+  const SHORTCUTS = [
+    { it: 'Studio del Cranio (22 Ossa & 18 Suture)', en: 'Skull Studio (22 Bones & 18 Sutures)', la: 'Cranium · Suturae', href: 'app/?mode=skull', badge: 'SKULL' },
+    { it: 'Fori della Base & Nervi Cranici I–XII', en: 'Skull Base Foramina & Cranial Nerves I–XII', la: 'Nervi craniales I–XII', href: 'app/?mode=skull&tab=foramina', badge: 'NEURO' },
+    { it: 'Pterion, Bregma, Lambda, Asterion', en: 'Pterion, Bregma, Lambda, Asterion', la: 'Craniometric Points', href: 'app/?mode=skull&tab=points', badge: 'SKULL' },
+    { it: 'Odontoiatria · Arcate FDI 11–47 & ATM', en: 'Dentistry · FDI Arches 11–47 & TMJ', la: 'Dentes · Articulatio temporomandibularis', href: 'app/?mode=dental', badge: 'DENTAL' },
+    { it: 'Ginocchio · LCA, LCP & Menischi', en: 'Knee Joint · ACL, PCL & Menisci', la: 'Articulatio genus', href: 'app/?mode=joints&joint=knee', badge: 'JOINT' },
+    { it: 'Spalla · Cuffia dei Rotatori & Labbro', en: 'Shoulder · Rotator Cuff & Labrum', la: 'Articulatio humeri', href: 'app/?mode=joints&joint=shoulder', badge: 'JOINT' },
+    { it: 'Anca · Legamenti Ileofemorale & Labbro', en: 'Hip Joint · Iliofemoral Ligament & Labrum', la: 'Articulatio coxae', href: 'app/?mode=joints&joint=hip', badge: 'JOINT' },
+    { it: 'Gomito · Legamento Anulare & Collaterali', en: 'Elbow Joint · Annular & Collateral Ligaments', la: 'Articulatio cubiti', href: 'app/?mode=joints&joint=elbow', badge: 'JOINT' }
+  ];
 
   let searchIndex = null;
-  window.__landingResetSearchIndex = () => {
-    searchIndex = null;
-    if (searchInput && searchInput.value.trim().length >= 2) renderResults(searchInput.value);
-  };
-
-  function getCuratedShortcuts() {
-    const isEn = currentLang === 'en';
-    return [
-      {
-        label: isEn ? 'Skull Studio & Cranial Sutures (22 bones, 18 sutures)' : 'Studio del Cranio & Suture (22 ossa, 18 suture)',
-        sub: isEn ? 'Neurocranium · Viscerocranium · 3D Exploded View' : 'Neurocranio · Splancnocranio · Esploso 3D',
-        badge: isEn ? 'Skull Studio' : 'Modulo Cranio',
-        url: './app/?mode=skull',
-        keys: 'cranio skull suture coronal sagittal lambdoid pterion bregma lambda coronale sagittale lambdoidea'
-      },
-      {
-        label: isEn ? 'Skull Base Foramina & Cranial Nerves I–XII' : 'Fori della Base & Nervi Cranici I–XII',
-        sub: isEn ? 'Foramen magnum, ovale, rotundum, jugular, trigeminal, vagus' : 'Forame magno, ovale, rotondo, giugulare, trigemino, vago',
-        badge: isEn ? 'Neuroanatomy' : 'Neuroanatomia',
-        url: './app/?mode=skull&tab=foramina',
-        keys: 'fori foramen foramina base cranica cranial nerves nervi cranici cn trigeminal facial vagus optic trigemino facciale vago ottico'
-      },
-      {
-        label: isEn ? 'Dentistry — FDI Arches (11–47) & TMJ' : 'Odontoiatria — Arcate FDI (11–47) & ATM',
-        sub: isEn ? '28 3D teeth, jaw opening slider, Trigeminal V2/V3' : '28 denti 3D, apertura mandibolare, Trigemino V2/V3',
-        badge: isEn ? 'Dental & TMJ' : 'Odonto & ATM',
-        url: './app/?mode=dental',
-        keys: 'denti teeth dental dentistry odontoiatria fdi molar incisor canine tmj atm temporomandibular mandible mandibola'
-      },
-      {
-        label: isEn ? 'Shoulder Joint (Glenohumeral)' : 'Articolazione della Spalla',
-        sub: isEn ? 'Glenoid labrum, rotator cuff, axillary vessels' : 'Cercine glenoideo, cuffia dei rotatori, vasi ascellari',
-        badge: isEn ? 'Key Joints' : 'Articolazioni',
-        url: './app/?mode=joints&joint=shoulder',
-        keys: 'spalla shoulder humerus scapula rotator cuff omero scapola cuffia cercine'
-      },
-      {
-        label: isEn ? 'Knee Joint (ACL, PCL, Menisci)' : 'Articolazione del Ginocchio',
-        sub: isEn ? 'Cruciate ligaments, menisci, collaterals, popliteal bundle' : 'LCA, LCP, menischi, collaterali, fascio popliteo',
-        badge: isEn ? 'Key Joints' : 'Articolazioni',
-        url: './app/?mode=joints&joint=knee',
-        keys: 'ginocchio knee cruciate acl pcl meniscus patella tibia femur crociato lca lcp menisco rotula'
-      },
-      {
-        label: isEn ? 'Hip Joint (Coxofemoral)' : 'Articolazione dell’Anca',
-        sub: isEn ? 'Acetabulum, iliofemoral ligament, femoral vessels' : 'Acetabolo, legamento di Bertin, vasi femorali',
-        badge: isEn ? 'Key Joints' : 'Articolazioni',
-        url: './app/?mode=joints&joint=hip',
-        keys: 'anca hip femur acetabulum iliofemoral bertin pelvis bacino'
-      },
-      {
-        label: isEn ? 'Elbow Joint' : 'Articolazione del Gomito',
-        sub: isEn ? 'Annular & collateral ligaments, brachial vessels' : 'Legamento anulare, collaterali, vasi brachiali',
-        badge: isEn ? 'Key Joints' : 'Articolazioni',
-        url: './app/?mode=joints&joint=elbow',
-        keys: 'gomito elbow humerus radius ulna annular omero radio ulna anulare'
-      }
-    ];
-  }
-
   function buildSearchIndex() {
     if (searchIndex) return searchIndex;
-    searchIndex = [];
+    const list = [];
+    const data = window.STRUCTURES_DATA || {};
     const seen = new Set();
-    const isEn = currentLang === 'en';
-    const sysLabels = isEn
-      ? { skeletal: 'Skeleton', muscular: 'Muscles', cardiovascular: 'Vessels', nervous: 'Nerves', visceral: 'Organs', joints: 'Joints', lymphatic: 'Lymphatic' }
-      : { skeletal: 'Scheletro', muscular: 'Muscoli', cardiovascular: 'Vasi', nervous: 'Nervi', visceral: 'Organi', joints: 'Articolazioni', lymphatic: 'Linfatico' };
+    for (const key in data) {
+      const item = data[key];
+      if (!item || (!item.name_it && !item.name_en)) continue;
+      const baseKey = key.replace(/\.[lr]$/i, '').toLowerCase();
+      if (seen.has(baseKey)) continue;
+      seen.add(baseKey);
+      list.push({
+        key,
+        it: (item.name_it || key).replace(/\s*\((sinistro|destro|sx|dx)\)/gi, '').trim(),
+        en: (item.name_en || key).replace(/\.[lr]$/i, '').replace(/_/g, ' ').trim(),
+        la: item.name_la || '',
+        sys: (item.system || '3D').toUpperCase().slice(0, 6)
+      });
+    }
+    searchIndex = list;
+    return list;
+  }
 
-    const db = window.STRUCTURES_DATA || null;
-    if (db && typeof db === 'object') {
-      for (const key in db) {
-        const item = db[key];
-        if (!item) continue;
-        const cleanIt = (item.name_it || item.name_en || key).replace(/^\((.+)\)$/, '$1');
-        const cleanEn = (item.name_en || item.base || key.replace(/\.[a-z]$/i, '')).replace(/^\((.+)\)$/, '$1');
-        const cleanLa = (item.name_la || '').replace(/^\((.+)\)$/, '$1');
-        const primary = isEn ? cleanEn : cleanIt;
-        const dedup = primary.toLowerCase();
-        if (seen.has(dedup)) continue;
-        seen.add(dedup);
-        searchIndex.push({
-          label: primary,
-          sub: cleanLa || (isEn ? cleanIt : cleanEn),
-          badge: item.isLandmark ? (isEn ? '3D Landmark' : 'Repere 3D') : (sysLabels[item.system] || (isEn ? '3D Structure' : 'Struttura 3D')),
-          url: `./app/?search=${encodeURIComponent(key)}`,
-          hay: `${cleanIt} ${cleanEn} ${cleanLa} ${key}`.toLowerCase()
+  function renderSearch(query) {
+    if (!resultsBox) return;
+    const q = (query || '').trim().toLowerCase();
+    if (q.length < 2) {
+      resultsBox.hidden = true;
+      resultsBox.innerHTML = '';
+      return;
+    }
+
+    const matches = [];
+    SHORTCUTS.forEach(s => {
+      if (`${s.it} ${s.en} ${s.la}`.toLowerCase().includes(q)) {
+        matches.push({
+          title: currentLang === 'en' ? s.en : s.it,
+          sub: s.la,
+          href: withLang(s.href),
+          badge: s.badge
+        });
+      }
+    });
+
+    const idx = buildSearchIndex();
+    for (let i = 0; i < idx.length && matches.length < 10; i++) {
+      const item = idx[i];
+      if (`${item.it} ${item.en} ${item.la}`.toLowerCase().includes(q)) {
+        matches.push({
+          title: currentLang === 'en' ? item.en : item.it,
+          sub: item.la || (currentLang === 'en' ? item.it : item.en),
+          href: withLang(`app/?search=${encodeURIComponent(item.key)}`),
+          badge: item.sys
         });
       }
     }
 
-    if (window.LANDMARKS_EXACT) {
-      for (const boneKey in window.LANDMARKS_EXACT) {
-        const list = window.LANDMARKS_EXACT[boneKey];
-        if (!Array.isArray(list)) continue;
-        for (const lm of list) {
-          const cleanIt = (lm.name_it || lm.clean_name || lm.name || '').replace(/^\((.+)\)$/, '$1');
-          const cleanEn = (lm.clean_name || lm.name_en || lm.name || '').replace(/^\((.+)\)$/, '$1');
-          const cleanLa = (lm.name_la || '').replace(/^\((.+)\)$/, '$1');
-          const primary = isEn ? cleanEn : cleanIt;
-          const dedup = primary.toLowerCase();
-          if (!primary || seen.has(dedup)) continue;
-          seen.add(dedup);
-          searchIndex.push({
-            label: primary,
-            sub: cleanLa,
-            badge: isEn ? 'Bony Landmark' : 'Repere Osseo',
-            url: `./app/?search=${encodeURIComponent(lm.id)}`,
-            hay: `${cleanIt} ${cleanEn} ${cleanLa} ${boneKey}`.toLowerCase()
-          });
-        }
-      }
-    }
-    return searchIndex;
-  }
-
-  function renderResults(raw) {
-    if (!dropdown) return;
-    const q = (raw || '').trim().toLowerCase();
-    if (searchClear) searchClear.style.display = q ? 'inline-block' : 'none';
-    if (q.length < 2) {
-      dropdown.classList.remove('open');
-      dropdown.innerHTML = '';
+    if (matches.length === 0) {
+      resultsBox.innerHTML = `<div class="search-result-row"><div class="sr-main"><strong>${currentLang === 'en' ? 'No structure found' : 'Nessuna struttura trovata'}</strong><span>${currentLang === 'en' ? 'Try Humerus, Sphenoid, Vagus, or Knee' : 'Prova Omero, Sfenoide, Vago o Ginocchio'}</span></div></div>`;
+      resultsBox.hidden = false;
       return;
     }
 
-    const qAlt = (q === 'foro' || q.startsWith('foro ')) ? q.replace(/^foro/, 'foram') : q;
-    const shortcuts = getCuratedShortcuts();
-    const results = shortcuts.filter(s => s.label.toLowerCase().includes(q) || s.keys.includes(q) || s.keys.includes(qAlt));
-
-    const idx = buildSearchIndex();
-    const starts = [];
-    const contains = [];
-    for (let i = 0; i < idx.length; i++) {
-      const it = idx[i];
-      if (it.label.toLowerCase().startsWith(q) || it.label.toLowerCase().startsWith(qAlt)) {
-        starts.push(it);
-      } else if (it.hay.includes(q) || (qAlt !== q && it.hay.includes(qAlt))) {
-        contains.push(it);
-      }
-      if (starts.length + contains.length >= 24) break;
-    }
-
-    const dict = LANDING_I18N[currentLang];
-    const merged = [...results, ...starts, ...contains].slice(0, 10);
-    if (merged.length === 0) {
-      const labelTxt = currentLang === 'en' ? `Search "${raw.trim()}" in 3D Atlas` : `Cerca "${raw.trim()}" nell'Atlante 3D`;
-      dropdown.innerHTML = `
-        <a class="landing-search-item" href="./app/?search=${encodeURIComponent(raw.trim())}">
-          <div>
-            <strong>${labelTxt}</strong>
-            <small>${dict.search_fallback_sub}</small>
-          </div>
-          <span class="landing-search-badge">${dict.search_open_3d}</span>
-        </a>
-      `;
-    } else {
-      dropdown.innerHTML = merged.map(item => `
-        <a class="landing-search-item" href="${item.url}" role="option">
-          <div>
-            <strong>${item.label}</strong>
-            ${item.sub ? `<small>${item.sub}</small>` : ''}
-          </div>
-          <span class="landing-search-badge">${item.badge}</span>
-        </a>
-      `).join('');
-    }
-    dropdown.classList.add('open');
+    resultsBox.innerHTML = matches.map(m => `
+      <a href="${m.href}" class="search-result-row" role="option">
+        <div class="sr-main">
+          <strong>${m.title}</strong>
+          <span>${m.sub}</span>
+        </div>
+        <span class="sr-badge">${m.badge}</span>
+      </a>
+    `).join('');
+    resultsBox.hidden = false;
   }
 
-  searchInput?.addEventListener('input', () => renderResults(searchInput.value));
-  searchInput?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      const firstLink = dropdown?.querySelector('a.landing-search-item');
-      if (firstLink) window.location.href = firstLink.getAttribute('href');
-      else if (searchInput.value.trim()) window.location.href = `./app/?search=${encodeURIComponent(searchInput.value.trim())}`;
-    } else if (e.key === 'Escape') {
-      dropdown?.classList.remove('open');
-    }
+  searchInput?.addEventListener('input', (e) => renderSearch(e.target.value));
+  searchInput?.addEventListener('focus', (e) => {
+    if (e.target.value.trim().length >= 2) renderSearch(e.target.value);
   });
-
-  searchGo?.addEventListener('click', () => {
-    const val = (searchInput?.value || '').trim();
-    const firstLink = dropdown?.querySelector('a.landing-search-item');
-    if (firstLink) window.location.href = firstLink.getAttribute('href');
-    else if (val) window.location.href = `./app/?search=${encodeURIComponent(val)}`;
-    else window.location.href = './app/';
-  });
-
-  searchClear?.addEventListener('click', () => {
-    if (searchInput) {
-      searchInput.value = '';
-      searchInput.focus();
-    }
-    renderResults('');
-  });
-
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('.hero-search-wrap')) {
-      dropdown?.classList.remove('open');
+    if (resultsBox && !resultsBox.contains(e.target) && e.target !== searchInput) {
+      resultsBox.hidden = true;
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      searchInput?.focus();
+    } else if (e.key === 'Escape' && resultsBox) {
+      resultsBox.hidden = true;
+      searchInput?.blur();
     }
   });
 
-  // Applica lingua iniziale rilevata (URL ?lang= > localStorage > navigator.language)
-  applyLandingLanguage(currentLang);
-});
+  // Initialize
+  applyLang(currentLang);
+  setPlate(0);
+})();

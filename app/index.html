@@ -66,9 +66,9 @@
   <!-- Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Spectral:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=2.2">
+  <link rel="stylesheet" href="style.css?v=3.0">
 
   <!-- Preloaded In-Memory Data for Zero-CORS & Fast Offline/Web Loading -->
   <script src="data/structures.js"></script>
@@ -79,14 +79,43 @@
   <!-- 3D Viewport Canvas -->
   <canvas id="canvas3d"></canvas>
 
-  <!-- Loading Overlay -->
+  <!-- Loading Overlay (KORP3D v3.0 Cinematic Studio Boot) -->
   <div id="loading-overlay">
-    <img src="icon.png" class="loading-logo-img" alt="KORP3D Logo">
-    <div class="loading-title">KORP<span>3D</span></div>
-    <div class="loading-subtitle">Atlante di Anatomia Umana 3D · v2.2</div>
-    <div class="loading-status" id="loading-status">Inizializzazione modelli anatomici...</div>
-    <div class="progress-bar-container">
-      <div class="progress-bar-fill" id="progress-bar-fill"></div>
+    <div class="loading-grid-bg" aria-hidden="true"></div>
+    <div class="loading-card">
+      <div class="loading-emblem">
+        <div class="loading-orbit" aria-hidden="true"></div>
+        <img src="icon.png" class="loading-logo-img" alt="KORP3D Logo">
+      </div>
+      <div class="loading-wordmark-row">
+        <div class="loading-title">KORP<span>3D</span></div>
+        <span class="loading-ver-pill">v3.0</span>
+      </div>
+      <div class="loading-subtitle" data-i18n="load_subtitle">Atlante di Anatomia Umana 3D · v3.0</div>
+
+      <div class="loading-steps" aria-hidden="true">
+        <div class="load-step active" id="load-step-1">
+          <span class="load-step-dot"></span>
+          <span data-i18n="load_step1">Database TA2</span>
+        </div>
+        <div class="load-step" id="load-step-2">
+          <span class="load-step-dot"></span>
+          <span data-i18n="load_step2">Mesh 3D &amp; BVH</span>
+        </div>
+        <div class="load-step" id="load-step-3">
+          <span class="load-step-dot"></span>
+          <span data-i18n="load_step3">Studio PBR &amp; Reperi</span>
+        </div>
+      </div>
+
+      <div class="loading-progress-meta">
+        <span class="loading-status" id="loading-status">Inizializzazione modelli anatomici...</span>
+        <span class="loading-pct" id="loading-pct">0%</span>
+      </div>
+      <div class="progress-bar-container">
+        <div class="progress-bar-fill" id="progress-bar-fill"></div>
+      </div>
+      <div class="loading-tip" data-i18n="load_tip">Suggerimento: doppio clic su un organo per isolarlo, oppure apri lo Studio Cranio in alto.</div>
     </div>
   </div>
 
@@ -174,11 +203,11 @@
         <button class="cam-btn skull-cam-btn" data-skull-cam="endocranial" data-i18n="cam_endo">Interno</button>
       </div>
 
-      <button class="icon-btn body-only-ui" id="btn-undo" title="Annulla ultima azione (Ctrl+Z)" aria-label="Indietro">
+      <button class="icon-btn body-only-ui" id="btn-undo" data-i18n-title="tip_undo" title="Annulla ultima azione (Ctrl+Z)" aria-label="Undo">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
       </button>
 
-      <button class="icon-btn body-only-ui" id="btn-reset-scene" title="Ripristina vista iniziale" aria-label="Ripristina">
+      <button class="icon-btn body-only-ui" id="btn-reset-scene" data-i18n-title="tip_reset" title="Ripristina vista iniziale" aria-label="Reset">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
       </button>
     </div>
@@ -297,7 +326,7 @@
       <span class="dock-color-dot" style="background:#FACC15;"></span><span data-i18n="layer_nerves">Nervi</span>
     </button>
 
-    <button class="skull-dock-btn subtle" id="btn-skull-reset" title="Ripristina la vista del cranio">
+    <button class="skull-dock-btn subtle" id="btn-skull-reset" data-i18n-title="tip_skull_reset" title="Ripristina la vista del cranio">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
     </button>
   </nav>
@@ -308,28 +337,28 @@
   <aside id="sidebar-left" class="bento-drawer-left">
     <div class="drawer-header">
       <div class="drawer-header-title">
-        <span class="drawer-title-text">Menu & Navigazione</span>
+        <span class="drawer-title-text" data-i18n="drawer_title">Menu &amp; Navigazione</span>
       </div>
-      <button class="bento-close-btn small" id="btn-close-sidebar" title="Chiudi menu">✕</button>
+      <button class="bento-close-btn small" id="btn-close-sidebar" title="Close">✕</button>
     </div>
 
     <!-- Moduli di Studio Specialistico -->
     <div class="drawer-section">
-      <div class="drawer-section-title">Moduli di Studio</div>
+      <div class="drawer-section-title" data-i18n="drawer_studios">Moduli di Studio</div>
       <div class="drawer-studios-stack">
         <button class="drawer-feature-card" id="btn-drawer-skull-studio">
-          <div class="feature-card-badge">Osteologia &amp; Neurocranio</div>
-          <div class="feature-card-title">Studio del Cranio</div>
-          <div class="feature-card-desc">22 ossa, 18 suture, Fori della Base &amp; Nervi Cranici I–XII, esploso 3D.</div>
+          <div class="feature-card-badge" data-i18n="drawer_skull_badge">Osteologia &amp; Neurocranio</div>
+          <div class="feature-card-title" data-i18n="skull_heading">Studio del Cranio</div>
+          <div class="feature-card-desc" data-i18n="drawer_skull_desc">22 ossa, 18 suture, Fori della Base &amp; Nervi Cranici I–XII, esploso 3D.</div>
         </button>
         <div class="drawer-mini-studios">
           <button class="drawer-studio-tile" id="btn-drawer-dental-studio">
-            <strong>Odontoiatria &amp; ATM</strong>
-            <span>FDI 11–47 &amp; Trigemino</span>
+            <strong data-i18n="drawer_dental_title">Odontoiatria &amp; ATM</strong>
+            <span data-i18n="drawer_dental_sub">FDI 11–47 &amp; Trigemino</span>
           </button>
           <button class="drawer-studio-tile" id="btn-drawer-joints-studio">
-            <strong>Articolazioni</strong>
-            <span>Spalla · Ginocchio · Anca · Gomito</span>
+            <strong data-i18n="drawer_joints_title">Articolazioni</strong>
+            <span data-i18n="drawer_joints_sub">Spalla · Ginocchio · Anca · Gomito</span>
           </button>
         </div>
       </div>
@@ -337,49 +366,49 @@
 
     <!-- App Installabile & Offline (PWA) -->
     <div class="drawer-section">
-      <div class="drawer-section-title">App &amp; Modalità Offline (iPad / Web)</div>
+      <div class="drawer-section-title" data-i18n="drawer_pwa">App &amp; Modalità Offline</div>
       <div class="pwa-drawer-box">
-        <button class="drawer-mini-action pwa-primary-btn" id="btn-pwa-install">Installa come App (iPad / PC)</button>
-        <button class="drawer-mini-action" id="btn-pwa-offline-all">Scarica tutti i modelli Offline</button>
-        <div class="pwa-status-text" id="pwa-status-text">Cache offline attiva automaticamente alla navigazione.</div>
+        <button class="drawer-mini-action pwa-primary-btn" id="btn-pwa-install" data-i18n="drawer_pwa_install">Installa App (iPad / PC / Mobile)</button>
+        <button class="drawer-mini-action" id="btn-pwa-offline-all" data-i18n="drawer_pwa_offline">Scarica tutti i modelli 3D per Offline</button>
+        <div class="pwa-status-text" id="pwa-status-text" data-i18n="drawer_pwa_hint">Cache offline attiva automaticamente durante la navigazione.</div>
       </div>
     </div>
 
     <!-- Regioni Topografiche -->
     <div class="drawer-section">
-      <div class="drawer-section-title">Regioni Topografiche</div>
+      <div class="drawer-section-title" data-i18n="drawer_regions">Distretti Topografici (Isolati 3D)</div>
       <div class="drawer-regions-grid">
-        <button class="drawer-region-card active" data-region="all"><span class="region-label">Corpo Intero</span></button>
-        <button class="drawer-region-card" data-region="Head"><span class="region-label">Testa e Collo</span></button>
-        <button class="drawer-region-card" data-region="Thorax"><span class="region-label">Torace</span></button>
-        <button class="drawer-region-card" data-region="Abdomen"><span class="region-label">Addome e Pelvi</span></button>
-        <button class="drawer-region-card" data-region="Upper Limb"><span class="region-label">Arto Superiore</span></button>
-        <button class="drawer-region-card" data-region="Lower Limb"><span class="region-label">Arto Inferiore</span></button>
+        <button class="drawer-region-card active" data-region="all"><span class="region-label" data-i18n="reg_all">Corpo Intero</span></button>
+        <button class="drawer-region-card" data-region="Head"><span class="region-label" data-i18n="reg_head">Testa e Collo</span></button>
+        <button class="drawer-region-card" data-region="Thorax"><span class="region-label" data-i18n="reg_thorax">Torace</span></button>
+        <button class="drawer-region-card" data-region="Abdomen"><span class="region-label" data-i18n="reg_abdomen">Addome e Pelvi</span></button>
+        <button class="drawer-region-card" data-region="Upper Limb"><span class="region-label" data-i18n="reg_upper">Arto Superiore</span></button>
+        <button class="drawer-region-card" data-region="Lower Limb"><span class="region-label" data-i18n="reg_lower">Arto Inferiore</span></button>
       </div>
     </div>
 
     <!-- Strutture Extra -->
     <div class="drawer-section">
-      <div class="drawer-section-title">Livelli Aggiuntivi</div>
+      <div class="drawer-section-title" data-i18n="drawer_extra_layers">Livelli Aggiuntivi</div>
       <div class="drawer-toggles-grid">
         <button id="btn-drawer-toggle-fascia" class="drawer-toggle-btn">
           <div class="toggle-info">
-            <span class="toggle-name">Fasce Connettivali</span>
-            <span class="toggle-status">Nascoste (OFF)</span>
+            <span class="toggle-name" data-i18n="filter_fascia">Fasce Connettivali</span>
+            <span class="toggle-status">OFF</span>
           </div>
           <span class="switch-pill"></span>
         </button>
         <button id="btn-drawer-toggle-oi" class="drawer-toggle-btn">
           <div class="toggle-info">
-            <span class="toggle-name">Origini & Inserzioni</span>
-            <span class="toggle-status">Nascoste (OFF)</span>
+            <span class="toggle-name" data-i18n="filter_oi">Origini &amp; Inserzioni</span>
+            <span class="toggle-status">OFF</span>
           </div>
           <span class="switch-pill"></span>
         </button>
         <button id="btn-drawer-toggle-lymphatic" class="drawer-toggle-btn">
           <div class="toggle-info">
-            <span class="toggle-name">Sistema Linfatico</span>
-            <span class="toggle-status">Nascosto (OFF)</span>
+            <span class="toggle-name" data-i18n="filter_lymph">Sistema Linfatico</span>
+            <span class="toggle-status">OFF</span>
           </div>
           <span class="switch-pill"></span>
         </button>
@@ -388,36 +417,36 @@
 
     <!-- Indice Strutture Sistema Attivo -->
     <div class="drawer-section">
-      <div class="drawer-section-title">Indice Rapido Strutture</div>
+      <div class="drawer-section-title" data-i18n="drawer_index">Indice Rapido Strutture</div>
       <div id="drawer-system-hierarchy" class="drawer-hierarchy-list">
-        <div class="hierarchy-placeholder">Caricamento indice strutture...</div>
+        <div class="hierarchy-placeholder">Loading...</div>
       </div>
     </div>
 
     <!-- Prestazioni & Comandi -->
     <div class="drawer-section">
-      <div class="drawer-section-title">Comandi & Prestazioni</div>
+      <div class="drawer-section-title" data-i18n="drawer_controls">Comandi &amp; Prestazioni</div>
       <div class="drawer-shortcuts-list">
-        <div class="shortcut-item"><span class="shortcut-key">Click</span><span class="shortcut-desc">Seleziona struttura</span></div>
-        <div class="shortcut-item"><span class="shortcut-key">Doppio Click</span><span class="shortcut-desc">Isola organo / parte</span></div>
-        <div class="shortcut-item"><span class="shortcut-key">Trascina</span><span class="shortcut-desc">Ruota modello 3D</span></div>
-        <div class="shortcut-item"><span class="shortcut-key">2 Dita / Dx</span><span class="shortcut-desc">Sposta inquadratura</span></div>
-        <div class="shortcut-item"><span class="shortcut-key">Esc</span><span class="shortcut-desc">Chiudi / Deseleziona</span></div>
+        <div class="shortcut-item"><span class="shortcut-key" data-i18n="sc_click_k">Click</span><span class="shortcut-desc" data-i18n="sc_click_d">Seleziona struttura</span></div>
+        <div class="shortcut-item"><span class="shortcut-key" data-i18n="sc_dbl_k">Doppio Click</span><span class="shortcut-desc" data-i18n="sc_dbl_d">Isola organo / parte</span></div>
+        <div class="shortcut-item"><span class="shortcut-key" data-i18n="sc_drag_k">Trascina</span><span class="shortcut-desc" data-i18n="sc_drag_d">Ruota modello 3D</span></div>
+        <div class="shortcut-item"><span class="shortcut-key" data-i18n="sc_pan_k">2 Dita / Dx</span><span class="shortcut-desc" data-i18n="sc_pan_d">Sposta inquadratura</span></div>
+        <div class="shortcut-item"><span class="shortcut-key" data-i18n="sc_esc_k">Esc</span><span class="shortcut-desc" data-i18n="sc_esc_d">Chiudi / Deseleziona</span></div>
       </div>
       <div class="drawer-perf-row">
-        <button class="drawer-mini-action" id="btn-toggle-eco">Risparmio Batteria (30 FPS)</button>
-        <button class="drawer-mini-action" id="btn-toggle-fps-hud">Mostra FPS</button>
+        <button class="drawer-mini-action" id="btn-toggle-eco" data-i18n="drawer_eco">Risparmio Batteria (30 FPS)</button>
+        <button class="drawer-mini-action" id="btn-toggle-fps-hud" data-i18n="drawer_fps">Mostra FPS</button>
       </div>
       <button class="drawer-credits-btn kofi-drawer-cta" id="btn-open-kofi-drawer">
-        <span>☕ Sostieni KORP3D su Ko-fi</span>
+        <span data-i18n="drawer_kofi">☕ Sostieni KORP3D su Ko-fi</span>
         <span aria-hidden="true">→</span>
       </button>
       <button class="drawer-credits-btn" id="btn-open-tutorial">
-        <span>Guida Rapida & Tutorial</span>
+        <span data-i18n="drawer_tutorial">Guida Rapida &amp; Tutorial</span>
         <span aria-hidden="true">→</span>
       </button>
       <button class="drawer-credits-btn" id="btn-open-credits">
-        <span>Fonti, Licenze & Attribuzioni (CC BY-SA 4.0)</span>
+        <span data-i18n="drawer_credits">Fonti, Licenze &amp; Attribuzioni (CC BY-SA 4.0)</span>
         <span aria-hidden="true">→</span>
       </button>
     </div>
@@ -449,7 +478,7 @@
     <!-- Filtro Rapido Lista Cranio -->
     <div class="skull-filter-wrap">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input type="text" id="skull-filter-input" class="skull-filter-input" placeholder="Filtra suture, ossa o punti..." autocomplete="off">
+      <input type="text" id="skull-filter-input" class="skull-filter-input" placeholder="Filtra suture, ossa, fori o nervi..." data-i18n-placeholder="skull_filter_ph" autocomplete="off">
     </div>
 
     <!-- Elenco Interattivo -->
@@ -598,35 +627,35 @@
         <span class="card-title" id="organ-box-title">Organo</span>
       </div>
       <div class="organ-isolation-actions">
-        <button id="btn-isolate-whole-organ" class="bento-subaction-btn active">Intero Organo</button>
-        <button id="btn-isolate-subpart" class="bento-subaction-btn">Singola Parte</button>
+        <button id="btn-isolate-whole-organ" class="bento-subaction-btn active" data-i18n="organ_whole">Intero Organo</button>
+        <button id="btn-isolate-subpart" class="bento-subaction-btn" data-i18n="organ_part">Singola Parte</button>
       </div>
     </div>
 
     <!-- Sovrapposizione Sistemi su Struttura Isolata -->
     <div id="isolated-overlays-box" class="bento-card isolated-overlays-box" style="display: none;">
       <div class="bento-card-header">
-        <span class="card-title">Sovrapponi Sistemi (Rapporti)</span>
+        <span class="card-title" data-i18n="overlays_title">Sovrapponi Sistemi (Rapporti)</span>
       </div>
-      <p class="overlays-hint">Attiva un sistema per studiarne il decorso attorno alla struttura isolata:</p>
+      <p class="overlays-hint" data-i18n="overlays_hint">Attiva un sistema per studiarne il decorso attorno alla struttura isolata:</p>
       <div class="overlays-pills-grid">
-        <button class="overlay-sys-pill" data-overlay="cardiovascular"><span class="pill-dot" style="background:#EF4444;"></span><span>Vasi</span></button>
-        <button class="overlay-sys-pill" data-overlay="nervous"><span class="pill-dot" style="background:#3B82F6;"></span><span>Nervi</span></button>
-        <button class="overlay-sys-pill" data-overlay="lymphatic"><span class="pill-dot" style="background:#10B981;"></span><span>Linfatici</span></button>
-        <button class="overlay-sys-pill" data-overlay="skeletal"><span class="pill-dot" style="background:#F59E0B;"></span><span>Scheletro</span></button>
-        <button class="overlay-sys-pill" data-overlay="muscular"><span class="pill-dot" style="background:#F97316;"></span><span>Muscoli</span></button>
+        <button class="overlay-sys-pill" data-overlay="cardiovascular"><span class="pill-dot" style="background:#EF4444;"></span><span data-i18n="sys_cardiovascular">Vasi</span></button>
+        <button class="overlay-sys-pill" data-overlay="nervous"><span class="pill-dot" style="background:#3B82F6;"></span><span data-i18n="sys_nervous">Nervi</span></button>
+        <button class="overlay-sys-pill" data-overlay="lymphatic"><span class="pill-dot" style="background:#10B981;"></span><span data-i18n="sys_lymphatic">Linfatici</span></button>
+        <button class="overlay-sys-pill" data-overlay="skeletal"><span class="pill-dot" style="background:#F59E0B;"></span><span data-i18n="sys_skeletal">Scheletro</span></button>
+        <button class="overlay-sys-pill" data-overlay="muscular"><span class="pill-dot" style="background:#F97316;"></span><span data-i18n="sys_muscular">Muscoli</span></button>
       </div>
     </div>
 
     <!-- Muscle Origin / Insertion Card -->
     <div class="bento-card muscle-attachment-card" id="muscle-attachment-card" style="display: none;">
       <div class="bento-card-header">
-        <span class="card-title">Origini & Inserzioni 3D</span>
+        <span class="card-title" data-i18n="oi_title">Origini &amp; Inserzioni 3D</span>
       </div>
-      <button class="highlight-insertions-btn" id="btn-highlight-muscle-insertions">
-        Isola Origini & Inserzioni sullo Scheletro
+      <button class="highlight-insertions-btn" id="btn-highlight-muscle-insertions" data-i18n="oi_btn">
+        Isola Origini &amp; Inserzioni sullo Scheletro
       </button>
-      <button class="exit-insertions-btn" id="btn-exit-muscle-insertions" style="display: none;">
+      <button class="exit-insertions-btn" id="btn-exit-muscle-insertions" style="display: none;" data-i18n="oi_exit">
         ✕ Ripristina Vista Muscolare Completa
       </button>
       <div id="muscle-attachment-details" class="attachment-list"></div>
@@ -722,17 +751,17 @@
   </div>
 
   <!-- Toolbar Strumenti Verticale a Sinistra (Solo Corpo Intero, con label tooltip) -->
-  <nav id="vertical-toolbar" class="vertical-tool-pill body-only-ui" aria-label="Strumenti 3D">
-    <button class="icon-btn active" id="tool-pointer" data-tooltip="Seleziona" title="Seleziona e ispeziona">
+  <nav id="vertical-toolbar" class="vertical-tool-pill body-only-ui" aria-label="3D Tools">
+    <button class="icon-btn active" id="tool-pointer" data-i18n-tooltip="tip_select" data-tooltip="Seleziona" title="Seleziona e ispeziona">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 7 18 3-7 7-3L3 3z"/></svg>
     </button>
-    <button class="icon-btn" id="tool-scalpel" data-tooltip="Nascondi al tocco" title="Bisturi: tocca una struttura per nasconderla">
+    <button class="icon-btn" id="tool-scalpel" data-i18n-tooltip="tip_scalpel" data-tooltip="Nascondi al tocco" title="Bisturi: tocca una struttura per nasconderla">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 4 6 6-12 12H2v-6L14 4z"/></svg>
     </button>
-    <button class="icon-btn" id="tool-xray" data-tooltip="Trasparenza" title="Raggi X: tocca per rendere trasparente">
+    <button class="icon-btn" id="tool-xray" data-i18n-tooltip="tip_xray" data-tooltip="Trasparenza" title="Raggi X: tocca per rendere trasparente">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
-    <button class="icon-btn" id="tool-clipping" data-tooltip="Piano di Sezione" title="Piani di taglio anatomici">
+    <button class="icon-btn" id="tool-clipping" data-i18n-tooltip="tip_clipping" data-tooltip="Piano di Sezione" title="Piani di taglio anatomici">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
     </button>
     <div class="tool-separator-horiz"></div>
@@ -782,7 +811,7 @@
           <img src="icon.png" alt="KORP3D" class="kofi-pro-logo">
           <div>
             <div class="kofi-pro-eyebrow" data-i18n="kofi_eyebrow">Progetto Indipendente · 100% Gratuito</div>
-            <div class="kofi-pro-appname">KORP3D · Atlante 3D</div>
+            <div class="kofi-pro-appname" data-i18n="kofi_appname">KORP3D · Atlante 3D</div>
           </div>
         </div>
 
@@ -798,22 +827,22 @@
           <div class="kofi-pillar">
             <div class="kofi-pillar-icon">🧠</div>
             <div>
-              <strong>Nuovi moduli 3D e Quiz d'esame</strong>
-              <span>Il tuo caffè finanzia lo sviluppo di Quiz 3D, nuovi distretti e schede accademiche.</span>
+              <strong data-i18n="kofi_p1_t">Nuovi moduli 3D e Quiz d'esame</strong>
+              <span data-i18n="kofi_p1_d">Il tuo caffè finanzia lo sviluppo di Quiz 3D, nuovi distretti e schede accademiche.</span>
             </div>
           </div>
           <div class="kofi-pillar">
             <div class="kofi-pillar-icon">⚡</div>
             <div>
-              <strong>Sempre gratuito, zero pubblicità</strong>
-              <span>Nessun paywall, nessun abbonamento nascosto e modalità offline per iPad e PC.</span>
+              <strong data-i18n="kofi_p2_t">Sempre gratuito, zero pubblicità</strong>
+              <span data-i18n="kofi_p2_d">Nessun paywall, nessun abbonamento nascosto e modalità offline per iPad e PC.</span>
             </div>
           </div>
           <div class="kofi-pillar">
             <div class="kofi-pillar-icon">☕</div>
             <div>
-              <strong>Anche un solo caffè fa la differenza</strong>
-              <span>Donazione rapida e sicura via Apple Pay, Google Pay, carta o PayPal su Ko-fi.</span>
+              <strong data-i18n="kofi_p3_t">Anche un solo caffè fa la differenza</strong>
+              <span data-i18n="kofi_p3_d">Donazione rapida e sicura via Apple Pay, Google Pay, carta o PayPal su Ko-fi.</span>
             </div>
           </div>
         </div>
@@ -822,8 +851,8 @@
         <div class="kofi-qr-card">
           <img src="kofi-qr.svg" alt="QR Code ko-fi.com/calliandrea" class="kofi-qr-img">
           <div class="kofi-qr-info">
-            <strong>Stai studiando da PC o Mac?</strong>
-            <span>Inquadra il QR Code dal telefono per offrire un caffè in 10 secondi con Apple Pay o PayPal.</span>
+            <strong data-i18n="kofi_qr_h">Stai studiando da PC o Mac?</strong>
+            <span data-i18n="kofi_qr_p">Inquadra il QR Code dal telefono per offrire un caffè in 10 secondi con Apple Pay o PayPal.</span>
             <a href="https://ko-fi.com/calliandrea" target="_blank" rel="noopener noreferrer" class="kofi-qr-url">ko-fi.com/calliandrea ↗</a>
           </div>
         </div>
@@ -832,7 +861,7 @@
           <button class="kofi-continue-btn" id="btn-kofi-later" data-i18n="kofi_later">Continua gratis senza donare</button>
           <button class="kofi-already-btn" id="btn-kofi-already" data-i18n="kofi_already">Ho già sostenuto ♥</button>
         </div>
-        <div class="kofi-legal-note">
+        <div class="kofi-legal-note" data-i18n="kofi_legal">
           Contributo volontario allo sviluppo dell'app educativa gratuita · Licenze CC BY-SA / NC-SA.
         </div>
       </div>
@@ -841,7 +870,7 @@
       <div class="kofi-pro-right">
         <div class="kofi-widget-frame" id="kofi-embed-container"></div>
         <a class="kofi-external-bar" href="https://ko-fi.com/calliandrea" target="_blank" rel="noopener noreferrer">
-          <span>Preferisci aprire la pagina esterna? <strong>ko-fi.com/calliandrea ↗</strong></span>
+          <span data-i18n-html="kofi_ext_html">Preferisci aprire la pagina esterna? <strong>ko-fi.com/calliandrea ↗</strong></span>
         </a>
       </div>
     </div>
@@ -1002,7 +1031,7 @@
   </div>
 
   <!-- Universal Bundled Engine -->
-  <script src="bundle.js?v=2.2"></script>
+  <script src="bundle.js?v=3.0"></script>
   <noscript>
     <main style="max-width:760px;margin:40px auto;padding:24px;color:#F8FAFC;font-family:Inter,sans-serif;">
       <h1>KORP3D — Atlante Anatomico 3D Online Gratuito</h1>

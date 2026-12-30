@@ -1129,7 +1129,9 @@ export class SkullStudioController {
 
     // Smooth camera frame on skull (anterior-lateral 3/4 view)
     this.setSkullCamera('front-34');
-    this.showToast('Studio Cranio attivo — esplora suture e rapporti ossei');
+    this.showToast(this._isEn()
+      ? 'Skull Studio active — explore sutures & bone relations'
+      : 'Studio Cranio attivo — esplora suture e rapporti ossei');
   }
 
   exit() {
@@ -1513,7 +1515,7 @@ export class SkullStudioController {
     const off = new THREE.Vector3(...(suture.cameraOffset || [0.22, 0.10, 0.22]));
     const camPos = target.clone().add(off);
     this.animateCameraTo(target, off.length(), camPos);
-    this.showToast(`${suture.name_it} (${suture.type})`);
+    this.showToast(`${this._sutureName(suture)} (${this._sutureType(suture)})`);
   }
 
   selectBone(boneId, frameCamera = true) {
@@ -1554,7 +1556,9 @@ export class SkullStudioController {
     }
 
     const nCount = bone.articulatesWith.length;
-    this.showToast(`${bone.name_it} — si articola con ${nCount} ${nCount === 1 ? 'gruppo osseo' : 'gruppi ossei'}`);
+    this.showToast(this._isEn()
+      ? `${this._boneName(bone)} — articulates with ${nCount} ${nCount === 1 ? 'bone group' : 'bone groups'}`
+      : `${bone.name_it} — si articola con ${nCount} ${nCount === 1 ? 'gruppo osseo' : 'gruppi ossei'}`);
   }
 
   selectCraniometricPoint(pointId) {
@@ -1591,7 +1595,7 @@ export class SkullStudioController {
     const off = new THREE.Vector3(...(ptDef.cameraOffset || [0.22, 0.12, 0.22]));
     const camPos = worldPos.clone().add(off);
     this.animateCameraTo(worldPos, off.length(), camPos);
-    this.showToast(`Punto craniometrico: ${ptDef.name_it}`);
+    this.showToast(this._isEn() ? `Craniometric point: ${this._pointName(ptDef)}` : `Punto craniometrico: ${ptDef.name_it}`);
   }
 
   async selectForamen(foramenId) {
@@ -1622,7 +1626,7 @@ export class SkullStudioController {
     const target = this.skullCenter.clone();
     const off = new THREE.Vector3(...(f.cameraOffset || [0.05, 0.28, 0.02]));
     this.animateCameraTo(target, off.length(), target.clone().add(off));
-    this.showToast(`${f.name_it} (${f.fossa})`);
+    this.showToast(`${this._foramenName(f)} (${this._fossaName(f.fossa)})`);
   }
 
   async selectCranialNerve(nerveId) {
@@ -1654,7 +1658,7 @@ export class SkullStudioController {
     const target = this.skullCenter.clone();
     const off = new THREE.Vector3(...(f?.cameraOffset || [0.16, 0.24, 0.16]));
     this.animateCameraTo(target, off.length(), target.clone().add(off));
-    this.showToast(`${n.num} · ${n.name_it}`);
+    this.showToast(`${n.num} · ${this._nerveName(n)}`);
   }
 
   _clearExtraSelection() {
@@ -1863,12 +1867,12 @@ export class SkullStudioController {
 
     if (this.cutMode === 'endocranial') {
       this.setSkullCamera('endocranial');
-      this.showToast('Calotta rimossa — vista delle Fosse Craniche interne');
+      this.showToast(this._isEn() ? 'Calvaria removed — endocranial fossae view' : 'Calotta rimossa — vista delle Fosse Craniche interne');
     } else if (this.cutMode === 'sagittal') {
       this.setSkullCamera('sagittal');
-      this.showToast('Sezione sagittale — vista setto nasale, vomere e seni');
+      this.showToast(this._isEn() ? 'Sagittal section — nasal septum, vomer & sinuses' : 'Sezione sagittale — vista setto nasale, vomere e seni');
     } else {
-      this.showToast('Cranio completo ripristinato');
+      this.showToast(this._isEn() ? 'Full skull restored' : 'Cranio completo ripristinato');
     }
   }
 
@@ -2049,17 +2053,136 @@ export class SkullStudioController {
     document.getElementById('btn-skull-layer-nerves')?.classList.toggle('active', this.showSkullNervesLayer);
   }
 
+  // --- RIGOROUS BILINGUAL HELPERS (IT ↔ EN) ---
+  _isEn() { return getAppLang() === 'en'; }
+
+  _boneName(b) {
+    if (!b) return '';
+    if (!this._isEn()) return b.name_it;
+    const map = {
+      frontal: 'Frontal Bone', parietal: 'Parietal Bones', occipital: 'Occipital Bone',
+      temporal: 'Temporal Bones', sphenoid: 'Sphenoid Bone', ethmoid: 'Ethmoid Bone',
+      maxilla: 'Maxillae', mandible: 'Mandible', zygomatic: 'Zygomatic Bones',
+      nasal: 'Nasal Bones', lacrimal: 'Lacrimal Bones', palatine: 'Palatine Bones',
+      vomer: 'Vomer', concha: 'Inferior Nasal Conchae', hyoid: 'Hyoid Bone'
+    };
+    return map[b.id] || (b.meshes?.[0] || b.name_it).replace(/\.[lr]$/i, '');
+  }
+
+  _boneCount(b) {
+    if (!this._isEn()) return b.count;
+    return b.count.startsWith('Pari') ? 'Paired (2)' : 'Unpaired (1)';
+  }
+
+  _sutureName(s) {
+    if (!s) return '';
+    if (!this._isEn()) return s.name_it;
+    const map = {
+      coronal: 'Coronal Suture', sagittal: 'Sagittal Suture', lambdoid: 'Lambdoid Suture',
+      squamous: 'Squamous Suture', sphenoparietal: 'Sphenoparietal Suture',
+      sphenofrontal: 'Sphenofrontal Suture', sphenosquamous: 'Sphenosquamous Suture',
+      occipitomastoid: 'Occipitomastoid Suture', sphenooccipital: 'Spheno-occipital Synchondrosis',
+      tmj: 'Temporomandibular Joint (TMJ)', frontonasal: 'Frontonasal Suture',
+      frontozygomatic: 'Frontozygomatic Suture', temporozygomatic: 'Temporozygomatic Suture',
+      zygomaticomaxillary: 'Zygomaticomaxillary Suture', intermaxillary: 'Intermaxillary & Median Palatine Suture',
+      palatina_transversa: 'Transverse Palatine Suture', sphenovomerian: 'Sphenovomerine Schindylesis',
+      frontoethmoid: 'Frontoethmoidal Suture'
+    };
+    return map[s.id] || s.name_la || s.name_it;
+  }
+
+  _sutureType(s) {
+    if (!this._isEn()) return s.type;
+    const map = {
+      'Sutura dentata': 'Serrate suture', 'Sutura squamosa': 'Squamous suture',
+      'Sutura piana / dentata': 'Plane / serrate suture', 'Sincondrosi (cartilaginea)': 'Synchondrosis (cartilaginous)',
+      'Condilartrosi doppia (Diartrosi)': 'Double condyloid synovial joint (TMJ)',
+      'Sutura piana / armonica': 'Plane suture', 'Sutura obliqua dentata': 'Oblique serrate suture',
+      'Sutura piana': 'Plane suture', 'Schindilesi (incastro)': 'Schindylesis (tongue-in-groove)'
+    };
+    return map[s.type] || 'Cranial suture';
+  }
+
+  _foramenName(f) {
+    if (!f) return '';
+    if (!this._isEn()) return f.name_it;
+    const map = {
+      lamina_cribrosa: 'Cribriform Plate of Ethmoid', canale_ottico: 'Optic Canal',
+      fessura_orbitaria_sup: 'Superior Orbital Fissure', foro_rotondo: 'Foramen Rotundum',
+      foro_ovale: 'Foramen Ovale', foro_spinoso: 'Foramen Spinosum',
+      meato_acustico_int: 'Internal Acoustic Meatus', foro_giugulare: 'Jugular Foramen',
+      canale_ipoglosso: 'Hypoglossal Canal', forame_magno: 'Foramen Magnum'
+    };
+    return map[f.id] || f.name_la || f.name_it;
+  }
+
+  _fossaName(fossaIt) {
+    if (!this._isEn()) return fossaIt;
+    if (fossaIt.includes('Anteriore')) return 'Anterior Cranial Fossa';
+    if (fossaIt.includes('Media')) return 'Middle Cranial Fossa';
+    if (fossaIt.includes('Posteriore')) return 'Posterior Cranial Fossa';
+    return fossaIt;
+  }
+
+  _nerveName(n) {
+    if (!n) return '';
+    if (!this._isEn()) return n.name_it;
+    const map = {
+      cn1: 'Olfactory Nerve', cn2: 'Optic Nerve', cn3: 'Oculomotor Nerve',
+      cn4: 'Trochlear Nerve', cn5: 'Trigeminal Nerve (V1, V2, V3)', cn6: 'Abducens Nerve',
+      cn7: 'Facial Nerve', cn8: 'Vestibulocochlear Nerve', cn9: 'Glossopharyngeal Nerve',
+      cn10: 'Vagus Nerve', cn11: 'Accessory Nerve', cn12: 'Hypoglossal Nerve'
+    };
+    return map[n.id] || n.name_la || n.name_it;
+  }
+
+  _nerveType(t) {
+    if (!this._isEn()) return t;
+    const map = {
+      'Sensitivo speciale': 'Special sensory', 'Motorio + Parasimpatico': 'Motor + Parasympathetic',
+      'Motorio puro': 'Pure motor', 'Misto (Sensitivo + Motorio)': 'Mixed (Sensory + Motor)',
+      'Misto + Parasimpatico': 'Mixed + Parasympathetic'
+    };
+    return map[t] || t;
+  }
+
+  _pointName(p) {
+    if (!p) return '';
+    if (!this._isEn()) return p.name_it;
+    const map = {
+      fossa_ant: 'Anterior Cranial Fossa', fossa_med: 'Middle Cranial Fossa', fossa_post: 'Posterior Cranial Fossa'
+    };
+    return map[p.id] || p.name_it;
+  }
+
+  _pointSub(p) {
+    if (!p) return '';
+    if (!this._isEn()) return p.subtitle;
+    const map = {
+      bregma: 'Coronal + Sagittal Suture Junction',
+      lambda: 'Sagittal + Lambdoid Suture Junction',
+      pterion: 'H-shaped Junction (4 bones) — Middle Meningeal Artery',
+      asterion: 'Parietal + Occipital + Temporal Junction',
+      nasion: 'Root of Nose (Frontonasal Junction)',
+      fossa_ant: 'Frontal + Ethmoid + Lesser Wings of Sphenoid',
+      fossa_med: 'Sphenoid + Petrous Temporal Bone',
+      fossa_post: 'Occipital + Posterior Temporal Face'
+    };
+    return map[p.id] || p.subtitle;
+  }
+
   renderPanelLists() {
     const container = document.getElementById('skull-list-container');
     if (!container) return;
 
+    const isEn = this._isEn();
     const q = (document.getElementById('skull-filter-input')?.value || '').trim().toLowerCase();
 
     if (this.activeTab === 'sutures') {
       const groups = [
-        { key: 'volta', title: 'Volta Cranica' },
-        { key: 'laterale', title: 'Parete Laterale & Base' },
-        { key: 'faccia', title: 'Splancnocranio & Palato' }
+        { key: 'volta', title: isEn ? 'Cranial Vault (Calvaria)' : 'Volta Cranica' },
+        { key: 'laterale', title: isEn ? 'Lateral Wall & Cranial Base' : 'Parete Laterale & Base' },
+        { key: 'faccia', title: isEn ? 'Viscerocranium & Palate' : 'Splancnocranio & Palato' }
       ];
 
       let html = '';
@@ -2067,23 +2190,26 @@ export class SkullStudioController {
         const items = SKULL_SUTURES.filter(s => {
           if (s.group !== g.key) return false;
           if (!q) return true;
-          const bonesText = [...s.bonesA, ...s.bonesB].map(id => this.boneById.get(id)?.name_it || '').join(' ');
-          return (s.name_it + ' ' + s.name_la + ' ' + s.type + ' ' + bonesText).toLowerCase().includes(q);
+          const bonesText = [...s.bonesA, ...s.bonesB].map(id => `${this.boneById.get(id)?.name_it || ''} ${this._boneName(this.boneById.get(id))}`).join(' ');
+          return (s.name_it + ' ' + this._sutureName(s) + ' ' + s.name_la + ' ' + s.type + ' ' + bonesText).toLowerCase().includes(q);
         });
         if (items.length === 0) return;
 
         html += `<div class="skull-group-label">${g.title}</div>`;
         items.forEach(s => {
           const activeCls = this.selectedSutureId === s.id ? 'active' : '';
+          const bAName = this._boneName(this.boneById.get(s.bonesA[0]));
+          const bBName = this._boneName(this.boneById.get(s.bonesB[0]));
           const bonesLabel = s.singleBoneSplit
-            ? `${this.boneById.get(s.bonesA[0])?.name_it} (Sx ↔ Dx)`
-            : `${this.boneById.get(s.bonesA[0])?.name_it} ↔ ${this.boneById.get(s.bonesB[0])?.name_it}`;
-          const shortType = s.type.replace(/^Sutura\s+/i, '').split(/[\s/(]/)[0];
+            ? `${bAName} (${isEn ? 'L ↔ R' : 'Sx ↔ Dx'})`
+            : `${bAName} ↔ ${bBName}`;
+          const rawT = this._sutureType(s);
+          const shortType = rawT.replace(/^Sutura\s+/i, '').split(/[\s/(]/)[0];
           const typeLabel = shortType.charAt(0).toUpperCase() + shortType.slice(1);
           html += `
             <button class="skull-list-item ${activeCls}" data-suture-id="${s.id}">
               <div class="skull-item-top">
-                <span class="skull-item-title">${s.name_it}</span>
+                <span class="skull-item-title">${this._sutureName(s)}</span>
                 <span class="skull-type-pill">${typeLabel}</span>
               </div>
               <div class="skull-item-sub">${bonesLabel}</div>
@@ -2092,14 +2218,14 @@ export class SkullStudioController {
         });
       });
 
-      container.innerHTML = html || '<div class="skull-empty-msg">Nessuna sutura trovata.</div>';
+      container.innerHTML = html || `<div class="skull-empty-msg">${isEn ? 'No sutures found.' : 'Nessuna sutura trovata.'}</div>`;
       container.querySelectorAll('[data-suture-id]').forEach(btn => {
         btn.addEventListener('click', () => this.selectSuture(btn.getAttribute('data-suture-id')));
       });
     } else if (this.activeTab === 'bones') {
       const groups = [
-        { key: 'neurocranium', title: 'Neurocranio (8 ossa)' },
-        { key: 'viscerocranium', title: 'Splancnocranio (14 ossa) + Ioide' }
+        { key: 'neurocranium', title: isEn ? 'Neurocranium (8 bones)' : 'Neurocranio (8 ossa)' },
+        { key: 'viscerocranium', title: isEn ? 'Viscerocranium (14 bones) + Hyoid' : 'Splancnocranio (14 ossa) + Ioide' }
       ];
 
       let html = '';
@@ -2107,7 +2233,7 @@ export class SkullStudioController {
         const items = SKULL_BONES.filter(b => {
           if (b.category !== g.key) return false;
           if (!q) return true;
-          return (b.name_it + ' ' + b.name_la + ' ' + b.role).toLowerCase().includes(q);
+          return (b.name_it + ' ' + this._boneName(b) + ' ' + b.name_la + ' ' + b.role).toLowerCase().includes(q);
         });
         if (items.length === 0) return;
 
@@ -2119,26 +2245,26 @@ export class SkullStudioController {
               <div class="skull-item-top">
                 <span class="skull-bone-name-wrap">
                   <span class="skull-color-swatch" style="background:${b.color};"></span>
-                  <span class="skull-item-title">${b.name_it}</span>
+                  <span class="skull-item-title">${this._boneName(b)}</span>
                 </span>
-                <span class="skull-type-pill">${b.articulatesWith.length} rapp.</span>
+                <span class="skull-type-pill">${b.articulatesWith.length} ${isEn ? 'rel.' : 'rapp.'}</span>
               </div>
-              <div class="skull-item-sub">${b.name_la} · ${b.count}</div>
+              <div class="skull-item-sub">${isEn ? b.name_la.replace('(Dx / Sx)', '(R / L)') : b.name_la} · ${this._boneCount(b)}</div>
             </button>
           `;
         });
       });
 
-      container.innerHTML = html || '<div class="skull-empty-msg">Nessun osso trovato.</div>';
+      container.innerHTML = html || `<div class="skull-empty-msg">${isEn ? 'No bones found.' : 'Nessun osso trovato.'}</div>`;
       container.querySelectorAll('[data-bone-id]').forEach(btn => {
         btn.addEventListener('click', () => this.selectBone(btn.getAttribute('data-bone-id')));
       });
     } else if (this.activeTab === 'foramina') {
       let html = `
         <div class="skull-subtoggle-row">
-          <button class="skull-mini-btn ${this.foraminaSubMode === 'foramina' ? 'active' : ''}" data-fmode="foramina">Fori Base (10)</button>
-          <button class="skull-mini-btn ${this.foraminaSubMode === 'nerves' ? 'active' : ''}" data-fmode="nerves">Nervi I–XII</button>
-          <button class="skull-mini-btn ${this.showCranialNerves ? 'active' : ''}" id="btn-toggle-all-cn">Tutti Nervi 3D</button>
+          <button class="skull-mini-btn ${this.foraminaSubMode === 'foramina' ? 'active' : ''}" data-fmode="foramina">${isEn ? 'Base Foramina (10)' : 'Fori Base (10)'}</button>
+          <button class="skull-mini-btn ${this.foraminaSubMode === 'nerves' ? 'active' : ''}" data-fmode="nerves">${isEn ? 'CN I–XII' : 'Nervi I–XII'}</button>
+          <button class="skull-mini-btn ${this.showCranialNerves ? 'active' : ''}" id="btn-toggle-all-cn">${isEn ? 'All 3D Nerves' : 'Tutti Nervi 3D'}</button>
         </div>
       `;
 
@@ -2148,19 +2274,23 @@ export class SkullStudioController {
           const items = SKULL_FORAMINA.filter(f => {
             if (f.fossa !== fossa) return false;
             if (!q) return true;
-            return (f.name_it + ' ' + f.name_la + ' ' + f.structures.join(' ')).toLowerCase().includes(q);
+            return (f.name_it + ' ' + this._foramenName(f) + ' ' + f.name_la + ' ' + f.structures.join(' ')).toLowerCase().includes(q);
           });
           if (items.length === 0) return;
-          html += `<div class="skull-group-label">${fossa}</div>`;
+          html += `<div class="skull-group-label">${this._fossaName(fossa)}</div>`;
           items.forEach(f => {
             const activeCls = this.selectedForamenId === f.id ? 'active' : '';
+            const boneShort = this._boneName(this.boneById.get(f.boneId)).replace(/^(Oss[oa]\s+|Os\s+)/i, '').replace(/\s+Bones?$/i, '');
+            const subLine = isEn
+              ? (f.nerves || []).map(nid => { const cn = this.nerveById.get(nid); return cn ? `CN ${cn.num} (${this._nerveName(cn)})` : ''; }).filter(Boolean).join(' · ') || f.name_la
+              : f.structures.slice(0, 2).join(' · ');
             html += `
               <button class="skull-list-item ${activeCls}" data-foramen-id="${f.id}">
                 <div class="skull-item-top">
-                  <span class="skull-item-title">${f.name_it}</span>
-                  <span class="skull-type-pill">${this.boneById.get(f.boneId)?.name_it.replace(/^Oss[oa]\s+/i, '') || ''}</span>
+                  <span class="skull-item-title">${this._foramenName(f)}</span>
+                  <span class="skull-type-pill">${boneShort}</span>
                 </div>
-                <div class="skull-item-sub">${f.structures.slice(0, 2).join(' · ')}</div>
+                <div class="skull-item-sub">${subLine}</div>
               </button>
             `;
           });
@@ -2168,9 +2298,9 @@ export class SkullStudioController {
       } else {
         const items = CRANIAL_NERVES.filter(n => {
           if (!q) return true;
-          return (n.num + ' ' + n.name_it + ' ' + n.name_la + ' ' + n.summary).toLowerCase().includes(q);
+          return (n.num + ' ' + n.name_it + ' ' + this._nerveName(n) + ' ' + n.name_la + ' ' + n.summary).toLowerCase().includes(q);
         });
-        html += `<div class="skull-group-label">12 Paia di Nervi Cranici (I–XII)</div>`;
+        html += `<div class="skull-group-label">${isEn ? '12 Pairs of Cranial Nerves (I–XII)' : '12 Paia di Nervi Cranici (I–XII)'}</div>`;
         items.forEach(n => {
           const activeCls = this.selectedNerveId === n.id ? 'active' : '';
           html += `
@@ -2178,11 +2308,11 @@ export class SkullStudioController {
               <div class="skull-item-top">
                 <span class="skull-bone-name-wrap">
                   <span class="cn-num-badge">${n.num}</span>
-                  <span class="skull-item-title">${n.name_it}</span>
+                  <span class="skull-item-title">${this._nerveName(n)}</span>
                 </span>
-                <span class="skull-type-pill">${n.type.split(' ')[0]}</span>
+                <span class="skull-type-pill">${this._nerveType(n.type).split(' ')[0]}</span>
               </div>
-              <div class="skull-item-sub">Foro: ${this.foramenById.get(n.foramenId)?.name_it || ''}</div>
+              <div class="skull-item-sub">${isEn ? 'Foramen' : 'Foro'}: ${this._foramenName(this.foramenById.get(n.foramenId))}</div>
             </button>
           `;
         });
@@ -2204,7 +2334,9 @@ export class SkullStudioController {
         this.applySkullMaterialsAndPositions();
         this.syncSceneVisibility();
         this.renderPanelLists();
-        this.showToast(this.showCranialNerves ? 'Nervi Cranici I–XII visibili sulla base' : 'Nervi cranici nascosti');
+        this.showToast(this.showCranialNerves
+          ? (isEn ? 'Cranial Nerves I–XII visible on skull base' : 'Nervi Cranici I–XII visibili sulla base')
+          : (isEn ? 'Cranial nerves hidden' : 'Nervi cranici nascosti'));
       });
       container.querySelectorAll('[data-foramen-id]').forEach(btn => {
         btn.addEventListener('click', () => this.selectForamen(btn.getAttribute('data-foramen-id')));
@@ -2216,24 +2348,24 @@ export class SkullStudioController {
       // Craniometric Points & Fossae
       const items = CRANIOMETRIC_POINTS.filter(p => {
         if (!q) return true;
-        return (p.name_it + ' ' + p.subtitle + ' ' + p.description).toLowerCase().includes(q);
+        return (p.name_it + ' ' + this._pointName(p) + ' ' + p.subtitle + ' ' + this._pointSub(p) + ' ' + p.description).toLowerCase().includes(q);
       });
 
-      let html = '<div class="skull-group-label">Punti Suturali & Fosse Craniche</div>';
+      let html = `<div class="skull-group-label">${isEn ? 'Craniometric Points & Cranial Fossae' : 'Punti Suturali & Fosse Craniche'}</div>`;
       items.forEach(p => {
         const activeCls = this.selectedPointId === p.id ? 'active' : '';
         html += `
           <button class="skull-list-item ${activeCls}" data-point-id="${p.id}">
             <div class="skull-item-top">
-              <span class="skull-item-title">${p.name_it}</span>
-              <span class="skull-type-pill">${p.viewMode === 'endocranial' ? 'Base' : 'Repere'}</span>
+              <span class="skull-item-title">${this._pointName(p)}</span>
+              <span class="skull-type-pill">${p.viewMode === 'endocranial' ? (isEn ? 'Base' : 'Base') : (isEn ? 'Point' : 'Repere')}</span>
             </div>
-            <div class="skull-item-sub">${p.subtitle}</div>
+            <div class="skull-item-sub">${this._pointSub(p)}</div>
           </button>
         `;
       });
 
-      container.innerHTML = html || '<div class="skull-empty-msg">Nessun punto trovato.</div>';
+      container.innerHTML = html || `<div class="skull-empty-msg">${isEn ? 'No landmarks found.' : 'Nessun punto trovato.'}</div>`;
       container.querySelectorAll('[data-point-id]').forEach(btn => {
         btn.addEventListener('click', () => this.selectCraniometricPoint(btn.getAttribute('data-point-id')));
       });
@@ -2300,43 +2432,50 @@ export class SkullStudioController {
       return;
     }
 
+    const isEn = this._isEn();
+
     if (this.selectedSutureId) {
       const s = this.sutureById.get(this.selectedSutureId);
       const bA = this.boneById.get(s.bonesA[0]);
       const bB = this.boneById.get(s.bonesB[0]);
       const isSamePair = !!s.singleBoneSplit;
+      const bAName = this._boneName(bA);
+      const bBName = this._boneName(bB);
+      const sDesc = isEn
+        ? `${this._sutureName(s)} (${s.name_la}) is a ${this._sutureType(s).toLowerCase()} articulating ${bAName}${isSamePair ? ' (Left)' : ''} with ${bBName}${isSamePair ? ' (Right)' : ''}. Use Explode below to inspect the interdigitation.`
+        : s.description;
 
       card.innerHTML = `
         <div class="skull-detail-head">
           <div>
-            <span class="skull-detail-kicker">${s.type}</span>
-            <h3 class="skull-detail-title">${s.name_it}</h3>
+            <span class="skull-detail-kicker">${this._sutureType(s)}</span>
+            <h3 class="skull-detail-title">${this._sutureName(s)}</h3>
             <div class="skull-detail-latin">${s.name_la}</div>
           </div>
-          <button class="bento-close-btn small" id="skull-clear-sel" title="Mostra tutto il cranio">✕</button>
+          <button class="bento-close-btn small" id="skull-clear-sel" title="${isEn ? 'Show full skull' : 'Mostra tutto il cranio'}">✕</button>
         </div>
 
         <div class="skull-pair-legend">
           <button class="skull-pair-chip chip-a" data-jump-bone="${bA.id}">
             <span class="chip-dot" style="background:#F59E0B;"></span>
-            <span>${bA.name_it}${isSamePair ? ' (Sx)' : ''}</span>
+            <span>${bAName}${isSamePair ? (isEn ? ' (L)' : ' (Sx)') : ''}</span>
           </button>
           <span class="pair-arrow">↔</span>
           <button class="skull-pair-chip chip-b" data-jump-bone="${bB.id}">
             <span class="chip-dot" style="background:#38BDF8;"></span>
-            <span>${bB.name_it}${isSamePair ? ' (Dx)' : ''}</span>
+            <span>${bBName}${isSamePair ? (isEn ? ' (R)' : ' (Dx)') : ''}</span>
           </button>
         </div>
 
-        <p class="skull-detail-desc">${s.description}</p>
+        <p class="skull-detail-desc">${sDesc}</p>
 
         <div class="skull-detail-actions">
           <button class="skull-mini-btn" id="skull-peek-explode">
-            ${this.explodeAmount > 0.15 ? 'Richiudi sutura' : 'Apri leggermente (25%)'}
+            ${this.explodeAmount > 0.15 ? (isEn ? 'Close suture' : 'Richiudi sutura') : (isEn ? 'Slightly open (25%)' : 'Apri leggermente (25%)')}
           </button>
           ${s.landmarks && s.landmarks.length > 0 ? s.landmarks.map(lm => {
             const found = CRANIOMETRIC_POINTS.find(p => p.name_it.toLowerCase() === lm.toLowerCase());
-            return found ? `<button class="skull-mini-btn accent" data-jump-point="${found.id}">Punto: ${found.name_it}</button>` : '';
+            return found ? `<button class="skull-mini-btn accent" data-jump-point="${found.id}">${isEn ? 'Point' : 'Punto'}: ${this._pointName(found)}</button>` : '';
           }).join('') : ''}
         </div>
         <div class="wiki-source-card compact" id="skull-wiki-box"></div>
@@ -2345,8 +2484,8 @@ export class SkullStudioController {
       renderWikipediaBox(card.querySelector('#skull-wiki-box'), {
         nameIt: s.name_it,
         nameLa: s.name_la,
-        nameEn: s.name_la,
-        contextHint: 'sutura cranio anatomia'
+        nameEn: this._sutureName(s),
+        contextHint: isEn ? 'cranial suture anatomy' : 'sutura cranio anatomia'
       });
 
       card.querySelector('#skull-clear-sel')?.addEventListener('click', () => this.clearSelection());
@@ -2371,27 +2510,29 @@ export class SkullStudioController {
 
     if (this.selectedBoneId) {
       const b = this.boneById.get(this.selectedBoneId);
-      // Find sutures involving this bone
       const relatedSutures = SKULL_SUTURES.filter(s =>
         s.bonesA.includes(b.id) || s.bonesB.includes(b.id)
       );
+      const bDesc = isEn
+        ? `${this._boneName(b)} (${b.name_la}) is a ${this._boneCount(b).toLowerCase()} bone of the ${b.category === 'neurocranium' ? 'neurocranium' : 'viscerocranium'}, articulating with ${b.articulatesWith.length} neighboring cranial bones.`
+        : b.role;
 
       card.innerHTML = `
         <div class="skull-detail-head">
           <div>
-            <span class="skull-detail-kicker" style="color:${b.color};">${b.category === 'neurocranium' ? 'Neurocranio' : 'Splancnocranio'} · ${b.count}</span>
-            <h3 class="skull-detail-title">${b.name_it}</h3>
+            <span class="skull-detail-kicker" style="color:${b.color};">${b.category === 'neurocranium' ? (isEn ? 'Neurocranium' : 'Neurocranio') : (isEn ? 'Viscerocranium' : 'Splancnocranio')} · ${this._boneCount(b)}</span>
+            <h3 class="skull-detail-title">${this._boneName(b)}</h3>
             <div class="skull-detail-latin">${b.name_la}</div>
           </div>
-          <button class="bento-close-btn small" id="skull-clear-sel" title="Mostra tutto il cranio">✕</button>
+          <button class="bento-close-btn small" id="skull-clear-sel" title="${isEn ? 'Show full skull' : 'Mostra tutto il cranio'}">✕</button>
         </div>
 
-        <p class="skull-detail-desc">${b.role}</p>
+        <p class="skull-detail-desc">${bDesc}</p>
 
         <div class="skull-rel-header">
-          <span>Rapporti Articolari (${b.articulatesWith.length})</span>
+          <span>${isEn ? `Articular Relations (${b.articulatesWith.length})` : `Rapporti Articolari (${b.articulatesWith.length})`}</span>
           <button class="skull-mini-btn ${this.neighborsOnly ? 'active' : ''}" id="skull-toggle-neighbors">
-            ${this.neighborsOnly ? 'Solo vicini: ON' : 'Isola con vicini'}
+            ${this.neighborsOnly ? (isEn ? 'Neighbors only: ON' : 'Solo vicini: ON') : (isEn ? 'Isolate with neighbors' : 'Isola con vicini')}
           </button>
         </div>
 
@@ -2403,38 +2544,40 @@ export class SkullStudioController {
                 return `
                   <button class="skull-neighbor-chip" data-jump-bone="${nb.id}">
                     <span class="chip-dot" style="background:${nb.color};"></span>
-                    <span>${nb.name_it}</span>
+                    <span>${this._boneName(nb)}</span>
                   </button>
                 `;
               }).join('')
-            : '<span class="skull-empty-inline">Nessun rapporto osseo diretto (sospeso da legamenti).</span>'}
+            : `<span class="skull-empty-inline">${isEn ? 'No direct osseous articulation (suspended by ligaments).' : 'Nessun rapporto osseo diretto (sospeso da legamenti).'}</span>`}
         </div>
 
         ${relatedSutures.length > 0 ? `
           <div class="skull-rel-header" style="margin-top:10px;">
-            <span>Suture & Articolazioni (${relatedSutures.length})</span>
+            <span>${isEn ? `Sutures & Joints (${relatedSutures.length})` : `Suture & Articolazioni (${relatedSutures.length})`}</span>
           </div>
           <div class="skull-chips-wrap">
             ${relatedSutures.map(s => `
-              <button class="skull-suture-chip" data-jump-suture="${s.id}">${s.name_it}</button>
+              <button class="skull-suture-chip" data-jump-suture="${s.id}">${this._sutureName(s)}</button>
             `).join('')}
           </div>
         ` : ''}
 
-        <div class="skull-rel-header" style="margin-top:10px;">
-          <span>Reperi & Strutture Chiave</span>
-        </div>
-        <ul class="skull-features-list">
-          ${b.keyFeatures.map(f => `<li>${f}</li>`).join('')}
-        </ul>
+        ${!isEn ? `
+          <div class="skull-rel-header" style="margin-top:10px;">
+            <span>Reperi & Strutture Chiave</span>
+          </div>
+          <ul class="skull-features-list">
+            ${b.keyFeatures.map(f => `<li>${f}</li>`).join('')}
+          </ul>
+        ` : ''}
         <div class="wiki-source-card compact" id="skull-wiki-box"></div>
       `;
 
       renderWikipediaBox(card.querySelector('#skull-wiki-box'), {
         nameIt: b.name_it,
         nameLa: b.name_la,
-        nameEn: b.meshes[0] || b.name_la,
-        contextHint: 'osso cranio anatomia'
+        nameEn: this._boneName(b).replace(/s$/, ''),
+        contextHint: isEn ? 'skull bone anatomy' : 'osso cranio anatomia'
       });
 
       card.querySelector('#skull-clear-sel')?.addEventListener('click', () => this.clearSelection());
@@ -2459,25 +2602,33 @@ export class SkullStudioController {
     if (this.selectedForamenId) {
       const f = this.foramenById.get(this.selectedForamenId);
       const hostBone = this.boneById.get(f.boneId);
+      const fDesc = isEn
+        ? `${this._foramenName(f)} (${f.name_la}) is a key skull base opening in the ${this._fossaName(f.fossa)} within the ${this._boneName(hostBone)}.`
+        : f.description;
+      const nerveListEn = (f.nerves || []).map(nid => {
+        const cn = this.nerveById.get(nid);
+        return cn ? `CN ${cn.num} — ${this._nerveName(cn)} (${cn.name_la})` : '';
+      }).filter(Boolean);
+
       card.innerHTML = `
         <div class="skull-detail-head">
           <div>
-            <span class="skull-detail-kicker">${f.fossa}</span>
-            <h3 class="skull-detail-title">${f.name_it}</h3>
+            <span class="skull-detail-kicker">${this._fossaName(f.fossa)}</span>
+            <h3 class="skull-detail-title">${this._foramenName(f)}</h3>
             <div class="skull-detail-latin">${f.name_la}</div>
           </div>
-          <button class="bento-close-btn small" id="skull-clear-sel" title="Mostra tutto il cranio">✕</button>
+          <button class="bento-close-btn small" id="skull-clear-sel" title="${isEn ? 'Show full skull' : 'Mostra tutto il cranio'}">✕</button>
         </div>
-        <p class="skull-detail-desc">${f.description}</p>
-        <div class="skull-rel-header"><span>Strutture che lo attraversano</span></div>
+        <p class="skull-detail-desc">${fDesc}</p>
+        <div class="skull-rel-header"><span>${isEn ? 'Transmitted Structures' : 'Strutture che lo attraversano'}</span></div>
         <ul class="skull-features-list">
-          ${f.structures.map(st => `<li>${st}</li>`).join('')}
+          ${(isEn && nerveListEn.length ? nerveListEn : f.structures).map(st => `<li>${st}</li>`).join('')}
         </ul>
         <div class="skull-detail-actions">
-          ${hostBone ? `<button class="skull-neighbor-chip" data-jump-bone="${hostBone.id}"><span class="chip-dot" style="background:${hostBone.color};"></span><span>Osso: ${hostBone.name_it}</span></button>` : ''}
+          ${hostBone ? `<button class="skull-neighbor-chip" data-jump-bone="${hostBone.id}"><span class="chip-dot" style="background:${hostBone.color};"></span><span>${isEn ? 'Bone' : 'Osso'}: ${this._boneName(hostBone)}</span></button>` : ''}
           ${(f.nerves || []).map(nid => {
             const cn = this.nerveById.get(nid);
-            return cn ? `<button class="skull-mini-btn accent" data-jump-nerve="${cn.id}">${cn.num} · ${cn.name_it.replace('Nervo ', '')}</button>` : '';
+            return cn ? `<button class="skull-mini-btn accent" data-jump-nerve="${cn.id}">${cn.num} · ${this._nerveName(cn).replace(/^Nervo\s+|\s+Nerve$/i, '')}</button>` : '';
           }).join('')}
         </div>
         <div class="wiki-source-card compact" id="skull-wiki-box"></div>
@@ -2486,8 +2637,8 @@ export class SkullStudioController {
       renderWikipediaBox(card.querySelector('#skull-wiki-box'), {
         nameIt: f.name_it,
         nameLa: f.name_la,
-        nameEn: f.name_la,
-        contextHint: 'cranio anatomia'
+        nameEn: this._foramenName(f),
+        contextHint: isEn ? 'skull foramen anatomy' : 'cranio anatomia'
       });
 
       card.querySelector('#skull-clear-sel')?.addEventListener('click', () => this.clearSelection());
@@ -2504,19 +2655,23 @@ export class SkullStudioController {
       const n = this.nerveById.get(this.selectedNerveId);
       const foramen = this.foramenById.get(n.foramenId);
       const hostBone = this.boneById.get(n.boneId);
+      const nDesc = isEn
+        ? `Cranial Nerve ${n.num} — ${this._nerveName(n)} (${this._nerveType(n.type)}). Traverses the ${this._foramenName(foramen)} in the ${this._boneName(hostBone)}.`
+        : n.summary;
+
       card.innerHTML = `
         <div class="skull-detail-head">
           <div>
-            <span class="skull-detail-kicker">Nervo Cranico ${n.num} · ${n.type}</span>
-            <h3 class="skull-detail-title">${n.name_it}</h3>
+            <span class="skull-detail-kicker">${isEn ? `Cranial Nerve ${n.num}` : `Nervo Cranico ${n.num}`} · ${this._nerveType(n.type)}</span>
+            <h3 class="skull-detail-title">${this._nerveName(n)}</h3>
             <div class="skull-detail-latin">${n.name_la}</div>
           </div>
-          <button class="bento-close-btn small" id="skull-clear-sel" title="Mostra tutto il cranio">✕</button>
+          <button class="bento-close-btn small" id="skull-clear-sel" title="${isEn ? 'Show full skull' : 'Mostra tutto il cranio'}">✕</button>
         </div>
-        <p class="skull-detail-desc">${n.summary}</p>
+        <p class="skull-detail-desc">${nDesc}</p>
         <div class="skull-detail-actions">
-          ${foramen ? `<button class="skull-mini-btn accent" data-jump-foramen="${foramen.id}">Foro: ${foramen.name_it}</button>` : ''}
-          ${hostBone ? `<button class="skull-neighbor-chip" data-jump-bone="${hostBone.id}"><span class="chip-dot" style="background:${hostBone.color};"></span><span>${hostBone.name_it}</span></button>` : ''}
+          ${foramen ? `<button class="skull-mini-btn accent" data-jump-foramen="${foramen.id}">${isEn ? 'Foramen' : 'Foro'}: ${this._foramenName(foramen)}</button>` : ''}
+          ${hostBone ? `<button class="skull-neighbor-chip" data-jump-bone="${hostBone.id}"><span class="chip-dot" style="background:${hostBone.color};"></span><span>${this._boneName(hostBone)}</span></button>` : ''}
         </div>
         <div class="wiki-source-card compact" id="skull-wiki-box"></div>
       `;
@@ -2524,8 +2679,8 @@ export class SkullStudioController {
       renderWikipediaBox(card.querySelector('#skull-wiki-box'), {
         nameIt: n.name_it.replace(/\s*\([^)]*\)/g, ''),
         nameLa: n.name_la,
-        nameEn: n.name_la,
-        contextHint: 'nervo cranico anatomia'
+        nameEn: this._nerveName(n).replace(/\s*\([^)]*\)/g, ''),
+        contextHint: isEn ? 'cranial nerve anatomy' : 'nervo cranico anatomia'
       });
 
       card.querySelector('#skull-clear-sel')?.addEventListener('click', () => this.clearSelection());
@@ -2541,21 +2696,24 @@ export class SkullStudioController {
     if (this.selectedPointId) {
       const p = this.pointById.get(this.selectedPointId);
       const uniqueBoneIds = [...new Set(p.bones.map(n => this.meshNameToBoneId.get(normMeshKey(n))).filter(Boolean))];
+      const pDesc = isEn
+        ? `${this._pointName(p)} — ${this._pointSub(p)}. Key craniometric and neurosurgical landmark involving ${uniqueBoneIds.map(bid => this._boneName(this.boneById.get(bid))).join(', ')}.`
+        : p.description;
 
       card.innerHTML = `
         <div class="skull-detail-head">
           <div>
-            <span class="skull-detail-kicker">${p.viewMode === 'endocranial' ? 'Base Endocranica' : 'Punto Craniometrico'}</span>
-            <h3 class="skull-detail-title">${p.name_it}</h3>
-            <div class="skull-detail-latin">${p.subtitle}</div>
+            <span class="skull-detail-kicker">${p.viewMode === 'endocranial' ? (isEn ? 'Endocranial Base' : 'Base Endocranica') : (isEn ? 'Craniometric Point' : 'Punto Craniometrico')}</span>
+            <h3 class="skull-detail-title">${this._pointName(p)}</h3>
+            <div class="skull-detail-latin">${this._pointSub(p)}</div>
           </div>
-          <button class="bento-close-btn small" id="skull-clear-sel" title="Mostra tutto il cranio">✕</button>
+          <button class="bento-close-btn small" id="skull-clear-sel" title="${isEn ? 'Show full skull' : 'Mostra tutto il cranio'}">✕</button>
         </div>
 
-        <p class="skull-detail-desc">${p.description}</p>
+        <p class="skull-detail-desc">${pDesc}</p>
 
         <div class="skull-rel-header">
-          <span>Ossa Coinvolte</span>
+          <span>${isEn ? 'Involved Bones' : 'Ossa Coinvolte'}</span>
         </div>
         <div class="skull-chips-wrap">
           ${uniqueBoneIds.map(bid => {
@@ -2563,7 +2721,7 @@ export class SkullStudioController {
             return b ? `
               <button class="skull-neighbor-chip" data-jump-bone="${b.id}">
                 <span class="chip-dot" style="background:${b.color};"></span>
-                <span>${b.name_it}</span>
+                <span>${this._boneName(b)}</span>
               </button>
             ` : '';
           }).join('')}
@@ -2574,8 +2732,8 @@ export class SkullStudioController {
       renderWikipediaBox(card.querySelector('#skull-wiki-box'), {
         nameIt: p.name_it,
         nameLa: p.name_it,
-        nameEn: p.name_it,
-        contextHint: 'cranio anatomia'
+        nameEn: this._pointName(p),
+        contextHint: isEn ? 'skull landmark anatomy' : 'cranio anatomia'
       });
 
       card.querySelector('#skull-clear-sel')?.addEventListener('click', () => this.clearSelection());
@@ -2589,13 +2747,23 @@ export class SkullStudioController {
     }
 
     // Default helpful welcome card in Skull Studio
+    const hiddenCount = this.hiddenExtraMeshes.size;
     card.innerHTML = `
       <div class="skull-welcome-box">
-        <div class="skull-welcome-title">Esplora Suture e Rapporti</div>
+        <div class="skull-welcome-title">${isEn ? 'Explore Sutures & Bone Relations' : 'Esplora Suture e Rapporti'}</div>
         <p class="skull-detail-desc">
-          Tocca un <strong>osso direttamente sul modello 3D</strong> oppure scegli una <strong>sutura</strong> dall'elenco per evidenziare gli incastri, vedere i rapporti articolari o usare lo slider <strong>Esplodi</strong> in basso.
+          ${isEn
+            ? 'Click any <strong>cranial bone, muscle, vessel, or nerve in 3D</strong>, or pick a <strong>suture</strong> below to inspect articulations and use the <strong>Explode</strong> slider.'
+            : 'Tocca un <strong>osso, muscolo, vaso o nervo sul modello 3D</strong> oppure scegli una <strong>sutura</strong> dall\'elenco per evidenziare gli incastri, vedere i rapporti articolari o usare lo slider <strong>Esplodi</strong> in basso.'}
         </p>
+        ${hiddenCount > 0 ? `<div class="extra-struct-actions"><button type="button" class="extra-action-btn" id="btn-skull-restore-all">${tApp('extra_restore_btn')} (${hiddenCount})</button></div>` : ''}
       </div>
     `;
+    card.querySelector('#btn-skull-restore-all')?.addEventListener('click', () => {
+      this.hiddenExtraMeshes.clear();
+      this.syncSceneVisibility();
+      this.showToast(tApp('extra_restored_toast'));
+      this.renderDetailCard();
+    });
   }
 }

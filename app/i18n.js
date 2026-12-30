@@ -161,6 +161,53 @@ export const APP_I18N = {
     kofi_lead_html: 'Gli atlanti anatomici 3D professionali costano oltre <strong>40€ l’anno</strong>. KORP3D è e resta <strong>completamente gratuito e senza pubblicità</strong> per ogni studente di Medicina, Odontoiatria, Infermieristica e Professioni Sanitarie.',
     kofi_later: 'Continua gratis senza donare',
     kofi_already: 'Ho già sostenuto ♥',
+    kofi_appname: 'KORP3D · Atlante 3D',
+    kofi_p1_t: 'Nuovi moduli 3D e Quiz d\'esame',
+    kofi_p1_d: 'Il tuo caffè finanzia lo sviluppo di Quiz 3D, nuovi distretti e schede accademiche.',
+    kofi_p2_t: 'Sempre gratuito, zero pubblicità',
+    kofi_p2_d: 'Nessun paywall, nessun abbonamento nascosto e modalità offline per iPad e PC.',
+    kofi_p3_t: 'Anche un solo caffè fa la differenza',
+    kofi_p3_d: 'Donazione rapida e sicura via Apple Pay, Google Pay, carta o PayPal su Ko-fi.',
+    kofi_qr_h: 'Stai studiando da PC o Mac?',
+    kofi_qr_p: 'Inquadra il QR Code dal telefono per offrire un caffè in 10 secondi con Apple Pay o PayPal.',
+    kofi_legal: 'Contributo volontario allo sviluppo dell\'app educativa gratuita · Licenze CC BY-SA / NC-SA.',
+    kofi_ext_html: 'Preferisci aprire la pagina esterna? <strong>ko-fi.com/calliandrea ↗</strong>',
+    tip_select: 'Seleziona',
+    tip_scalpel: 'Nascondi al tocco',
+    tip_xray: 'Trasparenza',
+    tip_clipping: 'Piano di Sezione',
+    tip_undo: 'Annulla ultima azione (Ctrl+Z)',
+    tip_reset: 'Ripristina vista iniziale',
+    tip_skull_reset: 'Ripristina vista cranio',
+    // Loading screen
+    load_subtitle: 'Atlante di Anatomia Umana 3D · v3.0',
+    load_step1: 'Database TA2',
+    load_step2: 'Mesh 3D & BVH',
+    load_step3: 'Studio PBR & Reperi',
+    load_tip: 'Suggerimento: doppio clic su un organo per isolarlo, oppure apri lo Studio Cranio in alto.',
+    // Drawer extra items
+    drawer_dental_title: 'Odontoiatria & ATM',
+    drawer_joints_title: 'Articolazioni',
+    drawer_extra_layers: 'Livelli Aggiuntivi',
+    drawer_pwa_hint: 'Cache offline attiva automaticamente durante la navigazione.',
+    drawer_eco: 'Risparmio Batteria (30 FPS)',
+    drawer_fps: 'Mostra FPS',
+    reg_all: 'Corpo Intero',
+    reg_head: 'Testa e Collo',
+    reg_thorax: 'Torace',
+    reg_abdomen: 'Addome e Pelvi',
+    reg_upper: 'Arto Superiore',
+    reg_lower: 'Arto Inferiore',
+    sc_click_k: 'Click',
+    sc_click_d: 'Seleziona struttura',
+    sc_dbl_k: 'Doppio Click',
+    sc_dbl_d: 'Isola organo / parte',
+    sc_drag_k: 'Trascina',
+    sc_drag_d: 'Ruota modello 3D',
+    sc_pan_k: '2 Dita / Dx',
+    sc_pan_d: 'Sposta inquadratura',
+    sc_esc_k: 'Esc',
+    sc_esc_d: 'Chiudi / Deseleziona',
     // Categories
     cat_muscle: 'Muscolo',
     cat_artery: 'Arteria',
@@ -300,6 +347,53 @@ export const APP_I18N = {
     kofi_lead_html: 'Commercial 3D anatomy apps charge <strong>€40+/year</strong>. KORP3D stays <strong>100% free and ad-free</strong> for Medical, Dental, Nursing, and Health Sciences students worldwide.',
     kofi_later: 'Continue for free',
     kofi_already: 'Already supported ♥',
+    kofi_appname: 'KORP3D · 3D Atlas',
+    kofi_p1_t: 'New 3D Modules & Exam Quizzes',
+    kofi_p1_d: 'Your coffee funds 3D quizzes, new anatomical regions, and clinical dossiers.',
+    kofi_p2_t: 'Always Free, Zero Ads',
+    kofi_p2_d: 'No paywalls, no hidden subscriptions, and offline PWA mode for iPad & desktop.',
+    kofi_p3_t: 'Even One Coffee Makes a Difference',
+    kofi_p3_d: 'Fast, secure donation via Apple Pay, Google Pay, card, or PayPal on Ko-fi.',
+    kofi_qr_h: 'Studying on PC or Mac?',
+    kofi_qr_p: 'Scan the QR code with your phone to buy a coffee in 10 seconds via Apple Pay or PayPal.',
+    kofi_legal: 'Voluntary contribution supporting this free educational app · CC BY-SA / NC-SA licenses.',
+    kofi_ext_html: 'Prefer to open externally? <strong>ko-fi.com/calliandrea ↗</strong>',
+    tip_select: 'Select',
+    tip_scalpel: 'Scalpel (Hide)',
+    tip_xray: 'X-Ray Ghost',
+    tip_clipping: 'Section Plane',
+    tip_undo: 'Undo last action (Ctrl+Z)',
+    tip_reset: 'Reset initial view',
+    tip_skull_reset: 'Reset skull view',
+    // Loading screen
+    load_subtitle: 'Interactive 3D Human Anatomy Atlas · v3.0',
+    load_step1: 'TA2 Database',
+    load_step2: '3D Mesh & BVH',
+    load_step3: 'Studio PBR & Pins',
+    load_tip: 'Tip: double-click any organ to isolate it, or switch to Skull Studio in the top bar.',
+    // Drawer extra items
+    drawer_dental_title: 'Dentistry & TMJ',
+    drawer_joints_title: 'Key Joints',
+    drawer_extra_layers: 'Additional Layers',
+    drawer_pwa_hint: 'Offline cache activates automatically as you browse.',
+    drawer_eco: 'Battery Saver (30 FPS)',
+    drawer_fps: 'Show FPS',
+    reg_all: 'Full Body',
+    reg_head: 'Head & Neck',
+    reg_thorax: 'Thorax',
+    reg_abdomen: 'Abdomen & Pelvis',
+    reg_upper: 'Upper Limb',
+    reg_lower: 'Lower Limb',
+    sc_click_k: 'Click',
+    sc_click_d: 'Select structure',
+    sc_dbl_k: 'Double Click',
+    sc_dbl_d: 'Isolate organ / part',
+    sc_drag_k: 'Drag',
+    sc_drag_d: 'Orbit 3D model',
+    sc_pan_k: '2 Fingers / Right',
+    sc_pan_d: 'Pan camera view',
+    sc_esc_k: 'Esc',
+    sc_esc_d: 'Close / Deselect',
     // Categories
     cat_muscle: 'Muscle',
     cat_artery: 'Artery',
@@ -357,6 +451,20 @@ export function applyAppDomTranslations() {
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
     const k = el.getAttribute('data-i18n-placeholder');
     if (APP_I18N[_lang]?.[k] !== undefined) el.setAttribute('placeholder', APP_I18N[_lang][k]);
+  });
+  document.querySelectorAll('[data-i18n-tooltip]').forEach(el => {
+    const k = el.getAttribute('data-i18n-tooltip');
+    if (APP_I18N[_lang]?.[k] !== undefined) {
+      el.setAttribute('data-tooltip', APP_I18N[_lang][k]);
+      el.setAttribute('title', APP_I18N[_lang][k]);
+    }
+  });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => {
+    const k = el.getAttribute('data-i18n-title');
+    if (APP_I18N[_lang]?.[k] !== undefined) {
+      el.setAttribute('title', APP_I18N[_lang][k]);
+      el.setAttribute('aria-label', APP_I18N[_lang][k]);
+    }
   });
 
   document.querySelectorAll('.app-lang-btn').forEach(btn => {

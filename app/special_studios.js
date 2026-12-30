@@ -361,7 +361,9 @@ export class SpecialStudiosController {
     this.syncSceneVisibility();
     this.renderDentalPanel();
     this._frameDental('front');
-    this.showToast('Studio Odontoiatria & ATM attivo — clicca un dente o l’odontogramma FDI');
+    this.showToast(getAppLang() === 'en'
+      ? 'Dentistry & TMJ Studio active — click any tooth or the FDI odontogram'
+      : 'Studio Odontoiatria & ATM attivo — clicca un dente o l’odontogramma FDI');
   }
 
   async enterJoints(jointId = null) {
@@ -390,7 +392,10 @@ export class SpecialStudiosController {
     this.syncSceneVisibility();
     this.renderJointsPanel();
     this._frameCurrentJoint();
-    this.showToast(`Studio Articolazione: ${KEY_JOINTS[this.currentJointId].name_it}`);
+    const jLabelEn = { knee: 'Knee Joint', shoulder: 'Shoulder', hip: 'Hip', elbow: 'Elbow' };
+    this.showToast(getAppLang() === 'en'
+      ? `Joint Studio: ${jLabelEn[this.currentJointId] || this.currentJointId}`
+      : `Studio Articolazione: ${KEY_JOINTS[this.currentJointId].name_it}`);
   }
 
   exit() {
@@ -665,7 +670,10 @@ export class SpecialStudiosController {
       const target = new THREE.Vector3(0, 1.545, 0.065);
       this.animateCameraTo(target, 0.24, target.clone().add(new THREE.Vector3(side, 0.02, 0.22)));
     }
-    if (t) this.showToast(`Dente ${t.fdi} · ${t.name_it}`);
+    if (t) {
+      const disp = getAppLang() === 'en' ? (t.mesh || '').replace(/\.r$/i, ' (R)').replace(/\.l$/i, ' (L)') : t.name_it;
+      this.showToast(getAppLang() === 'en' ? `Tooth ${t.fdi} · ${disp}` : `Dente ${t.fdi} · ${t.name_it}`);
+    }
   }
 
   async selectTmjStructure(id, frame = true) {
@@ -711,6 +719,17 @@ export class SpecialStudiosController {
     if (!detailEl || !bodyEl) return;
 
     // Detail Card
+    const isEn = getAppLang() === 'en';
+    const toothDisplayName = (t) => isEn
+      ? (t.mesh || '').replace(/\.r$/i, ' (R)').replace(/\.l$/i, ' (L)')
+      : t.name_it;
+    const tmjEnTitle = {
+      tmj_disc: 'TMJ Articular Disc', tmj_capsule: 'TMJ Articular Capsule',
+      tmj_lat_lig: 'Lateral Temporomandibular Ligament', tmj_spheno: 'Sphenomandibular Ligament',
+      tmj_stylo: 'Stylomandibular Ligament', tmj_mandible: 'Mandible (Condyle & Canal)',
+      tmj_nerves: 'Trigeminal V2/V3 & Inferior Alveolar Nerve'
+    };
+
     if (this.selectedExtraMesh && this._renderExtraDetailInto(detailEl)) {
       // Scheda struttura extra (muscolo/arteria/vena/nervo) già renderizzata
     } else if (this.selectedToothFdi) {
@@ -718,24 +737,29 @@ export class SpecialStudiosController {
       detailEl.innerHTML = `
         <div class="skull-detail-head">
           <div>
-            <span class="skull-detail-kicker">Codice FDI ${t.fdi} · Quadrante ${t.quad}</span>
-            <h3 class="skull-detail-title">${t.name_it}</h3>
+            <span class="skull-detail-kicker">${isEn ? `FDI Code ${t.fdi} · Quadrant ${t.quad}` : `Codice FDI ${t.fdi} · Quadrante ${t.quad}`}</span>
+            <h3 class="skull-detail-title">${toothDisplayName(t)}</h3>
             <div class="skull-detail-latin">${t.name_la}</div>
           </div>
           <button class="bento-close-btn small" id="dental-clear-sel">✕</button>
         </div>
-        <div class="dental-meta-list">
-          <div><strong>Radici:</strong> ${t.roots}</div>
-          <div><strong>Innervazione:</strong> ${t.nerve}</div>
-          <div><strong>Nota clinica:</strong> ${t.clinical}</div>
-        </div>
+        ${isEn
+          ? `<div class="dental-meta-list">
+              <div><strong>Arch:</strong> ${t.arch === 'upper' ? 'Maxillary (Upper)' : 'Mandibular (Lower)'} · Quadrant ${t.quad}</div>
+              <div><strong>Innervation:</strong> ${t.arch === 'upper' ? 'Maxillary nerve branches (CN V2)' : 'Inferior alveolar nerve (CN V3)'}</div>
+            </div>`
+          : `<div class="dental-meta-list">
+              <div><strong>Radici:</strong> ${t.roots}</div>
+              <div><strong>Innervazione:</strong> ${t.nerve}</div>
+              <div><strong>Nota clinica:</strong> ${t.clinical}</div>
+            </div>`}
         <div class="wiki-source-card compact" id="dental-wiki-box"></div>
       `;
       renderWikipediaBox(detailEl.querySelector('#dental-wiki-box'), {
         nameIt: t.name_it.replace(/\s+(Dx|Sx)$/i, ''),
         nameLa: t.name_la,
-        nameEn: t.mesh,
-        contextHint: 'dente odontoiatria anatomia'
+        nameEn: (t.mesh || '').replace(/\.[lr]$/i, ''),
+        contextHint: isEn ? 'tooth dental anatomy' : 'dente odontoiatria anatomia'
       });
       detailEl.querySelector('#dental-clear-sel')?.addEventListener('click', () => {
         this.selectedToothFdi = null;
@@ -744,23 +768,27 @@ export class SpecialStudiosController {
       });
     } else if (this.selectedTmjId) {
       const item = TMJ_STRUCTURES.find(t => t.id === this.selectedTmjId);
+      const itemTitle = isEn ? (tmjEnTitle[item.id] || item.name_la) : item.name_it;
+      const itemDesc = isEn
+        ? `${itemTitle} (${item.name_la}) — key anatomical component of the temporomandibular joint and trigeminal masticatory apparatus.`
+        : item.role;
       detailEl.innerHTML = `
         <div class="skull-detail-head">
           <div>
-            <span class="skull-detail-kicker">Articolazione Temporo-Mandibolare</span>
-            <h3 class="skull-detail-title">${item.name_it}</h3>
+            <span class="skull-detail-kicker">${isEn ? 'Temporomandibular Joint (TMJ)' : 'Articolazione Temporo-Mandibolare'}</span>
+            <h3 class="skull-detail-title">${itemTitle}</h3>
             <div class="skull-detail-latin">${item.name_la}</div>
           </div>
           <button class="bento-close-btn small" id="dental-clear-sel">✕</button>
         </div>
-        <p class="skull-detail-desc">${item.role}</p>
+        <p class="skull-detail-desc">${itemDesc}</p>
         <div class="wiki-source-card compact" id="dental-wiki-box"></div>
       `;
       renderWikipediaBox(detailEl.querySelector('#dental-wiki-box'), {
         nameIt: item.name_it,
         nameLa: item.name_la,
-        nameEn: item.name_la,
-        contextHint: 'temporomandibolare anatomia'
+        nameEn: itemTitle,
+        contextHint: isEn ? 'temporomandibular joint anatomy' : 'temporomandibolare anatomia'
       });
       detailEl.querySelector('#dental-clear-sel')?.addEventListener('click', () => {
         this.selectedTmjId = null;
@@ -769,7 +797,6 @@ export class SpecialStudiosController {
         this.renderDentalPanel();
       });
     } else {
-      const isEn = getAppLang() === 'en';
       const hiddenCount = this.hiddenExtraMeshes.size;
       detailEl.innerHTML = `
         <div class="skull-welcome-title">${isEn ? 'FDI Odontogram &amp; Trigeminal' : 'Odontogramma FDI &amp; Trigemino'}</div>
@@ -789,10 +816,7 @@ export class SpecialStudiosController {
     }
 
     // Body Content (Odontogram vs TMJ List)
-    const isEnBody = getAppLang() === 'en';
-    const toothDisplayName = (t) => isEnBody
-      ? (t.mesh || '').replace(/\.r$/i, ' (R)').replace(/\.l$/i, ' (L)')
-      : t.name_it;
+    const isEnBody = isEn;
 
     if (this.dentalTab === 'teeth') {
       const upper = FDI_TEETH.filter(t => t.arch === 'upper');
@@ -826,13 +850,13 @@ export class SpecialStudiosController {
       });
     } else {
       bodyEl.innerHTML = `
-        <div class="skull-group-label">Componenti ATM, Legamenti &amp; Nervi</div>
+        <div class="skull-group-label">${isEnBody ? 'TMJ Components, Ligaments & Nerves' : 'Componenti ATM, Legamenti &amp; Nervi'}</div>
         <div class="dental-quick-list">
           ${TMJ_STRUCTURES.map(item => `
             <button class="skull-list-item ${this.selectedTmjId === item.id ? 'active' : ''}" data-tmj-id="${item.id}">
               <div class="skull-item-top">
-                <span class="skull-item-title">${item.name_it}</span>
-                <span class="skull-type-pill">${item.isNerve ? 'V2/V3' : 'ATM'}</span>
+                <span class="skull-item-title">${isEnBody ? (tmjEnTitle[item.id] || item.name_la) : item.name_it}</span>
+                <span class="skull-type-pill">${item.isNerve ? 'V2/V3' : (isEnBody ? 'TMJ' : 'ATM')}</span>
               </div>
               <div class="skull-item-sub">${item.name_la}</div>
             </button>
@@ -1021,6 +1045,29 @@ export class SpecialStudiosController {
   renderJointsPanel() {
     const def = KEY_JOINTS[this.currentJointId];
     if (!def) return;
+    const isEn = getAppLang() === 'en';
+    const jointEnMeta = {
+      knee: { name: 'Knee Joint', type: 'Modified Hinge Joint (Ginglymus)', summary: 'Largest and most complex joint in the human body, combining load-bearing stability with flexion-extension via the cruciate ligaments, collaterals, and fibrocartilaginous menisci.' },
+      shoulder: { name: 'Shoulder (Glenohumeral)', type: 'Ball-and-Socket Joint (Spheroid)', summary: 'Most mobile joint in the human body, balancing range of motion with stability provided by the glenoid labrum, glenohumeral ligaments, and rotator cuff.' },
+      hip: { name: 'Hip (Coxofemoral)', type: 'Deep Ball-and-Socket Joint', summary: 'High-congruence weight-bearing synovial joint stabilized by the acetabular labrum and three spiral capsular ligaments (iliofemoral, pubofemoral, ischiofemoral).' },
+      elbow: { name: 'Elbow Joint', type: 'Humeroulnar, Humeroradial & Radioulnar Complex', summary: 'Single articular capsule enclosing three joints enabling flexion-extension of the forearm and pronation-supination around the radial head and annular ligament.' }
+    };
+    const partEnNames = {
+      acl: 'Anterior Cruciate Ligament (ACL)', pcl: 'Posterior Cruciate Ligament (PCL)',
+      med_men: 'Medial Meniscus', lat_men: 'Lateral Meniscus',
+      mcl: 'Medial Collateral Ligament (MCL)', lcl: 'Lateral Collateral Ligament (LCL)',
+      labrum: 'Glenoid Labrum', coracohum: 'Coracohumeral Ligament',
+      ighl: 'Glenohumeral Ligaments (Sup/Mid/Inf)', acromioclav: 'Acromioclavicular Ligament',
+      iliofem: 'Iliofemoral Ligament (Y-Ligament)', pubofem: 'Pubofemoral Ligament',
+      ischiofem: 'Ischiofemoral Ligament', acetab_labrum: 'Acetabular Labrum',
+      annular: 'Annular Ligament of Radius', ucl: 'Ulnar Collateral Ligament (Medial)',
+      rcl: 'Radial Collateral Ligament (Lateral)'
+    };
+
+    const jName = isEn ? (jointEnMeta[def.id]?.name || def.name_la) : def.name_it;
+    const jType = isEn ? (jointEnMeta[def.id]?.type || def.type) : def.type;
+    const jSummary = isEn ? (jointEnMeta[def.id]?.summary || def.summary) : def.summary;
+    const partTitle = (p) => isEn ? (partEnNames[p.id] || p.name_la) : p.name_it;
 
     document.querySelectorAll('.joint-switch-btn').forEach(b => {
       b.classList.toggle('active', b.getAttribute('data-joint-id') === this.currentJointId);
@@ -1033,26 +1080,31 @@ export class SpecialStudiosController {
     if (!detailEl || !listEl) return;
 
     const sel = this.selectedJointPartId ? def.parts.find(p => p.id === this.selectedJointPartId) : null;
+    const hiddenCount = this.hiddenExtraMeshes.size;
     if (this.selectedExtraMesh && this._renderExtraDetailInto(detailEl)) {
       // Scheda struttura extra (muscolo/arteria/vena/nervo/osso) già renderizzata
     } else if (sel) {
+      const pName = partTitle(sel);
+      const pDesc = isEn
+        ? `${pName} (${sel.name_la}) — key stabilizing structure of the ${jName.toLowerCase()}.`
+        : sel.desc;
       detailEl.innerHTML = `
         <div class="skull-detail-head">
           <div>
-            <span class="skull-detail-kicker" style="color:${sel.color};">${def.name_it}</span>
-            <h3 class="skull-detail-title">${sel.name_it}</h3>
+            <span class="skull-detail-kicker" style="color:${sel.color};">${jName}</span>
+            <h3 class="skull-detail-title">${pName}</h3>
             <div class="skull-detail-latin">${sel.name_la}</div>
           </div>
           <button class="bento-close-btn small" id="joint-clear-sel">✕</button>
         </div>
-        <p class="skull-detail-desc">${sel.desc}</p>
+        <p class="skull-detail-desc">${pDesc}</p>
         <div class="wiki-source-card compact" id="joint-wiki-box"></div>
       `;
       renderWikipediaBox(detailEl.querySelector('#joint-wiki-box'), {
         nameIt: sel.name_it.replace(/\s*\([^)]*\)/g, ''),
         nameLa: sel.name_la,
-        nameEn: sel.name_la,
-        contextHint: 'articolazione legamento anatomia'
+        nameEn: pName.replace(/\s*\([^)]*\)/g, ''),
+        contextHint: isEn ? 'joint ligament anatomy' : 'articolazione legamento anatomia'
       });
       detailEl.querySelector('#joint-clear-sel')?.addEventListener('click', () => {
         this.selectedJointPartId = null;
@@ -1063,30 +1115,37 @@ export class SpecialStudiosController {
       detailEl.innerHTML = `
         <div class="skull-detail-head">
           <div>
-            <span class="skull-detail-kicker">${def.type}</span>
-            <h3 class="skull-detail-title">${def.name_it}</h3>
+            <span class="skull-detail-kicker">${jType}</span>
+            <h3 class="skull-detail-title">${jName}</h3>
             <div class="skull-detail-latin">${def.name_la}</div>
           </div>
         </div>
-        <p class="skull-detail-desc">${def.summary}</p>
+        <p class="skull-detail-desc">${jSummary}</p>
+        ${hiddenCount > 0 ? `<div class="extra-struct-actions"><button type="button" class="extra-action-btn" id="btn-joints-restore-all">${tApp('extra_restore_btn')} (${hiddenCount})</button></div>` : ''}
         <div class="wiki-source-card compact" id="joint-wiki-box"></div>
       `;
+      detailEl.querySelector('#btn-joints-restore-all')?.addEventListener('click', () => {
+        this.hiddenExtraMeshes.clear();
+        this.syncSceneVisibility();
+        this.showToast(tApp('extra_restored_toast'));
+        this.renderJointsPanel();
+      });
       renderWikipediaBox(detailEl.querySelector('#joint-wiki-box'), {
         nameIt: def.name_it.replace(/\s*\([^)]*\)/g, ''),
         nameLa: def.name_la,
-        nameEn: def.name_la,
-        contextHint: 'articolazione anatomia'
+        nameEn: jName.replace(/\s*\([^)]*\)/g, ''),
+        contextHint: isEn ? 'joint anatomy' : 'articolazione anatomia'
       });
     }
 
     listEl.innerHTML = `
-      <div class="skull-group-label">Legamenti &amp; Strutture Chiave (${def.parts.length})</div>
+      <div class="skull-group-label">${isEn ? `Key Ligaments & Structures (${def.parts.length})` : `Legamenti &amp; Strutture Chiave (${def.parts.length})`}</div>
       ${def.parts.map(p => `
         <button class="skull-list-item ${this.selectedJointPartId === p.id ? 'active' : ''}" data-jpart="${p.id}">
           <div class="skull-item-top">
             <span class="skull-bone-name-wrap">
               <span class="skull-color-swatch" style="background:${p.color};"></span>
-              <span class="skull-item-title">${p.name_it}</span>
+              <span class="skull-item-title">${partTitle(p)}</span>
             </span>
           </div>
           <div class="skull-item-sub">${p.name_la}</div>

@@ -602,29 +602,38 @@ function isOriginInsertionMesh(node, canonicalName, meta = null) {
   return classifyMesh(node, canonicalName, meta).isOriginInsertion;
 }
 
-// --- PROCEDURAL BONE TEXTURES (MICRO-POROSITY & OSTEON GRAIN) ---
+// --- PROCEDURAL BONE TEXTURES (SCULPTED WARM IVORY + OSTEON GRAIN, ZERO OVEREXPOSURE) ---
 function createBoneTexture() {
   const c = document.createElement('canvas');
   c.width = 512;
   c.height = 512;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#ded0b6';
+  ctx.fillStyle = '#b9a585';
   ctx.fillRect(0, 0, 512, 512);
+
+  // Sottili striature longitudinali trabecolari ossee + micro-porosità organica
+  for (let s = 0; s < 160; s++) {
+    const x = Math.random() * 512;
+    const w = 1 + Math.random() * 3.5;
+    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(222, 206, 178, 0.14)' : 'rgba(116, 98, 72, 0.16)';
+    ctx.fillRect(x, 0, w, 512);
+  }
 
   const imgData = ctx.getImageData(0, 0, 512, 512);
   const d = imgData.data;
   for (let i = 0; i < d.length; i += 4) {
-    const n = (Math.random() - 0.5) * 18;
+    const n = (Math.random() - 0.5) * 26;
     d[i] = Math.min(255, Math.max(0, d[i] + n));
-    d[i+1] = Math.min(255, Math.max(0, d[i+1] + n));
-    d[i+2] = Math.min(255, Math.max(0, d[i+2] + n * 0.7));
+    d[i+1] = Math.min(255, Math.max(0, d[i+1] + n * 0.92));
+    d[i+2] = Math.min(255, Math.max(0, d[i+2] + n * 0.72));
   }
   ctx.putImageData(imgData, 0, 0);
 
   const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(6, 6);
+  tex.repeat.set(5, 5);
   return tex;
 }
 
@@ -636,20 +645,26 @@ function createBoneBumpMap() {
   ctx.fillStyle = '#808080';
   ctx.fillRect(0, 0, 512, 512);
 
+  for (let s = 0; s < 140; s++) {
+    const x = Math.random() * 512;
+    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(195,195,195,0.22)' : 'rgba(55,55,55,0.22)';
+    ctx.fillRect(x, 0, 1 + Math.random() * 2.5, 512);
+  }
+
   const imgData = ctx.getImageData(0, 0, 512, 512);
   const d = imgData.data;
   for (let i = 0; i < d.length; i += 4) {
-    const v = 128 + (Math.random() - 0.5) * 38;
-    d[i] = v;
-    d[i+1] = v;
-    d[i+2] = v;
+    const v = 128 + (Math.random() - 0.5) * 58;
+    d[i] = Math.min(255, Math.max(0, v));
+    d[i+1] = Math.min(255, Math.max(0, v));
+    d[i+2] = Math.min(255, Math.max(0, v));
   }
   ctx.putImageData(imgData, 0, 0);
 
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(6, 6);
+  tex.repeat.set(5, 5);
   return tex;
 }
 
@@ -723,14 +738,14 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = false;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 0.96;
 
-// Studio Image-Based Lighting (RoomEnvironment via PMREM — riflessi realistici a 0% costo FPS!)
+// Studio Image-Based Lighting (RoomEnvironment via PMREM — calibrato per zero bruciature sulle ossa!)
 try {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = envTex;
-  if ('environmentIntensity' in scene) scene.environmentIntensity = 0.62;
+  if ('environmentIntensity' in scene) scene.environmentIntensity = 0.48;
   pmrem.dispose();
 } catch (e) {
   console.warn('[KORP3D PBR] RoomEnvironment fallback:', e);
@@ -778,34 +793,34 @@ controls.addEventListener('end', () => {
 });
 
 // --- STUDIO LIGHTING SETUP (PBR Medical 3-Point + Rim + Camera Headlamp) ---
-const ambientLight = new THREE.AmbientLight(0xdce6f2, 0.16);
+const ambientLight = new THREE.AmbientLight(0xdce6f2, 0.14);
 scene.add(ambientLight);
 
-const hemiLight = new THREE.HemisphereLight(0xf1f6ff, 0x18202c, 0.56);
+const hemiLight = new THREE.HemisphereLight(0xeef5ff, 0x1a202a, 0.46);
 hemiLight.position.set(0, 6, 0);
 scene.add(hemiLight);
 
-const keyLight = new THREE.DirectionalLight(0xfff3e0, 1.48);
-keyLight.position.set(2.2, 4.2, 3.4);
+const keyLight = new THREE.DirectionalLight(0xfff1dc, 1.28);
+keyLight.position.set(2.4, 4.4, 3.0);
 keyLight.castShadow = false;
 scene.add(keyLight);
 
-const fillLight = new THREE.DirectionalLight(0x88bdd9, 0.55);
-fillLight.position.set(-3.2, 1.6, 2.0);
+const fillLight = new THREE.DirectionalLight(0x7cb6d4, 0.48);
+fillLight.position.set(-3.2, 1.6, 1.8);
 fillLight.castShadow = false;
 scene.add(fillLight);
 
-const rimLight = new THREE.DirectionalLight(0xcdeaff, 1.15);
+const rimLight = new THREE.DirectionalLight(0xcbe8f8, 0.92);
 rimLight.position.set(-0.4, 2.8, -3.6);
 rimLight.castShadow = false;
 scene.add(rimLight);
 
-const bounceLight = new THREE.DirectionalLight(0x475569, 0.36);
+const bounceLight = new THREE.DirectionalLight(0x3f4c5e, 0.28);
 bounceLight.position.set(0.0, -3.2, 1.2);
 bounceLight.castShadow = false;
 scene.add(bounceLight);
 
-const camLight = new THREE.DirectionalLight(0xfff9f0, 0.58);
+const camLight = new THREE.DirectionalLight(0xfff8ee, 0.34);
 camLight.position.set(0.35, 0.45, 1.0);
 camLight.castShadow = false;
 camera.add(camLight);
@@ -839,18 +854,19 @@ const landmarkZoneUniforms = {
 
 function injectSurfaceZoneShader(material) {
   if (!material) return;
-  material.customProgramCacheKey = () => 'vesalio-landmark-zone-v2';
+  material.customProgramCacheKey = () => 'korp3d-bone-sculpt-zone-v3';
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uLandmarkCenter = landmarkZoneUniforms.uLandmarkCenter;
     shader.uniforms.uLandmarkRadius = landmarkZoneUniforms.uLandmarkRadius;
     shader.uniforms.uLandmarkZoneColor = landmarkZoneUniforms.uLandmarkZoneColor;
     shader.uniforms.uLandmarkIntensity = landmarkZoneUniforms.uLandmarkIntensity;
 
-    shader.vertexShader = 'varying vec3 vWorldPosition;\n' + shader.vertexShader;
+    shader.vertexShader = 'varying vec3 vWorldPosition;\nvarying vec3 vBoneWorldNormal;\n' + shader.vertexShader;
     shader.vertexShader = shader.vertexShader.replace(
       '#include <worldpos_vertex>',
       `#include <worldpos_vertex>
-       vWorldPosition = (modelMatrix * vec4(transformed, 1.0)).xyz;`
+       vWorldPosition = (modelMatrix * vec4(transformed, 1.0)).xyz;
+       vBoneWorldNormal = normalize(mat3(modelMatrix) * objectNormal);`
     );
 
     shader.fragmentShader = `
@@ -859,11 +875,18 @@ function injectSurfaceZoneShader(material) {
       uniform vec3 uLandmarkZoneColor;
       uniform float uLandmarkIntensity;
       varying vec3 vWorldPosition;
+      varying vec3 vBoneWorldNormal;
     ` + shader.fragmentShader;
 
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <dithering_fragment>',
       `#include <dithering_fragment>
+       // Micro-sculpting osteologico: approfondisce solchi, creste, condili e bordi ossei!
+       vec3 boneViewDir = normalize(cameraPosition - vWorldPosition);
+       float boneNdotV = clamp(abs(dot(normalize(vBoneWorldNormal), boneViewDir)), 0.0, 1.0);
+       float contourAO = mix(0.68, 1.02, smoothstep(0.04, 0.78, boneNdotV));
+       gl_FragColor.rgb *= vec3(contourAO, contourAO * 0.985, contourAO * 0.945);
+
        if (uLandmarkIntensity > 0.001) {
          float dist = distance(vWorldPosition, uLandmarkCenter);
          if (dist < uLandmarkRadius) {
@@ -898,55 +921,55 @@ function setSurfaceZoneHighlight(coord, landmarkName = '', boneDiagLength = 0.25
 // --- CONDIVISIONE MATERIALI PBR ANATOMICI REALISTICI (ZERO CLONAZIONI, 60 FPS) ---
 const sharedMaterials = {
   skeletal: new THREE.MeshStandardMaterial({
-    color: 0xe8dec9,
-    roughness: 0.54,
-    metalness: 0.02,
-    envMapIntensity: 0.68,
+    color: 0xd6c3a3,
+    roughness: 0.72,
+    metalness: 0.0,
+    envMapIntensity: 0.28,
     map: sharedBoneMap,
     bumpMap: sharedBoneBumpMap,
-    bumpScale: 0.0045,
+    bumpScale: 0.011,
     transparent: false,
     opacity: 1.0,
     depthWrite: true
   }),
   cartilage: new THREE.MeshPhysicalMaterial({
-    color: 0xdce8f2,
-    roughness: 0.26,
+    color: 0x86acc4,
+    roughness: 0.40,
     metalness: 0.0,
-    clearcoat: 0.48,
-    clearcoatRoughness: 0.22,
-    envMapIntensity: 0.85,
+    clearcoat: 0.36,
+    clearcoatRoughness: 0.26,
+    envMapIntensity: 0.36,
     transparent: false,
     opacity: 1.0,
     depthWrite: true
   }),
   suture: new THREE.MeshStandardMaterial({
-    color: 0x9c8668,
-    roughness: 0.82,
+    color: 0x8a7456,
+    roughness: 0.88,
     metalness: 0.0,
-    envMapIntensity: 0.45,
+    envMapIntensity: 0.25,
     transparent: false,
     opacity: 1.0,
     depthWrite: true
   }),
   teeth: new THREE.MeshPhysicalMaterial({
-    color: 0xf7f4ec,
-    roughness: 0.16,
+    color: 0xefeadd,
+    roughness: 0.18,
     metalness: 0.0,
-    clearcoat: 0.85,
-    clearcoatRoughness: 0.10,
-    envMapIntensity: 0.95,
+    clearcoat: 0.82,
+    clearcoatRoughness: 0.12,
+    envMapIntensity: 0.65,
     transparent: false,
     opacity: 1.0,
     depthWrite: true
   }),
   joints: new THREE.MeshPhysicalMaterial({
-    color: 0xe0dad0,
-    roughness: 0.42,
+    color: 0xaab7c4,
+    roughness: 0.54,
     metalness: 0.0,
-    clearcoat: 0.22,
-    clearcoatRoughness: 0.35,
-    envMapIntensity: 0.72,
+    clearcoat: 0.18,
+    clearcoatRoughness: 0.38,
+    envMapIntensity: 0.32,
     transparent: false,
     opacity: 1.0,
     depthWrite: true
@@ -1162,7 +1185,7 @@ const gltfLoader = new GLTFLoader();
 async function init() {
   initUI();
 
-  updateLoadingProgress(5, "Caricamento database anatomico...");
+  updateLoadingProgress(5, getAppLang() === 'en' ? "Loading anatomical TA2 database..." : "Caricamento database anatomico TA2...");
   
   if (window.STRUCTURES_DATA) {
     state.structures = window.STRUCTURES_DATA;
@@ -1447,8 +1470,30 @@ function updateActiveRaycastMeshes() {
 function updateLoadingProgress(pct, statusText) {
   const bar = document.getElementById('progress-bar-fill');
   const status = document.getElementById('loading-status');
-  if (bar) bar.style.width = `${pct}%`;
-  if (status) status.textContent = statusText;
+  const pctEl = document.getElementById('loading-pct');
+  const p = Math.max(0, Math.min(100, Math.round(pct)));
+  if (bar) bar.style.width = `${p}%`;
+  if (pctEl) pctEl.textContent = `${p}%`;
+  if (status) {
+    const isEn = getAppLang() === 'en';
+    if (isEn) {
+      let enTxt = statusText
+        .replace('Caricamento database anatomico...', 'Loading anatomical TA2 database...')
+        .replace('Caricamento Scheletro', 'Loading Skeleton')
+        .replace('Caricamento Articolazioni', 'Loading Joints')
+        .replace('KORP3D v2.0 Pronto!', 'KORP3D v3.0 Ready!')
+        .replace('KORP3D v3.0 Pronto!', 'KORP3D v3.0 Ready!');
+      status.textContent = enTxt;
+    } else {
+      status.textContent = statusText;
+    }
+  }
+  const s1 = document.getElementById('load-step-1');
+  const s2 = document.getElementById('load-step-2');
+  const s3 = document.getElementById('load-step-3');
+  if (s1) { s1.classList.toggle('done', p >= 20); s1.classList.toggle('active', p < 20); }
+  if (s2) { s2.classList.toggle('done', p >= 85); s2.classList.toggle('active', p >= 20 && p < 85); }
+  if (s3) { s3.classList.toggle('done', p >= 100); s3.classList.toggle('active', p >= 85 && p < 100); }
 }
 
 function loadSystemModel(systemKey, filePath, onProgressCallback) {
@@ -1866,27 +1911,28 @@ function updateDrawerHierarchy() {
     }
   }
 
-  const sysLabel = state.systems[activeSys]?.label || activeSys;
+  const isEn = getAppLang() === 'en';
+  const sysLabel = tApp(`sys_${activeSys}`) || state.systems[activeSys]?.label || activeSys;
   const items = [];
 
   for (const [id, s] of state.structuresRegistry.entries()) {
     if (s.system === activeSys && !id.endsWith('.l') && s.meshes && s.meshes.length > 0) {
-      const itName = s.meta?.name_it || s.id.replace(/_/g, ' ');
-      items.push({ id, name_it: itName, name_la: s.meta?.name_la || '', struct: s });
+      const dispName = getLocalizedStructName(s, s.id);
+      items.push({ id, dispName, name_la: s.meta?.name_la || '', struct: s });
     }
   }
 
   if (items.length === 0) {
-    container.innerHTML = `<div class="hierarchy-placeholder">Nessuna struttura nel sistema ${sysLabel}.</div>`;
+    container.innerHTML = `<div class="hierarchy-placeholder">${isEn ? `No structures in ${sysLabel}.` : `Nessuna struttura nel sistema ${sysLabel}.`}</div>`;
     return;
   }
 
-  items.sort((a, b) => a.name_it.localeCompare(b.name_it));
+  items.sort((a, b) => a.dispName.localeCompare(b.dispName));
   const slice = items.slice(0, 35);
 
   container.innerHTML = slice.map(it => `
     <div class="hierarchy-item" data-id="${it.id}">
-      <span class="hierarchy-name">${it.name_it}</span>
+      <span class="hierarchy-name">${it.dispName}</span>
       <span class="hierarchy-arrow">➔</span>
     </div>
   `).join('');
@@ -2719,17 +2765,27 @@ const POP_COLORS = {
   lymphatic: '#34D399'
 };
 
-// --- MODULO 4: ANASTASI BENTO ACCORDION & HIGHLIGHTS ---
-function populateAnastasiAccordion(rawDesc, titleIt, sysKey, region) {
-  const sections = {
-    inquadramento: `Struttura anatomica: ${titleIt}. Appartiene al sistema ${state.systems[sysKey]?.label || sysKey} nel distretto di ${region}.`,
-    morfologia: `Morfologia tridimensionale, dettagli di diafisi, epifisi, rilievi, faccette e conformazione caratteristica di ${titleIt}.`,
+// --- MODULO 4: ANASTASI BENTO ACCORDION & HIGHLIGHTS (100% BILINGUE IT / EN) ---
+function populateAnastasiAccordion(rawDesc, titleDisplay, sysKey, region) {
+  const isEn = getAppLang() === 'en';
+  const sysLabel = tApp(`sys_${sysKey}`) || state.systems[sysKey]?.label || sysKey;
+  const cleanRegion = isEn ? (region || 'Human Body') : (region || 'Corpo Umano');
+
+  const sections = isEn ? {
+    inquadramento: `${titleDisplay} — Anatomical structure of the ${sysLabel} system (${cleanRegion}).`,
+    morfologia: `Three-dimensional morphology, contours, surface landmarks, facets, and structural geometry of ${titleDisplay}.`,
+    rapporti: `Topographical relationships of contiguity and continuity with adjacent anatomical structures and regional neurovascular bundles.`,
+    inserzioni: `Provides osteotendinous attachment sites, articular stability, or peripheral vascular/nervous distribution.`,
+    clinica: `Clinical relevance, joint biomechanics, critical fracture sites, entrapment syndromes, and surface palpation landmarks.`
+  } : {
+    inquadramento: `Struttura anatomica: ${titleDisplay}. Appartiene al sistema ${sysLabel} nel distretto di ${cleanRegion}.`,
+    morfologia: `Morfologia tridimensionale, dettagli di diafisi, epifisi, rilievi, faccette e conformazione caratteristica di ${titleDisplay}.`,
     rapporti: `Rapporti topografici di contiguità e continuità con gli elementi anatomici e i fasci vascolo-nervosi regionali.`,
     inserzioni: `Offre inserzione o ancoraggio a complessi muscolo-tendinei o distribuisce rami vascolari/nervosi periferici.`,
     clinica: `Rilevanza clinica, biomeccanica articolare, siti critici di frattura, sindromi da intrappolamento canalare e reperi palpatori per la semeiotica.`
   };
 
-  if (rawDesc && rawDesc.trim().length > 0) {
+  if (!isEn && rawDesc && rawDesc.trim().length > 0) {
     const parts = rawDesc.split(/•\s*/);
     for (const part of parts) {
       const p = part.trim();
@@ -2751,10 +2807,18 @@ function populateAnastasiAccordion(rawDesc, titleIt, sysKey, region) {
         }
       }
     }
+  } else if (isEn && rawDesc && rawDesc.trim().length > 0) {
+    sections.inquadramento = rawDesc;
   }
 
   function highlightClinicalText(text) {
     if (!text) return '';
+    if (isEn) {
+      return text
+        .replace(/\b(fracture|fractures|syndrome|syndromes|entrapment|injury|injuries|dislocation|rupture|ischemia)\b/gi, '<mark class="highlighter-coral">$1</mark>')
+        .replace(/\b(artery|arteries|vein|veins|branch|branches|nerve|nerves|bundle|bundles|plexus|anastomosis|neurovascular)\b/gi, '<mark class="highlighter-cyan">$1</mark>')
+        .replace(/\b(insertion|insertions|origin|origins|diaphysis|epiphysis|trochanter|tubercle|facet|facets|sulcus|fossa|spine|crest|landmarks)\b/gi, '<mark class="highlighter-yellow">$1</mark>');
+    }
     return text
       .replace(/\b(frattura|fratture|sindrome|sindromi|intrappolamento|lesione|lesioni|lussazione|lussazioni|tunnel carpale|canale di guyon|lisfranc|strangolamento|ischemia|rottura)\b/gi, '<mark class="highlighter-coral">$1</mark>')
       .replace(/\b(arteria|arterie|vena|vene|ramo|rami|nervo|nervi|fascio|fasci|plesso|plessi|anastomosi|decorso)\b/gi, '<mark class="highlighter-cyan">$1</mark>')
@@ -3899,13 +3963,13 @@ function openInspectionPanelForStructure(struct, customTitle = null, customDesc 
   document.getElementById('panel-badge-system').textContent = sysLabel;
   document.getElementById('panel-badge-region').textContent = region;
 
-  // Hero Card Color-Coding (Dark Bento: Sfondo pieno colorato in base al sistema)
+  // Clinical Dossier Card Accent (v3.0: card scura elegante con accento laterale per sistema, mai accecante!)
   const heroCard = document.getElementById('panel-hero-card') || document.getElementById('bento-hero-card');
   if (heroCard) {
-    const popColor = POP_COLORS[sysKey] || '#3B82F6';
-    heroCard.style.backgroundColor = popColor;
-    const isDarkText = (sysKey === 'skeletal' || sysKey === 'joints' || sysKey === 'lymphatic');
-    heroCard.style.color = isDarkText ? '#111114' : '#FFFFFF';
+    const popColor = POP_COLORS[sysKey] || '#2dd4bf';
+    heroCard.style.setProperty('--hero-accent', popColor);
+    heroCard.style.backgroundColor = '';
+    heroCard.style.color = '';
     heroCard.setAttribute('data-system', sysKey);
   }
 
@@ -3926,17 +3990,20 @@ function openInspectionPanelForStructure(struct, customTitle = null, customDesc 
     }
   }
 
+  const cleanAttachmentName = (raw) => (raw || '').replace(/\.(o|e|i)[0-9a-z]*$/i, '').replace(/_/g, ' ').trim();
   if (oiData && (oiData.origins.length > 0 || oiData.insertions.length > 0)) {
     muscleCard.style.display = 'block';
     let html = '';
     if (oiData.origins.length > 0) {
-      html += `<div class="attachment-item-origin"><strong>● Origini (${oiData.origins.length}):</strong><br/>`;
-      html += oiData.origins.map(o => `• ${o.object.replace(/\.o\w*/, '')} <small>(${o.actions.join(', ')})</small>`).slice(0, 4).join('<br/>');
+      const uniqOrig = [...new Map(oiData.origins.map(o => [cleanAttachmentName(o.object), o])).values()];
+      html += `<div class="attachment-item-origin"><strong>● ${isEn ? 'Origins' : 'Origini'} (${oiData.origins.length}):</strong><br/>`;
+      html += uniqOrig.map(o => `• ${cleanAttachmentName(o.object)} <small>(${o.actions.join(', ')})</small>`).slice(0, 4).join('<br/>');
       html += `</div>`;
     }
     if (oiData.insertions.length > 0) {
-      html += `<div class="attachment-item-insertion" style="margin-top:6px;"><strong>● Inserzioni (${oiData.insertions.length}):</strong><br/>`;
-      html += oiData.insertions.map(i => `• ${i.object.replace(/\.e\w*/, '')} <small>(${i.actions.join(', ')})</small>`).slice(0, 4).join('<br/>');
+      const uniqIns = [...new Map(oiData.insertions.map(i => [cleanAttachmentName(i.object), i])).values()];
+      html += `<div class="attachment-item-insertion" style="margin-top:6px;"><strong>● ${isEn ? 'Insertions' : 'Inserzioni'} (${oiData.insertions.length}):</strong><br/>`;
+      html += uniqIns.map(i => `• ${cleanAttachmentName(i.object)} <small>(${i.actions.join(', ')})</small>`).slice(0, 4).join('<br/>');
       html += `</div>`;
     }
     attachmentDetails.innerHTML = html;
@@ -3987,7 +4054,10 @@ function openInspectionPanelForStructure(struct, customTitle = null, customDesc 
     if (organ) {
       organBox.style.display = 'block';
       const organTitle = document.getElementById('organ-box-title');
-      if (organTitle) organTitle.textContent = `${organ.icon || '🫀'} Organo: ${organ.name_it}`;
+      if (organTitle) {
+        const organName = getAppLang() === 'en' ? (organ.name_en || organ.id || organ.name_it) : organ.name_it;
+        organTitle.textContent = `${organ.icon || '🫀'} ${getAppLang() === 'en' ? 'Organ' : 'Organo'}: ${organName}`;
+      }
       const btnWhole = document.getElementById('btn-isolate-whole-organ');
       const btnSub = document.getElementById('btn-isolate-subpart');
       if (appState.isIsolated) {
@@ -4299,10 +4369,11 @@ function populateLandmarksForStructure(struct) {
       _bonePinsVisible = !_bonePinsVisible;
       if (_bonePinsVisible) {
         showIsolatedLeaderLines(struct);
-        showToast(`Pin 3D attivati su ${struct.meta?.name_it || struct.id}`);
+        const boneDisp = getLocalizedStructName(struct, struct.id);
+        showToast(getAppLang() === 'en' ? `3D Pins enabled on ${boneDisp}` : `Pin 3D attivati su ${boneDisp}`);
       } else {
         clearIsolatedLeaderLines();
-        showToast('Pin 3D nascosti');
+        showToast(getAppLang() === 'en' ? '3D Pins hidden' : 'Pin 3D nascosti');
       }
       syncBonePinsToggleUI();
       wakeRenderLoop(25);
@@ -4326,7 +4397,7 @@ function populateLandmarksForStructure(struct) {
     if (filtered.length === 0) {
       const emptyEl = document.createElement('div');
       emptyEl.className = 'landmarks-empty';
-      emptyEl.textContent = 'Nessun rilievo corrispondente al filtro.';
+      emptyEl.textContent = getAppLang() === 'en' ? 'No landmarks match this filter.' : 'Nessun rilievo corrispondente al filtro.';
       list.appendChild(emptyEl);
       return;
     }
@@ -4434,7 +4505,7 @@ function focusLandmark(subpart, struct) {
       const isMatch = b.getAttribute('data-landmark-id') === finalSub.id;
       b.classList.toggle('active', isMatch);
       const cta = b.querySelector('.landmark-btn-cta');
-      if (cta) cta.textContent = isMatch ? 'Attivo' : 'Mostra →';
+      if (cta) cta.textContent = isMatch ? tApp('lm_active') : tApp('lm_show');
     });
   }
   activeLeaderCallouts.forEach(c => {
@@ -4443,7 +4514,7 @@ function focusLandmark(subpart, struct) {
     c.svgPin?.classList.toggle('active', isMatch);
   });
 
-  // Aggiorna scheda ispezione (fix ID panel-hero-card + Wikipedia dinamica!)
+  // Aggiorna scheda ispezione (Clinical Dossier dark card + Wikipedia dinamica!)
   const titleItEl = document.getElementById('panel-title-it');
   const titleLaEl = document.getElementById('panel-title-la');
   if (titleItEl) titleItEl.textContent = cleanTitle;
@@ -4452,13 +4523,18 @@ function focusLandmark(subpart, struct) {
   const heroCard = document.getElementById('panel-hero-card');
   if (heroCard) {
     const sysKey = struct.system || 'skeletal';
-    heroCard.style.backgroundColor = POP_COLORS[sysKey] || '#F59E0B';
-    heroCard.style.color = (sysKey === 'skeletal' || sysKey === 'joints' || sysKey === 'lymphatic') ? '#111114' : '#FFFFFF';
+    heroCard.style.setProperty('--hero-accent', POP_COLORS[sysKey] || '#2dd4bf');
+    heroCard.style.backgroundColor = '';
+    heroCard.style.color = '';
   }
 
-  const rawText = finalSub.description || (state.structures[finalSub.id]?.description) ||
-    `${cleanTitle}${cleanLa ? ` (${cleanLa})` : ''} è un punto di repere osseo di: ${struct.meta?.name_it || struct.id}.`;
-  populateAnastasiAccordion(rawText, cleanTitle, struct.system || 'skeletal', struct.meta?.region || 'Corpo Umano');
+  const isEnLm = getAppLang() === 'en';
+  const parentBoneDisp = getLocalizedStructName(struct, struct.id);
+  const rawText = (!isEnLm && (finalSub.description || state.structures[finalSub.id]?.description)) ||
+    (isEnLm
+      ? `${cleanTitle}${cleanLa ? ` (${cleanLa})` : ''} is an osteological landmark of ${parentBoneDisp}.`
+      : `${cleanTitle}${cleanLa ? ` (${cleanLa})` : ''} è un punto di repere osseo di: ${parentBoneDisp}.`);
+  populateAnastasiAccordion(rawText, cleanTitle, struct.system || 'skeletal', struct.meta?.region || (isEnLm ? 'Human Body' : 'Corpo Umano'));
 
   const wikiCard = document.getElementById('panel-wiki-card');
   if (wikiCard) {
@@ -4497,7 +4573,7 @@ function focusLandmark(subpart, struct) {
   _forceLabelUpdate = true;
   wakeRenderLoop(50);
 
-  showToast(`Repere: ${cleanTitle}`);
+  showToast(getAppLang() === 'en' ? `Landmark: ${cleanTitle}` : `Repere: ${cleanTitle}`);
 }
 
 function hideLandmarkPointer() {
@@ -5483,16 +5559,19 @@ function resolveAnatomicalParent(term) {
 function openTheoreticalPanel(titleIt, titleLa, systemKey, region, description) {
   const panel = document.getElementById('inspection-panel');
   if (!panel) return;
+  const isEn = getAppLang() === 'en';
+  const sysLabel = tApp(`sys_${systemKey}`) || state.systems[systemKey]?.label || systemKey;
 
   document.getElementById('panel-title-it').textContent = titleIt;
   document.getElementById('panel-title-la').textContent = titleLa || '';
-  document.getElementById('panel-badge-system').textContent = state.systems[systemKey]?.label || systemKey;
-  document.getElementById('panel-badge-region').textContent = region || 'Corpo Umano';
+  document.getElementById('panel-badge-system').textContent = sysLabel;
+  document.getElementById('panel-badge-region').textContent = region || (isEn ? 'Human Body' : 'Corpo Umano');
 
-  const heroCard = document.getElementById('bento-hero-card');
+  const heroCard = document.getElementById('panel-hero-card');
   if (heroCard) {
-    heroCard.style.backgroundColor = POP_COLORS[systemKey] || '#FFFFFF';
-    heroCard.style.color = (systemKey === 'muscular' || systemKey === 'cardiovascular' || systemKey === 'nervous') ? '#FFFFFF' : '#141416';
+    heroCard.style.setProperty('--hero-accent', POP_COLORS[systemKey] || '#2dd4bf');
+    heroCard.style.backgroundColor = '';
+    heroCard.style.color = '';
   }
 
   const muscleCard = document.getElementById('muscle-attachment-card');
@@ -5502,8 +5581,10 @@ function openTheoreticalPanel(titleIt, titleLa, systemKey, region, description) 
   const hollowBox = document.getElementById('hollow-organ-controls');
   if (hollowBox) hollowBox.style.display = 'none';
 
-  const rawText = description || `Struttura anatomica: ${titleIt}. Appartiene al sistema ${state.systems[systemKey]?.label || systemKey} nel distretto di ${region || 'Corpo Umano'}.`;
-  populateAnastasiAccordion(rawText, titleIt, systemKey, region || 'Corpo Umano');
+  const rawText = (!isEn && description) || (isEn
+    ? `Anatomical structure: ${titleIt}. Part of the ${sysLabel} system (${region || 'Human Body'}).`
+    : `Struttura anatomica: ${titleIt}. Appartiene al sistema ${sysLabel} nel distretto di ${region || 'Corpo Umano'}.`);
+  populateAnastasiAccordion(rawText, titleIt, systemKey, region || (isEn ? 'Human Body' : 'Corpo Umano'));
 
   const wikiCard = document.getElementById('panel-wiki-card');
   if (wikiCard) {
@@ -5673,6 +5754,18 @@ function performSearch(query) {
     return;
   }
 
+  const isEnSearch = getAppLang() === 'en';
+  const localizeRegion = (reg) => {
+    if (!isEnSearch) return reg || 'Corpo Umano';
+    const map = {
+      'Corpo Umano': 'Human Body', 'Testa e Collo': 'Head & Neck', 'Testa': 'Head', 'Cranio': 'Skull',
+      'Torace': 'Thorax', 'Addome': 'Abdomen', 'Addome e Pelvi': 'Abdomen & Pelvis', 'Pelvi': 'Pelvis',
+      'Arto Superiore': 'Upper Limb', 'Arto Inferiore': 'Lower Limb', 'Colonna Vertebrale': 'Spine',
+      'Base Cranica': 'Skull Base'
+    };
+    return map[reg] || reg || 'Human Body';
+  };
+
   dropdown.innerHTML = results.map(r => {
     const isDirect3D = state.structuresRegistry.has(r.name) || state.structuresRegistry.has(r.name.replace(/\.[a-z]$/i, ''));
     const isLandmark = r.isLandmark || !!r.contact;
@@ -5680,37 +5773,41 @@ function performSearch(query) {
 
     let badgeHtml = '';
     if (r.system === 'skull_suture') {
-      badgeHtml = '<span class="badge" style="background:rgba(245,158,11,0.22); color:#FBBF24; font-size:10px; border:1px solid rgba(245,158,11,0.45); font-weight:700;">Sutura Cranio</span>';
+      badgeHtml = `<span class="badge" style="background:rgba(245,158,11,0.22); color:#FBBF24; font-size:10px; border:1px solid rgba(245,158,11,0.45); font-weight:700;">${isEnSearch ? 'Cranial Suture' : 'Sutura Cranio'}</span>`;
     } else if (r.system === 'skull_point') {
-      badgeHtml = '<span class="badge" style="background:rgba(245,158,11,0.22); color:#FDE68A; font-size:10px; border:1px solid rgba(245,158,11,0.45); font-weight:700;">Punto Cranico</span>';
+      badgeHtml = `<span class="badge" style="background:rgba(245,158,11,0.22); color:#FDE68A; font-size:10px; border:1px solid rgba(245,158,11,0.45); font-weight:700;">${isEnSearch ? 'Cranial Point' : 'Punto Cranico'}</span>`;
     } else if (r.system === 'skull_foramen') {
-      badgeHtml = '<span class="badge" style="background:rgba(56,189,248,0.22); color:#7DD3FC; font-size:10px; border:1px solid rgba(56,189,248,0.45); font-weight:700;">Foro Base</span>';
+      badgeHtml = `<span class="badge" style="background:rgba(56,189,248,0.22); color:#7DD3FC; font-size:10px; border:1px solid rgba(56,189,248,0.45); font-weight:700;">${isEnSearch ? 'Base Foramen' : 'Foro Base'}</span>`;
     } else if (r.system === 'skull_nerve') {
-      badgeHtml = '<span class="badge" style="background:rgba(250,204,21,0.22); color:#FDE047; font-size:10px; border:1px solid rgba(250,204,21,0.45); font-weight:700;">Nervo I–XII</span>';
+      badgeHtml = `<span class="badge" style="background:rgba(250,204,21,0.22); color:#FDE047; font-size:10px; border:1px solid rgba(250,204,21,0.45); font-weight:700;">${isEnSearch ? 'CN I–XII' : 'Nervo I–XII'}</span>`;
     } else if (isOI) {
-      badgeHtml = '<span class="badge badge-oi" style="background:rgba(239,68,68,0.22); color:#F87171; font-size:10px; border:1px solid rgba(239,68,68,0.45); font-weight:700;">[Origine/Inserzione]</span>';
+      badgeHtml = `<span class="badge badge-oi" style="background:rgba(239,68,68,0.22); color:#F87171; font-size:10px; border:1px solid rgba(239,68,68,0.45); font-weight:700;">${isEnSearch ? 'Origin / Insertion' : 'Origine / Inserzione'}</span>`;
     } else if (isDirect3D) {
-      badgeHtml = '<span class="badge" style="background:rgba(0,229,255,0.18); color:#00e5ff; font-size:10px; border:1px solid rgba(0,229,255,0.35);">3D</span>';
+      badgeHtml = '<span class="badge" style="background:rgba(45,212,191,0.18); color:#2dd4bf; font-size:10px; border:1px solid rgba(45,212,191,0.35);">3D</span>';
     } else if (isLandmark) {
-      badgeHtml = '<span class="badge" style="background:rgba(255,215,0,0.18); color:#ffd700; font-size:10px; border:1px solid rgba(255,215,0,0.35);">Repere 3D</span>';
+      badgeHtml = `<span class="badge" style="background:rgba(255,215,0,0.18); color:#ffd700; font-size:10px; border:1px solid rgba(255,215,0,0.35);">${isEnSearch ? '3D Landmark' : 'Repere 3D'}</span>`;
     }
 
     const sysLabel = r.system === 'skull_suture'
-      ? (r.sutureType || 'Sutura')
+      ? (isEnSearch ? 'Cranial Suture' : (r.sutureType || 'Sutura'))
       : r.system === 'skull_point'
-        ? 'Craniometria'
-        : (isOI ? 'Origini / Inserzioni' : (state.systems[r.system]?.label || r.system));
+        ? (isEnSearch ? 'Craniometry' : 'Craniometria')
+        : (isOI ? (isEnSearch ? 'Origins & Insertions' : 'Origini / Inserzioni') : (tApp(`sys_${r.system}`) || state.systems[r.system]?.label || r.system));
+
+    const dispTitle = isEnSearch
+      ? getLocalizedStructName(r, r.name)
+      : (r.name_it || r.name);
 
     return `
       <div class="search-item ${isOI ? 'is-oi-result' : ''}" data-canonical="${r.name}">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <div class="search-item-it">${r.name_it || r.name}</div>
+          <div class="search-item-it">${dispTitle}</div>
           ${badgeHtml}
         </div>
         <div class="search-item-la">${r.name_la || r.name_en || ''}</div>
         <div class="search-item-meta">
           <span class="badge badge-system">${sysLabel}</span>
-          <span class="badge badge-region">${r.region || 'Corpo Umano'}</span>
+          <span class="badge badge-region">${localizeRegion(r.region)}</span>
         </div>
       </div>
     `;
@@ -5978,10 +6075,12 @@ function findAndFocusStructure(queryName) {
       }
     }
     
+    const isEnToast = getAppLang() === 'en';
     if (customTitle) {
-      showToast(`Indicato con freccia: ${customTitle}`);
+      showToast(isEnToast ? `Landmark: ${customTitle}` : `Indicato con freccia: ${customTitle}`);
     } else {
-      showToast(`Evidenziato: ${struct.meta?.name_it || struct.id}`);
+      const dispStruct = getLocalizedStructName(struct, struct.id);
+      showToast(isEnToast ? `Selected: ${dispStruct}` : `Evidenziato: ${dispStruct}`);
     }
     return;
   }
@@ -6247,7 +6346,9 @@ function initPWAOfflineSupport() {
   // Registra il Service Worker (funziona su HTTPS GitHub Pages e localhost)
   if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
     navigator.serviceWorker.register('./sw.js').then(() => {
-      if (statusEl) statusEl.textContent = 'Modalità offline pronta: i modelli visitati vengono salvati in cache.';
+      if (statusEl) statusEl.textContent = getAppLang() === 'en'
+        ? 'Offline mode ready: visited 3D models are cached automatically.'
+        : 'Modalità offline pronta: i modelli visitati vengono salvati in cache.';
     }).catch((err) => {
       console.warn('[KORP3D PWA] SW non registrato:', err);
     });
