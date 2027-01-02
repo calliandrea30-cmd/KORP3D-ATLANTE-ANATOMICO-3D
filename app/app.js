@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { SkullStudioController, SKULL_SUTURES, CRANIOMETRIC_POINTS, SKULL_BONES, SKULL_FORAMINA, CRANIAL_NERVES } from './skull_studio.js';
@@ -1161,6 +1162,7 @@ function showToast(text, duration = 2500) {
 
 // --- DATA & MODEL LOADING ---
 const gltfLoader = new GLTFLoader();
+gltfLoader.setMeshoptDecoder(MeshoptDecoder);
 
 async function init() {
   initUI();
@@ -1287,7 +1289,7 @@ async function init() {
   initClippingTool();
   updateBreadcrumb(null);
 
-  updateLoadingProgress(100, "KORP3D v6.1 Pronto!");
+  updateLoadingProgress(100, "KORP3D v8.2 Pronto!");
 
   // Supporto Deep-Link URL completi da Homepage KORP3D e shortcut PWA:
   // ?mode=body|skull|dental|organs & ?organ=heart|respiratory|digestive|urinary|genital & ?tab=foramina|sutures|points|bones & ?region=... & ?search=...
@@ -1475,24 +1477,46 @@ function updateActiveRaycastMeshes() {
 
 function updateLoadingProgress(pct, statusText) {
   const bar = document.getElementById('progress-bar-fill');
+  const ring = document.getElementById('loading-ring-progress');
   const status = document.getElementById('loading-status');
   const pctEl = document.getElementById('loading-pct');
+  const liveDot = document.getElementById('loading-live-dot');
+  const c1 = document.getElementById('load-chip-1');
+  const c2 = document.getElementById('load-chip-2');
+  const c3 = document.getElementById('load-chip-3');
+
   const p = Math.max(0, Math.min(100, Math.round(pct)));
   if (bar) {
     bar.style.transform = `scaleX(${p / 100})`;
     bar.parentElement?.setAttribute('aria-valuenow', String(p));
   }
+  if (ring) {
+    const circumference = 2 * Math.PI * 50; // r = 50 -> 314.159
+    ring.style.strokeDashoffset = String(circumference * (1 - p / 100));
+  }
   if (pctEl) pctEl.textContent = `${p}%`;
+  if (liveDot) liveDot.classList.toggle('ready', p >= 100);
+
+  // Live 3-step chip progression
+  if (c1 && c2 && c3) {
+    c1.classList.toggle('done', p >= 12);
+    c1.classList.toggle('active', p < 12);
+    c2.classList.toggle('done', p >= 92);
+    c2.classList.toggle('active', p >= 12 && p < 92);
+    c3.classList.toggle('done', p >= 100);
+    c3.classList.toggle('active', p >= 92 && p < 100);
+  }
+
   if (status) {
     const isEn = getAppLang() === 'en';
     if (isEn) {
       let enTxt = statusText
+        .replace('Caricamento database anatomico TA2...', 'Loading anatomical TA2 database...')
         .replace('Caricamento database anatomico...', 'Loading anatomical TA2 database...')
+        .replace('Caricamento Scheletrico', 'Loading Skeleton')
         .replace('Caricamento Scheletro', 'Loading Skeleton')
         .replace('Caricamento Articolazioni', 'Loading Joints')
-        .replace('KORP3D v4.0 Pronto!', 'KORP3D v4.0 Ready!')
-        .replace('KORP3D v3.0 Pronto!', 'KORP3D v4.0 Ready!')
-        .replace('KORP3D v2.0 Pronto!', 'KORP3D v4.0 Ready!');
+        .replace(/KORP3D v[\d.]+ Pronto!/, 'KORP3D v8.2 Ready!');
       status.textContent = enTxt;
     } else {
       status.textContent = statusText;
@@ -1522,17 +1546,44 @@ function loadSystemModel(systemKey, filePath, onProgressCallback) {
             node.matrixAutoUpdate = false;
             node.updateMatrix();
 
-            let canonicalName = node.name;
-            // Unifica solo se il genitore NON è una mesh (es. ossa raggruppate sotto un Empty).
-            // Per vasi sanguigni e linfatici, ogni ramo è una mesh indipendente e deve mantenere la propria identità!
-            if (node.parent && node.parent !== gltf.scene && !node.parent.isMesh) {
-              if (node.parent.userData && node.parent.userData.name) {
-                canonicalName = node.parent.userData.name;
-              } else if (node.parent.name && node.parent.name.length > 0) {
-                canonicalName = node.parent.name;
+            let canonicalName = node.name || '';
+            const findNearestNamedAncestor = (startNode) => {
+              let anc = startNode;
+              while (anc && anc !== gltf.scene) {
+                const nm = (anc.userData && anc.userData.name) || anc.name || '';
+                if (nm && !/^(mesh|primitive|object)([_\s-]?\d+)?$/i.test(nm)) {
+                  return nm;
+                }
+                anc = anc.parent;
               }
+              return '';
+            };
+
+            const parent = node.parent && node.parent !== gltf.scene ? node.parent : null;
+            // Un Group creato da gltf-transform quantize per un nodo che aveva sia mesh propria sia figli anatomici
+            // contiene sempre almeno un figlio senza nome (la mesh quantizzata del genitore).
+            // Un Group multi-primitiva di Three.js NON ha figli senza nome: tutte le primitive appartengono al genitore.
+            const parentIsQuantWrapperOwner = Boolean(
+              parent && !parent.isMesh && parent.children.some((c) => !(c.userData?.name || c.name))
+            );
+            const nodeIsUnnamedOrPrimitive =
+              !canonicalName ||
+              /^(mesh|primitive|object)([_\s-]?\d+)?$/i.test(canonicalName) ||
+              /_\d+$/.test(canonicalName) ||
+              /_primitive\d+$/i.test(canonicalName);
+
+            if (nodeIsUnnamedOrPrimitive) {
+              const ancName = findNearestNamedAncestor(parent);
+              if (ancName) canonicalName = ancName;
+            } else if (parent && !parent.isMesh && !parentIsQuantWrapperOwner) {
+              const ancName = findNearestNamedAncestor(parent);
+              if (ancName) canonicalName = ancName;
             } else if (node.userData && node.userData.name) {
               canonicalName = node.userData.name;
+            }
+
+            if (canonicalName && (!node.name || nodeIsUnnamedOrPrimitive || (parent && !parent.isMesh && !parentIsQuantWrapperOwner))) {
+              node.name = canonicalName;
             }
 
             const cleanSpaced = canonicalName.replace(/_/g, ' ');

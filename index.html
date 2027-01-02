@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="landing.css?v=8.1">
+  <link rel="stylesheet" href="landing.css?v=8.2">
 </head>
 <body>
   <a href="#main-shell" class="skip-link" data-i18n="skip_to_content">Vai al contenuto principale</a>
@@ -80,7 +80,8 @@
             <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
           </div>
           <a href="app/" class="cta-pill-primary" data-app-link="app/">
-            <span data-i18n="nav_launch">Avvia 3D</span>
+            <svg class="cta-3d-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+            <span data-i18n="nav_launch">Apri Modello 3D</span>
             <span class="pill-arrow" aria-hidden="true">↗</span>
           </a>
         </div>
@@ -135,7 +136,13 @@
 
               <div class="hero-cta-group">
                 <a href="app/" class="btn-hero-launch" data-app-link="app/">
-                  <span data-i18n="hero_cta">Esplora Corpo 3D</span>
+                  <span class="btn-launch-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+                  </span>
+                  <span class="btn-launch-copy">
+                    <strong data-i18n="hero_cta">Apri Modello 3D</strong>
+                    <small data-i18n="hero_cta_sub">Avvio istantaneo · Gratis nel browser</small>
+                  </span>
                   <span class="btn-circle-arrow" aria-hidden="true">↗</span>
                 </a>
                 <a href="#studios-section" class="btn-hero-glass">
@@ -173,7 +180,7 @@
           </div>
 
           <!-- CENTER COLUMN: UNOBSTRUCTED COMPLETE HUMAN BODY HERO SUBJECT -->
-          <div class="hero-center-figure">
+          <a href="app/" class="hero-center-figure" data-app-link="app/" aria-label="Apri Modello 3D Interattivo">
             <div class="figure-pedestal-shadow" aria-hidden="true"></div>
             <img
               src="assets/renders/hero-body-ecorche.webp"
@@ -202,7 +209,12 @@
               height="1215"
               loading="lazy"
             >
-          </div>
+            <span class="hero-figure-launch-pill">
+              <span class="figure-live-dot" aria-hidden="true"></span>
+              <span data-i18n="hero_figure_cta">Tocca per aprire in 3D</span>
+              <span class="figure-launch-arrow" aria-hidden="true">↗</span>
+            </span>
+          </a>
 
           <!-- RIGHT COLUMN: FROSTED GLASS FLOATING SPEC CARD (Never overlaps body!) -->
           <div class="hero-right-col">
@@ -496,6 +508,6 @@
     </div>
   </div>
 
-  <script src="landing.js?v=8.1" defer></script>
+  <script src="landing.js?v=8.2" defer></script>
 </body>
 </html>

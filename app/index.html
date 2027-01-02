@@ -68,7 +68,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=8.0">
+  <link rel="stylesheet" href="style.css?v=8.2">
   <script>
     if (new URLSearchParams(window.location.search).get('embed') === '1') {
       document.documentElement.classList.add('embed-mode');
@@ -84,24 +84,79 @@
   <!-- 3D Viewport Canvas -->
   <canvas id="canvas3d"></canvas>
 
-  <!-- Loading Overlay (KORP3D v4.0 Minimalist Dark Studio Boot) -->
+  <!-- Loading Overlay (KORP3D v8.2 Spatial Medical Studio Loader) -->
   <div id="loading-overlay">
-    <div class="loading-minimal">
-      <div class="loading-brand-row">
-        <img src="icon-192.png" class="loading-logo-img" alt="KORP3D" width="36" height="36">
-        <div class="loading-title">KORP<span>3D</span></div>
-        <span class="loading-ver-pill">v8.0</span>
-      </div>
-      <div class="loading-subtitle" data-i18n="load_subtitle">Atlante di Anatomia Umana 3D</div>
+    <div class="loading-ambient-orb orb-a" aria-hidden="true"></div>
+    <div class="loading-ambient-orb orb-b" aria-hidden="true"></div>
+    <div class="loading-grid-bg" aria-hidden="true"></div>
 
-      <div class="loading-progress-meta">
-        <span class="loading-status" id="loading-status">Inizializzazione modelli anatomici...</span>
-        <span class="loading-pct" id="loading-pct">0%</span>
+    <div class="loading-minimal">
+      <!-- Spatial Orbital Emblem + Live Circular Progress Ring -->
+      <div class="loading-visual-stage" aria-hidden="true">
+        <div class="loading-orbit-outer"></div>
+        <div class="loading-orbit-dashed"></div>
+        <svg class="loading-ring-svg" viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="korpLoaderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1D5BFF"/>
+              <stop offset="55%" stop-color="#38BDF8"/>
+              <stop offset="100%" stop-color="#10B981"/>
+            </linearGradient>
+          </defs>
+          <circle class="loading-ring-track" cx="60" cy="60" r="50" />
+          <circle class="loading-ring-progress" id="loading-ring-progress" cx="60" cy="60" r="50" />
+        </svg>
+        <div class="loading-core-badge">
+          <img src="icon-192.png" class="loading-logo-img" alt="KORP3D" width="44" height="44">
+          <span class="loading-scan-beam"></span>
+        </div>
       </div>
+
+      <!-- Brand & Live Big Percentage -->
+      <div class="loading-head-grid">
+        <div class="loading-brand-stack">
+          <div class="loading-brand-row">
+            <div class="loading-title">KORP<span>3D</span></div>
+            <span class="loading-ver-pill">v8.2</span>
+          </div>
+          <div class="loading-subtitle" data-i18n="load_subtitle">Atlante di Anatomia Umana 3D</div>
+        </div>
+        <div class="loading-pct-wrap">
+          <span class="loading-pct" id="loading-pct">0%</span>
+        </div>
+      </div>
+
+      <!-- Shimmer Linear Progress Bar -->
       <div class="progress-bar-container" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <div class="progress-bar-fill" id="progress-bar-fill"></div>
       </div>
-      <div class="loading-tip" data-i18n="load_tip">Suggerimento: doppio clic su un organo per isolarlo, oppure apri lo Studio Cranio in alto.</div>
+
+      <!-- Live Status Row -->
+      <div class="loading-progress-meta">
+        <span class="loading-live-dot" id="loading-live-dot" aria-hidden="true"></span>
+        <span class="loading-status" id="loading-status">Inizializzazione modelli anatomici...</span>
+      </div>
+
+      <!-- 3-Step Pipeline Badges -->
+      <div class="loading-steps-row" aria-label="Stato caricamento">
+        <div class="loading-step-chip active" id="load-chip-1">
+          <span class="step-dot"></span>
+          <span data-i18n="load_step1">Nomenclatura TA2</span>
+        </div>
+        <div class="loading-step-chip" id="load-chip-2">
+          <span class="step-dot"></span>
+          <span data-i18n="load_step2">Modelli 3D</span>
+        </div>
+        <div class="loading-step-chip" id="load-chip-3">
+          <span class="step-dot"></span>
+          <span data-i18n="load_step3">Reperi &amp; Studio</span>
+        </div>
+      </div>
+
+      <div class="loading-tip">
+        <svg class="loading-tip-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/></svg>
+        <span data-i18n="load_tip">Suggerimento: doppio clic su un organo per isolarlo, oppure apri lo Studio Cranio in alto.</span>
+      </div>
     </div>
   </div>
 
@@ -1041,7 +1096,7 @@
   </div>
 
   <!-- Universal Bundled Engine -->
-  <script src="bundle.js?v=8.1"></script>
+  <script src="bundle.js?v=8.2"></script>
   <noscript>
     <main style="max-width:760px;margin:40px auto;padding:24px;color:#F8FAFC;font-family:Inter,sans-serif;">
       <h1>KORP3D — Atlante Anatomico 3D Online Gratuito</h1>
