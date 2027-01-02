@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://calliandrea30-cmd.github.io/KORP3D-ATLANTE-ANATOMICO-3D/sitemap.xml
+Sitemap: https://korp3d.github.io/sitemap.xml

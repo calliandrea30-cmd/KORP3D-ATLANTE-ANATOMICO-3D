@@ -135,7 +135,7 @@
       h_kofi_t: 'Sostieni lo sviluppo su Ko-fi',
       h_kofi_d: 'Nessun abbonamento e nessuna pubblicità. Se usi KORP3D per preparare gli esami, puoi contribuire volontariamente con un caffè.',
       kofi_cta: 'Sostieni su Ko-fi ↗',
-      footer_legal: 'Modelli 3D derivati da <strong>Z-Anatomy</strong> (CC BY-SA 4.0), <strong>BodyParts3D / DBCLS</strong> (CC BY-SA 2.1 JP) e contributi inclusi in Z-Anatomy (CAHID Dundee CC BY 4.0; Inner Ear CC BY-NC-SA 4.0; Kidney CC BY-NC 4.0). Voci <strong>Wikipedia</strong> (CC BY-SA 4.0) e nomenclatura <strong>TA2</strong>. <a href="https://github.com/calliandrea30-cmd/KORP3D-ATLANTE-ANATOMICO-3D/blob/main/ATTRIBUTIONS.md" target="_blank" rel="noopener">Attribuzioni e licenze</a>.',
+      footer_legal: 'Modelli 3D derivati da <strong>Z-Anatomy</strong> (CC BY-SA 4.0), <strong>BodyParts3D / DBCLS</strong> (CC BY-SA 2.1 JP) e contributi inclusi in Z-Anatomy (CAHID Dundee CC BY 4.0; Inner Ear CC BY-NC-SA 4.0; Kidney CC BY-NC 4.0). Voci <strong>Wikipedia</strong> (CC BY-SA 4.0) e nomenclatura <strong>TA2</strong>. <a href="https://github.com/korp3d/korp3d.github.io/blob/main/ATTRIBUTIONS.md" target="_blank" rel="noopener">Attribuzioni e licenze</a>.',
       footer_disclaimer: 'Esclusivamente a scopo didattico e informativo: KORP3D non è un dispositivo medico e non sostituisce testi accademici, diagnosi o consulenze mediche.'
     },
     en: {
@@ -222,7 +222,7 @@
       h_kofi_t: 'Support development on Ko-fi',
       h_kofi_d: 'No subscription and no ads. If KORP3D helps you prepare for exams, you can make a voluntary contribution.',
       kofi_cta: 'Support on Ko-fi ↗',
-      footer_legal: '3D models derived from <strong>Z-Anatomy</strong> (CC BY-SA 4.0), <strong>BodyParts3D / DBCLS</strong> (CC BY-SA 2.1 JP), and sub-models included via Z-Anatomy (CAHID Dundee CC BY 4.0; Inner Ear CC BY-NC-SA 4.0; Kidney CC BY-NC 4.0). <strong>Wikipedia</strong> (CC BY-SA 4.0) &amp; <strong>TA2</strong>. <a href="https://github.com/calliandrea30-cmd/KORP3D-ATLANTE-ANATOMICO-3D/blob/main/ATTRIBUTIONS.md" target="_blank" rel="noopener">Attributions &amp; licenses</a>.',
+      footer_legal: '3D models derived from <strong>Z-Anatomy</strong> (CC BY-SA 4.0), <strong>BodyParts3D / DBCLS</strong> (CC BY-SA 2.1 JP), and sub-models included via Z-Anatomy (CAHID Dundee CC BY 4.0; Inner Ear CC BY-NC-SA 4.0; Kidney CC BY-NC 4.0). <strong>Wikipedia</strong> (CC BY-SA 4.0) &amp; <strong>TA2</strong>. <a href="https://github.com/korp3d/korp3d.github.io/blob/main/ATTRIBUTIONS.md" target="_blank" rel="noopener">Attributions &amp; licenses</a>.',
       footer_disclaimer: 'For educational and informational use only: KORP3D is not a medical device and does not replace academic textbooks, clinical diagnosis, or medical advice.'
     }
   };

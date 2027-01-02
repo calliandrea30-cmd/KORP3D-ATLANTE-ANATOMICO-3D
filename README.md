@@ -7,7 +7,7 @@
 **Atlante anatomico 3D gratuito e bilingue (IT / EN) utilizzabile direttamente dal browser, pensato per studenti di Medicina, Odontoiatria, Infermieristica, Fisioterapia, Osteopatia e Scienze Motorie.**  
 Permette di esplorare gli 8 apparati del corpo umano, oltre 1.200 reperi ossei, lo Studio del Cranio, le arcate dentarie FDI e i moduli dedicati ai singoli organi su PC, Mac, iPad e smartphone senza installare programmi.
 
-[![Apri KORP3D Online](https://img.shields.io/badge/Apri_KORP3D_Online-GitHub_Pages-1D5BFF?style=for-the-badge&logo=githubpages&logoColor=white)](https://calliandrea30-cmd.github.io/KORP3D-ATLANTE-ANATOMICO-3D/)
+[![Apri KORP3D Online](https://img.shields.io/badge/Apri_KORP3D_Online-GitHub_Pages-1D5BFF?style=for-the-badge&logo=githubpages&logoColor=white)](https://korp3d.github.io/)
 [![Attribuzioni e Licenze](https://img.shields.io/badge/Fonti-Z--Anatomy_%2B_BodyParts3D_%2B_Wikipedia-10B981?style=for-the-badge)](./ATTRIBUTIONS.md)
 [![Licenza](https://img.shields.io/badge/Licenza-CC_BY--SA_/_NC--SA_4.0-334155?style=for-the-badge)](./LICENSE)
 [![Sostieni su Ko-fi](https://img.shields.io/badge/Sostieni_su_Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/calliandrea)
