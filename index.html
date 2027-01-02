@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="landing.css?v=8.2">
+  <link rel="stylesheet" href="landing.css?v=8.3">
 </head>
 <body>
   <a href="#main-shell" class="skip-link" data-i18n="skip_to_content">Vai al contenuto principale</a>
@@ -55,6 +55,7 @@
             <a href="#studios-section" class="nav-pill-link" data-i18n="nav_organs">Apparati</a>
             <a href="app/?mode=skull" class="nav-pill-link" data-app-link="app/?mode=skull" data-i18n="nav_skull">Cranio</a>
             <a href="app/?mode=dental" class="nav-pill-link" data-app-link="app/?mode=dental" data-i18n="nav_dental">Odonto</a>
+            <a href="app/?mode=game" class="nav-pill-link nav-pill-game" data-app-link="app/?mode=game" data-i18n="nav_game">🔥 Gioca</a>
           </nav>
           <div class="pill-search-wrap">
             <div class="pill-search-box">
@@ -449,6 +450,54 @@
       </section>
 
       <!-- ==================================================================
+           ADDITIVE SECTION: KORP3D GAME — IMPARA I TERMINI GIOCANDO IN 3D
+           ================================================================== -->
+      <section class="game-promo-band" id="game-section" aria-label="KORP3D Game">
+        <div class="game-promo-left">
+          <span class="game-promo-kicker" data-i18n="gp_kicker">🔥 NUOVO · ACTIVE RECALL 3D · 100% GRATUITO</span>
+          <h2 class="game-promo-title" data-i18n-html="gp_title">Impara l’anatomia <span>giocando in 3D.</span></h2>
+          <p class="game-promo-desc" data-i18n="gp_desc">
+            Una struttura si illumina sul corpo umano 3D: digita il nome in velocità, cliccala direttamente sul modello o mettiti alla prova in modalità Esame — in Italiano, Inglese e Latino TA2.
+          </p>
+          <div class="game-promo-actions">
+            <a href="app/?mode=game" class="btn-game-promo-primary" data-app-link="app/?mode=game">
+              <span data-i18n="gp_cta_play">Apri KORP3D Game</span>
+              <span class="gp-arrow" aria-hidden="true">▶</span>
+            </a>
+            <a href="app/?mode=game&daily=1" class="btn-game-promo-daily" data-app-link="app/?mode=game&daily=1" data-i18n="gp_cta_daily">
+              📅 Sfida del Giorno (10 parti) ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="game-promo-right">
+          <div class="game-promo-modes">
+            <a href="app/?mode=game&unit=skull&gmode=type&play=1" class="gp-mode-pill" data-app-link="app/?mode=game&unit=skull&gmode=type&play=1">
+              <span class="gp-mode-tag">01</span>
+              <div>
+                <strong data-i18n="gp_m1_t">Pratica (Speed-Typing)</strong>
+                <span data-i18n="gp_m1_s">Digita i nomi con testo guida &amp; WPM</span>
+              </div>
+            </a>
+            <a href="app/?mode=game&unit=skull&gmode=find&play=1" class="gp-mode-pill featured" data-app-link="app/?mode=game&unit=skull&gmode=find&play=1">
+              <span class="gp-mode-tag">02</span>
+              <div>
+                <strong data-i18n="gp_m2_t">Trova in 3D</strong>
+                <span data-i18n="gp_m2_s">Ruota il modello e clicca la struttura</span>
+              </div>
+            </a>
+            <a href="app/?mode=game&unit=skull&gmode=recall&play=1" class="gp-mode-pill" data-app-link="app/?mode=game&unit=skull&gmode=recall&play=1">
+              <span class="gp-mode-tag">03</span>
+              <div>
+                <strong data-i18n="gp_m3_t">Modalità Esame</strong>
+                <span data-i18n="gp_m3_s">Solo prima lettera · Record &amp; Trofei 🏆</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
            COMPACT BOTTOM HUB: ENGINE SPECS · PWA OFFLINE · KO-FI
            ================================================================== -->
       <section class="bottom-hub" id="bottom-hub">
@@ -508,6 +557,6 @@
     </div>
   </div>
 
-  <script src="landing.js?v=8.2" defer></script>
+  <script src="landing.js?v=8.3" defer></script>
 </body>
 </html>

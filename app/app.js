@@ -6,11 +6,13 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { SkullStudioController, SKULL_SUTURES, CRANIOMETRIC_POINTS, SKULL_BONES, SKULL_FORAMINA, CRANIAL_NERVES } from './skull_studio.js';
 import { SpecialStudiosController } from './special_studios.js';
+import { GameStudioController } from './game_studio.js';
 import { renderWikipediaBox } from './wiki_service.js';
 import { initAppI18n, getAppLang, setAppLang, tApp, getLocalizedStructName, getLocalizedCategoryLabel, onAppLangChange } from './i18n.js';
 
 let skullStudio = null;
 let specialStudios = null;
+let gameStudio = null;
 const loadedSystems = new Set();
 const loadingSystems = new Set();
 
@@ -1235,10 +1237,44 @@ async function init() {
   });
   specialStudios.initUI();
 
-  // Assicura che cliccando Corpo o Cranio si esca correttamente da Odonto/Articolazioni
-  document.getElementById('mode-btn-body')?.addEventListener('click', () => specialStudios?.exit());
+  // Inizializza KORP3D Game Studio (Active Recall 3D ispirato ad AnatoMax)
+  gameStudio = new GameStudioController({
+    scene,
+    camera,
+    controls,
+    state,
+    animateCameraTo,
+    syncSceneVisibility,
+    wakeRenderLoop,
+    showToast,
+    deselectObject,
+    ensureSystemLoaded,
+    exitOtherStudios: () => {
+      if (skullStudio?.active) skullStudio.exit();
+      if (specialStudios?.active) specialStudios.exit();
+    },
+    inspectMeshInAtlas: (mesh) => {
+      if (!mesh) return;
+      selectObject(mesh);
+      focusSelected();
+    }
+  });
+  gameStudio.initUI();
+
+  // Assicura che cliccando Corpo, Cranio, Odonto o Apparati si esca correttamente dal Game
+  document.getElementById('mode-btn-body')?.addEventListener('click', () => {
+    if (gameStudio?.active) gameStudio.exit();
+    specialStudios?.exit();
+  });
   document.getElementById('mode-btn-skull')?.addEventListener('click', () => {
+    if (gameStudio?.active) gameStudio.exit();
     if (specialStudios?.active) specialStudios.exit();
+  });
+  document.getElementById('mode-btn-dental')?.addEventListener('click', () => {
+    if (gameStudio?.active) gameStudio.exit();
+  });
+  document.getElementById('mode-btn-joints')?.addEventListener('click', () => {
+    if (gameStudio?.active) gameStudio.exit();
   });
 
   // CARICAMENTO PROGRESSIVO VELOCE PER WEB / GITHUB PAGES:
@@ -1326,6 +1362,14 @@ async function init() {
     specialStudios?.enterDental();
   } else if (urlMode === 'organs' || urlMode === 'joints') {
     specialStudios?.enterOrgans(urlOrgan || 'heart');
+  } else if (urlMode === 'game') {
+    gameStudio?.enter({
+      unit: urlParams.get('unit'),
+      mode: urlParams.get('gmode'),
+      level: urlParams.get('level'),
+      daily: urlParams.get('daily') === '1',
+      autostart: urlParams.get('play') === '1'
+    });
   } else if (urlRegion) {
     focusRegion(urlRegion);
   } else if (urlSearch) {
@@ -1358,6 +1402,10 @@ async function init() {
     if (specialStudios && specialStudios.active) {
       if (specialStudios.mode === 'dental') specialStudios.renderDentalPanel();
       else if (specialStudios.mode === 'joints') specialStudios.renderJointsPanel();
+    }
+    if (gameStudio && gameStudio.active) {
+      if (gameStudio.phase === 'lobby') gameStudio.renderLobby();
+      else if (gameStudio.phase === 'playing') gameStudio._renderPromptCard();
     }
   });
 
@@ -2479,8 +2527,8 @@ function initUI() {
           }
         }
 
-        // Mostra il badge fluttuante con il nome localizzato (IT o EN) della struttura
-        if (hoverTooltip) {
+        // Mostra il badge fluttuante con il nome localizzato (IT o EN) della struttura (disattivato in Game Mode per non svelare le risposte!)
+        if (hoverTooltip && !(gameStudio && gameStudio.active)) {
           const struct = state.meshToStructure.get(topMesh);
           const organ = state.meshToOrgan.get(topMesh);
           const labelName = struct
@@ -2527,6 +2575,7 @@ function initUI() {
 
   // Doppio click su canvas: isolamento rapido intero organo vs sotto-parte
   canvas.addEventListener('dblclick', (e) => {
+    if (gameStudio && gameStudio.active) return;
     if (skullStudio && skullStudio.active) {
       if (skullStudio.selectedBoneId) {
         skullStudio.neighborsOnly = !skullStudio.neighborsOnly;
@@ -2636,7 +2685,11 @@ function handleCanvasClick(clientX, clientY) {
 
     const hitMesh = chosenHit.object;
 
-    // Se uno dei moduli specialistici (Cranio / Odonto / Articolazioni) è attivo, delega il click
+    // Se uno dei moduli specialistici (Game / Cranio / Odonto / Articolazioni) è attivo, delega il click
+    if (gameStudio && gameStudio.active) {
+      gameStudio.handleMeshClick(hitMesh);
+      return;
+    }
     if (skullStudio && skullStudio.active) {
       if (skullStudio.handleMeshClick(hitMesh)) {
         return;

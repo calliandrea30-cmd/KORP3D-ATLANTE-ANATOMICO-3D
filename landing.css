@@ -1576,3 +1576,183 @@ body {
     animation-duration: 0.01ms !important;
   }
 }
+
+
+/* ============================================================================
+   ADDITIVE SECTION: KORP3D GAME PROMO BAND & NAV PILL (Zero changes to existing UI)
+   ============================================================================ */
+.nav-pill-game {
+  background: rgba(255, 107, 43, 0.22);
+  color: #FED7AA !important;
+  font-weight: 800;
+}
+.nav-pill-game:hover {
+  background: #FF6B2B !important;
+  color: #FFFFFF !important;
+}
+
+.game-promo-band {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 20px;
+  align-items: center;
+  padding: 26px 28px;
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(ellipse 60% 80% at 90% 10%, rgba(255, 107, 43, 0.22), transparent 60%),
+    linear-gradient(145deg, #0F172A 0%, #172542 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #F8FAFC;
+  box-shadow: 0 24px 48px -22px rgba(15, 23, 42, 0.45);
+}
+
+.game-promo-kicker {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 107, 43, 0.18);
+  border: 1px solid rgba(255, 107, 43, 0.34);
+  color: #FDBA74;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.game-promo-title {
+  margin: 12px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.5vw, 2.15rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: #FFFFFF;
+}
+.game-promo-title span {
+  color: #FF8243;
+}
+
+.game-promo-desc {
+  margin: 10px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #CBD5E1;
+  max-width: 52ch;
+}
+
+.game-promo-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.btn-game-promo-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #FF6B2B 0%, #EA580C 100%);
+  color: #FFFFFF;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 800;
+  box-shadow: 0 14px 28px -10px rgba(255, 107, 43, 0.65);
+  transition: transform 0.18s var(--ease), filter 0.18s;
+}
+.btn-game-promo-primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+.btn-game-promo-primary .gp-arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 0.72rem;
+}
+
+.btn-game-promo-daily {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 18px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  color: #F8FAFC;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  transition: background 0.16s, transform 0.16s;
+}
+.btn-game-promo-daily:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: translateY(-1px);
+}
+
+.game-promo-modes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gp-mode-pill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #F8FAFC;
+  text-decoration: none;
+  transition: background 0.16s, transform 0.16s, border-color 0.16s;
+}
+.gp-mode-pill:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 107, 43, 0.55);
+  transform: translateX(3px);
+}
+.gp-mode-pill.featured {
+  background: rgba(255, 107, 43, 0.14);
+  border-color: rgba(255, 107, 43, 0.36);
+}
+.gp-mode-tag {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #FDBA74;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.gp-mode-pill strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.gp-mode-pill span {
+  display: block;
+  font-size: 0.77rem;
+  color: #CBD5E1;
+  margin-top: 2px;
+}
+
+@media (max-width: 900px) {
+  .game-promo-band { grid-template-columns: 1fr; padding: 20px; }
+}
+@media (max-width: 680px) {
+  .nav-pill-links { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}

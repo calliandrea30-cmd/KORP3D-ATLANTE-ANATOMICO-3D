@@ -68,7 +68,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=8.2">
+  <link rel="stylesheet" href="style.css?v=8.3">
   <script>
     if (new URLSearchParams(window.location.search).get('embed') === '1') {
       document.documentElement.classList.add('embed-mode');
@@ -196,6 +196,10 @@
         <button class="mode-tab" id="mode-btn-joints" role="tab" aria-selected="false">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
           <span data-i18n="mode_joints">Apparati</span>
+        </button>
+        <button class="mode-tab mode-tab-game" id="mode-btn-game" role="tab" aria-selected="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+          <span data-i18n="mode_game">Gioca</span>
         </button>
       </div>
     </div>
@@ -401,6 +405,11 @@
             <span data-i18n="drawer_joints_sub">Cuore · Polmoni · Digerente · Urinario · Genitale</span>
           </button>
         </div>
+        <button class="drawer-feature-card drawer-game-card" id="btn-drawer-game-studio">
+          <div class="feature-card-badge" data-i18n="drawer_game_badge">Active Recall 3D · Gratis</div>
+          <div class="feature-card-title" data-i18n="drawer_game_title">KORP3D Game</div>
+          <div class="feature-card-desc" data-i18n="drawer_game_desc">Pratica, Trova 3D, Esame e Sfida del Giorno in IT, EN e Latino TA2.</div>
+        </button>
       </div>
     </div>
 
@@ -1095,8 +1104,111 @@
     </div>
   </div>
 
+  <!-- ======================================================================
+       KORP3D GAME STUDIO OVERLAYS (Additive Extension — Active Recall 3D)
+       ====================================================================== -->
+  <!-- 1. Game Lobby Overlay -->
+  <div id="game-lobby-overlay" class="game-lobby-overlay" role="dialog" aria-label="KORP3D Game Lobby">
+    <div class="game-lobby-shell">
+      <div class="game-lobby-topbar">
+        <a href="../" class="game-top-back-link">← Home</a>
+        <div class="game-top-brand">
+          <img src="icon-192.png" alt="KORP3D" width="26" height="26">
+          <strong>KORP<span>3D</span></strong>
+          <em>GAME</em>
+        </div>
+        <button type="button" class="game-exit-atlas-btn" id="btn-game-exit-atlas">← Atlante 3D</button>
+      </div>
+      <div id="game-lobby-content" class="game-lobby-content"></div>
+    </div>
+  </div>
+
+  <!-- 2. Distraction-Free In-Round Top HUD -->
+  <header id="game-hud-top" class="game-hud-top" aria-label="Game HUD">
+    <div class="game-hud-left">
+      <button type="button" class="game-hud-circle-btn" id="btn-game-back-lobby" title="Torna alla lobby" aria-label="Esci dal round">✕</button>
+      <div class="game-hud-title" id="game-hud-title">Cranio · Base · Pratica</div>
+    </div>
+    <div class="game-hud-pills">
+      <span class="game-hud-pill pill-streak" title="Streak">🔥 <strong id="game-hud-streak">0</strong></span>
+      <span class="game-hud-pill pill-prog" title="Progresso">🎯 <strong id="game-hud-progress">1/10</strong></span>
+      <span class="game-hud-pill pill-time" title="Tempo">⏱ <strong id="game-hud-timer">0:00</strong></span>
+      <button type="button" class="game-hud-circle-btn" id="btn-game-settings" title="Impostazioni gioco" aria-label="Impostazioni gioco">⚙️</button>
+    </div>
+  </header>
+
+  <!-- 3. Floating UP NEXT Preview Badge (Practise Mode) -->
+  <div id="game-up-next" class="game-up-next" style="display:none;"></div>
+
+  <!-- 4. Find 3D Floating Feedback Pill -->
+  <div id="game-find-feedback" class="game-find-feedback" style="display:none;" role="status" aria-live="polite"></div>
+
+  <!-- 5. Bottom Prompt & Active-Recall Typing Card -->
+  <section id="game-prompt-card" class="game-prompt-card" aria-label="Prompt di gioco">
+    <input type="text" id="game-mobile-input" class="game-mobile-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Digita il nome anatomico">
+    <div class="game-prompt-top">
+      <span class="game-prompt-eyebrow" id="game-prompt-eyebrow">PRATICA · 1 / 10</span>
+      <span class="game-prompt-cat" id="game-prompt-cat">Neurocranio</span>
+    </div>
+
+    <div class="game-typing-slots" id="game-typing-slots" title="Tocca per aprire la tastiera"></div>
+    <div class="game-find-target" id="game-find-target" style="display:none;">Osso frontale</div>
+
+    <div class="game-seg-bar" id="game-seg-bar"></div>
+
+    <div class="game-prompt-bottom">
+      <span class="game-live-metrics" id="game-live-metrics">0/10 fatte · 0 errori</span>
+      <div class="game-prompt-actions">
+        <button type="button" class="g-act-btn" id="btn-game-kbd" title="Apri tastiera (iPad / Mobile)">⌨️</button>
+        <button type="button" class="g-act-btn" id="btn-game-hint">Indizio [Tab]</button>
+        <button type="button" class="g-act-btn danger" id="btn-game-reveal">Mostra risposta</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. End-of-Round Summary Overlay -->
+  <div id="game-summary-overlay" class="game-summary-overlay" role="dialog" aria-modal="true" aria-label="Riepilogo partita">
+    <div id="game-summary-content" class="game-summary-card"></div>
+  </div>
+
+  <!-- 7. Game Settings Modal -->
+  <div id="game-settings-backdrop" class="game-settings-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-label="Impostazioni Gioco">
+    <div class="game-settings-sheet">
+      <div class="gset-head">
+        <h3>⚙️ Impostazioni Gioco</h3>
+        <button type="button" class="game-hud-circle-btn small" id="btn-close-game-settings" aria-label="Chiudi">✕</button>
+      </div>
+
+      <div class="gset-group">
+        <span class="gset-label">Nomenclatura Risposte (IT / EN / Latino TA2)</span>
+        <div class="gset-pills-row">
+          <button type="button" class="gset-pill active" data-gset-nom="auto">Auto (UI)</button>
+          <button type="button" class="gset-pill" data-gset-nom="it">Italiano</button>
+          <button type="button" class="gset-pill" data-gset-nom="en">English</button>
+          <button type="button" class="gset-pill" data-gset-nom="la">Latino TA2</button>
+        </div>
+      </div>
+
+      <div class="gset-group">
+        <span class="gset-label">Colore Evidenziazione 3D</span>
+        <div class="gset-colors-row">
+          <button type="button" class="gset-color-dot active" data-gset-color="orange" style="background:#FF6B2B;" title="Arancio"></button>
+          <button type="button" class="gset-color-dot" data-gset-color="magenta" style="background:#EC4899;" title="Magenta"></button>
+          <button type="button" class="gset-color-dot" data-gset-color="lime" style="background:#22C55E;" title="Verde Lime"></button>
+          <button type="button" class="gset-color-dot" data-gset-color="blue" style="background:#2563EB;" title="Blu"></button>
+        </div>
+      </div>
+
+      <div class="gset-toggles">
+        <button type="button" class="gset-toggle-row active" id="gset-sound"><span>Effetti sonori</span><strong>ON</strong></button>
+        <button type="button" class="gset-toggle-row active" id="gset-ghost"><span>Contesto anatomico trasparente</span><strong>ON</strong></button>
+        <button type="button" class="gset-toggle-row" id="gset-rotate"><span>Auto-rotazione modello</span><strong>OFF</strong></button>
+      </div>
+    </div>
+  </div>
+
   <!-- Universal Bundled Engine -->
-  <script src="bundle.js?v=8.2"></script>
+  <script src="bundle.js?v=8.3"></script>
   <noscript>
     <main style="max-width:760px;margin:40px auto;padding:24px;color:#F8FAFC;font-family:Inter,sans-serif;">
       <h1>KORP3D — Atlante Anatomico 3D Online Gratuito</h1>
