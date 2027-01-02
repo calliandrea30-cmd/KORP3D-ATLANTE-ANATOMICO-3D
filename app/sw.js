@@ -5,7 +5,7 @@
 // - API Wikipedia: Network-First (non blocca mai se offline)
 // ============================================================================
 
-const CORE_CACHE = 'korp3d-core-v8.3';
+const CORE_CACHE = 'korp3d-core-v9.0';
 const MODELS_CACHE = 'korp3d-models-v2';
 
 const CORE_ASSETS = [

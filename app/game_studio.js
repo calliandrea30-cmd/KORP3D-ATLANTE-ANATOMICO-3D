@@ -15,10 +15,33 @@ const STORAGE_KEY = 'korp3d_game_stats_v1';
 
 // Color palettes for 3D target highlight (selectable in Game Settings)
 const HIGHLIGHT_PRESETS = {
-  orange: { hex: 0xff6b2b, css: '#FF6B2B', emissive: 0x9a2c00, label_it: 'Arancio', label_en: 'Orange' },
-  magenta: { hex: 0xec4899, css: '#EC4899', emissive: 0x831843, label_it: 'Magenta', label_en: 'Magenta' },
-  lime: { hex: 0x22c55e, css: '#22C55E', emissive: 0x14532d, label_it: 'Verde Lime', label_en: 'Lime' },
-  blue: { hex: 0x2563eb, css: '#2563EB', emissive: 0x1e3a8a, label_it: 'Blu', label_en: 'Blue' }
+  orange: { hex: 0xff6b2b, css: '#FF6B2B', emissive: 0x9a2c00, label_it: 'Corallo', label_en: 'Coral' },
+  blue: { hex: 0x1d5bff, css: '#1D5BFF', emissive: 0x0f2d8a, label_it: 'Blu KORP3D', label_en: 'KORP3D Blue' },
+  gold: { hex: 0xf59e0b, css: '#F59E0B', emissive: 0x92400e, label_it: 'Oro', label_en: 'Gold' },
+  lime: { hex: 0x22c55e, css: '#22C55E', emissive: 0x14532d, label_it: 'Verde', label_en: 'Green' },
+  magenta: { hex: 0xec4899, css: '#EC4899', emissive: 0x831843, label_it: 'Rosa', label_en: 'Rose' }
+};
+
+// Real transparent 3D WebP renders for each Game Unit (100% real KORP3D geometry)
+const UNIT_MEDIA = {
+  skull: '../assets/renders/skull-open.webp',
+  skeleton: '../assets/renders/body-open.webp',
+  muscular: '../assets/renders/hero-body-ecorche.webp',
+  cardio: '../assets/renders/heart-open.webp',
+  visceral: '../assets/renders/respiratory-open.webp',
+  nervous: '../assets/renders/skull.webp',
+  dental: '../assets/renders/dental-open.webp'
+};
+
+// Deep-link mapping to open the corresponding 3D Atlas Studio from Game Hub
+const UNIT_ATLAS_ACTION = {
+  skull: 'skull',
+  skeleton: 'body',
+  muscular: 'body',
+  cardio: 'organs:heart',
+  visceral: 'organs:respiratory',
+  nervous: 'skull',
+  dental: 'dental'
 };
 
 // ============================================================================
@@ -429,17 +452,25 @@ export class GameStudioController {
 
     this.active = false;
     this.phase = 'lobby'; // 'lobby' | 'playing' | 'summary'
+    this.lobbyView = 'unit'; // 'home' | 'unit' (AnatoMax 3-column Explorer Hub)
+    this.mobileHubPane = 'unit'; // 'home' | 'units' | 'unit'
     this.unitId = 'skull';
     this.level = 1; // 1 = Base, 2 = Dettagliato, 3 = Avanzato
     this.mode = 'type'; // 'type' | 'find' | 'recall'
     this.isDaily = false;
+    this.partFilter = '';
+    this.sidebarSearch = '';
 
     this.settings = {
       sound: true,
       nomenclature: 'auto', // 'auto' | 'it' | 'en' | 'la'
       highlight: 'orange',
+      background: 'studio', // 'studio' | 'ocean' | 'ember'
+      firstLetters: true,
+      pulse: true,
       ghostContext: true,
-      autoRotate: false
+      autoRotate: false,
+      onScreenKeyboard: false
     };
 
     this.stats = this._loadStats();
@@ -452,11 +483,13 @@ export class GameStudioController {
     this.meshToItem = new Map(); // THREE.Mesh -> item
     this.contextMeshes = new Set();
     this.foundItemIds = new Set();
+    this.solvedStack = [];
     this.currentIndex = 0;
     this.cursorPos = 0;
     this.streak = 0;
     this.bestStreak = 0;
     this.totalMisses = 0;
+    this.penaltySeconds = 0;
     this.currentItemMisses = 0;
     this.currentItemRevealed = false;
     this.segmentStates = []; // 'pending' | 'active' | 'clean' | 'warn' | 'miss'
@@ -519,13 +552,14 @@ export class GameStudioController {
       }
       return {
         bests: raw.bests || {}, // key: `${unitId}_${level}_${mode}` -> { wpm, acc, bestStreak }
+        masteredItems: raw.masteredItems || [], // array of `${unitId}:${item.id}`
         achievements: raw.achievements || [],
         dailyStreak: raw.dailyStreak || 0,
         lastDailyKey: raw.lastDailyKey || '',
         roundsPlayed: raw.roundsPlayed || 0
       };
     } catch (_) {
-      return { bests: {}, achievements: [], dailyStreak: 0, lastDailyKey: '', roundsPlayed: 0 };
+      return { bests: {}, masteredItems: [], achievements: [], dailyStreak: 0, lastDailyKey: '', roundsPlayed: 0 };
     }
   }
 
@@ -564,7 +598,81 @@ export class GameStudioController {
     this.matTarget.color.setHex(preset.hex);
     this.matTarget.emissive.setHex(preset.emissive);
     document.documentElement.style.setProperty('--game-accent', preset.css);
+    document.body.dataset.gameBg = this.settings.background || 'studio';
     this.wakeRenderLoop?.(15);
+  }
+
+  _startPulse() {
+    this._stopPulse();
+    if (!this.settings.pulse || this.phase !== 'playing') {
+      this.matTarget.emissiveIntensity = 0.42;
+      return;
+    }
+    let t = 0;
+    this._pulseTimer = window.setInterval(() => {
+      if (!this.active || this.phase !== 'playing' || !this.settings.pulse) return;
+      t += 0.24;
+      this.matTarget.emissiveIntensity = 0.32 + Math.sin(t) * 0.20;
+      this.wakeRenderLoop?.(4);
+    }, 85);
+  }
+
+  _stopPulse() {
+    if (this._pulseTimer) {
+      clearInterval(this._pulseTimer);
+      this._pulseTimer = null;
+    }
+    this.matTarget.emissiveIntensity = 0.42;
+  }
+
+  _renderOSK() {
+    const el = document.getElementById('game-osk');
+    if (!el) return;
+    const show = this.settings.onScreenKeyboard && this.mode !== 'find';
+    el.style.display = show ? 'flex' : 'none';
+    if (!show || el.dataset.built === '1') return;
+
+    const rows = [
+      ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
+      ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+      ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
+      ['z', 'x', 'c', 'v', 'b', 'n', 'm']
+    ];
+    el.innerHTML = rows.map((row) => `
+      <div class="game-osk-row">
+        ${row.map((k) => `<button type="button" class="game-osk-key" data-osk="${k}">${k.toUpperCase()}</button>`).join('')}
+      </div>
+    `).join('');
+    el.dataset.built = '1';
+    el.querySelectorAll('[data-osk]').forEach((btn) => {
+      btn.addEventListener('click', () => this._processChar(btn.dataset.osk));
+    });
+  }
+
+  _renderSolvedStack() {
+    const el = document.getElementById('game-solved-stack');
+    if (!el) return;
+    if (!this.solvedStack.length) {
+      el.innerHTML = '';
+      el.style.display = 'none';
+      return;
+    }
+    el.style.display = 'flex';
+    const recent = this.solvedStack.slice(-5);
+    el.innerHTML = recent.map((entry, idx) => `
+      <div class="solved-chip tone-${entry.state}" style="opacity:${0.58 + (idx / Math.max(recent.length - 1, 1)) * 0.42}">
+        <span class="solved-check">${entry.state === 'clean' ? '✓' : entry.state === 'warn' ? '•' : '!'}</span>
+        <span>${entry.label}</span>
+      </div>
+    `).join('');
+  }
+
+  _flashPenalty() {
+    const el = document.getElementById('game-penalty-pop');
+    if (!el) return;
+    el.classList.remove('pop');
+    void el.offsetWidth;
+    el.classList.add('pop');
   }
 
   initUI() {
@@ -580,12 +688,17 @@ export class GameStudioController {
       this.enter();
     });
 
-    // Exit Game back to Atlas
-    document.getElementById('btn-game-exit-atlas')?.addEventListener('click', () => this.exit());
-
     // In-round top bar controls
     document.getElementById('btn-game-back-lobby')?.addEventListener('click', () => this.openLobby());
-    document.getElementById('btn-game-settings')?.addEventListener('click', () => this._toggleSettingsModal(true));
+    document.getElementById('btn-game-recenter')?.addEventListener('click', () => {
+      this._frameCurrentItem(true);
+      this.sound.tick();
+    });
+    document.getElementById('btn-game-settings')?.addEventListener('click', () => {
+      const el = document.getElementById('game-settings-backdrop');
+      const isOpen = el && el.style.display === 'flex';
+      this._toggleSettingsModal(!isOpen);
+    });
     document.getElementById('btn-close-game-settings')?.addEventListener('click', () => this._toggleSettingsModal(false));
     document.getElementById('game-settings-backdrop')?.addEventListener('click', (e) => {
       if (e.target.id === 'game-settings-backdrop') this._toggleSettingsModal(false);
@@ -625,16 +738,24 @@ export class GameStudioController {
         if (st) st.textContent = on ? 'ON' : 'OFF';
       };
       setBtn('gset-sound', s.sound);
+      setBtn('gset-firstletters', s.firstLetters);
+      setBtn('gset-pulse', s.pulse);
       setBtn('gset-ghost', s.ghostContext);
       setBtn('gset-rotate', s.autoRotate);
+      setBtn('gset-osk', s.onScreenKeyboard);
 
       document.querySelectorAll('[data-gset-nom]').forEach((b) => {
         b.classList.toggle('active', b.dataset.gsetNom === s.nomenclature);
+      });
+      document.querySelectorAll('[data-gset-bg]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.gsetBg === s.background);
       });
       document.querySelectorAll('[data-gset-color]').forEach((b) => {
         b.classList.toggle('active', b.dataset.gsetColor === s.highlight);
       });
     };
+
+    this._syncSettingsUI = syncUI;
 
     document.getElementById('gset-sound')?.addEventListener('click', () => {
       this.settings.sound = !this.settings.sound;
@@ -642,6 +763,23 @@ export class GameStudioController {
       if (this.settings.sound) this.sound.tick();
       this._saveStats();
       syncUI();
+    });
+
+    document.getElementById('gset-firstletters')?.addEventListener('click', () => {
+      this.settings.firstLetters = !this.settings.firstLetters;
+      this._saveStats();
+      syncUI();
+      if (this.phase === 'playing') this._renderTypingSlots();
+    });
+
+    document.getElementById('gset-pulse')?.addEventListener('click', () => {
+      this.settings.pulse = !this.settings.pulse;
+      this._saveStats();
+      syncUI();
+      if (this.phase === 'playing') {
+        if (this.settings.pulse) this._startPulse();
+        else this._stopPulse();
+      }
     });
 
     document.getElementById('gset-ghost')?.addEventListener('click', () => {
@@ -662,6 +800,13 @@ export class GameStudioController {
       this.wakeRenderLoop?.(40);
     });
 
+    document.getElementById('gset-osk')?.addEventListener('click', () => {
+      this.settings.onScreenKeyboard = !this.settings.onScreenKeyboard;
+      this._saveStats();
+      syncUI();
+      if (this.phase === 'playing') this._renderOSK();
+    });
+
     document.querySelectorAll('[data-gset-nom]').forEach((b) => {
       b.addEventListener('click', () => {
         this.settings.nomenclature = b.dataset.gsetNom;
@@ -671,7 +816,18 @@ export class GameStudioController {
           this.cursorPos = 0;
           this._advanceOverNonTypable();
           this._renderPromptCard();
+        } else if (this.phase === 'lobby') {
+          this.renderLobby();
         }
+      });
+    });
+
+    document.querySelectorAll('[data-gset-bg]').forEach((b) => {
+      b.addEventListener('click', () => {
+        this.settings.background = b.dataset.gsetBg;
+        this._applyHighlightTheme();
+        this._saveStats();
+        syncUI();
       });
     });
 
@@ -736,11 +892,13 @@ export class GameStudioController {
     if (!this.active) return;
     this.active = false;
     this._stopTimer();
+    this._stopPulse();
     this._restoreAllMaterials();
     if (this.controls) this.controls.autoRotate = false;
 
     window.removeEventListener('keydown', this._onKeyDownBound);
     document.body.classList.remove('game-mode-active', 'game-playing', 'game-lobby', 'game-summary');
+    delete document.body.dataset.gameBg;
     this._toggleSettingsModal(false);
 
     // Restore body tab highlight
@@ -753,6 +911,7 @@ export class GameStudioController {
 
   openLobby() {
     this._stopTimer();
+    this._stopPulse();
     this.phase = 'lobby';
     if (this.controls) this.controls.autoRotate = false;
     document.body.classList.add('game-lobby');
@@ -764,8 +923,24 @@ export class GameStudioController {
     this.wakeRenderLoop?.(25);
   }
 
+  _getUnitMasteryCount(unit) {
+    const masteredSet = new Set(this.stats.masteredItems || []);
+    return unit.items.filter((it) => masteredSet.has(`${unit.id}:${it.id}`)).length;
+  }
+
+  _getUnitDotsHtml(unit) {
+    return [1, 2, 3].map((lvl) => {
+      const done = Boolean(
+        this.stats.bests[`${unit.id}_${lvl}_type`] ||
+        this.stats.bests[`${unit.id}_${lvl}_find`] ||
+        this.stats.bests[`${unit.id}_${lvl}_recall`]
+      );
+      return `<span class="hub-dot ${done ? 'done' : ''}"></span>`;
+    }).join('');
+  }
+
   // ==========================================================================
-  // LOBBY UI RENDERING
+  // ANATOMAX-GRADE 3-COLUMN GAME HUB (KORP3D BRAND IDENTITY)
   // ==========================================================================
   renderLobby() {
     const container = document.getElementById('game-lobby-content');
@@ -776,70 +951,43 @@ export class GameStudioController {
     const todayKey = getTodayKey();
     const dailyDoneToday = this.stats.lastDailyKey === todayKey;
     const activeUnit = GAME_UNITS[this.unitId] || GAME_UNITS.skull;
-    const tierCount = activeUnit.items.filter((x) => x.tier <= this.level).length;
+    const tierItems = activeUnit.items.filter((x) => x.tier <= this.level);
+    const masteredSet = new Set(this.stats.masteredItems || []);
+    const masteredInUnit = this._getUnitMasteryCount(activeUnit);
+    const totalInUnit = activeUnit.items.length;
+    const ringPct = totalInUnit > 0 ? Math.round((masteredInUnit / totalInUnit) * 100) : 0;
 
-    const bestKey = `${this.unitId}_${this.level}_${this.mode}`;
-    const best = this.stats.bests[bestKey];
+    const bestType = this.stats.bests[`${activeUnit.id}_${this.level}_type`];
+    const bestFind = this.stats.bests[`${activeUnit.id}_${this.level}_find`];
+    const bestRecall = this.stats.bests[`${activeUnit.id}_${this.level}_recall`];
     const unlockedCount = this.stats.achievements.length;
 
-    const unitsHtml = Object.values(GAME_UNITS).map((u) => {
-      const count = u.items.length;
-      const isSelected = u.id === this.unitId;
-      const uBest = this.stats.bests[`${u.id}_${this.level}_recall`] || this.stats.bests[`${u.id}_${this.level}_type`];
-      return `
-        <button type="button" class="game-unit-card ${isSelected ? 'active' : ''}" data-game-unit="${u.id}" style="--unit-accent:${u.accent};">
-          <div class="game-unit-top">
-            <span class="game-unit-emoji">${u.icon}</span>
-            <span class="game-unit-count">${count} ${isEn ? 'parts' : 'parti'}</span>
-          </div>
-          <strong>${isEn ? u.name_en : u.name_it}</strong>
-          <small>${isEn ? u.sub_en : u.sub_it}</small>
-          ${uBest ? `<span class="game-unit-best">${uBest.acc}% · ${uBest.wpm ? uBest.wpm + ' WPM' : '🔥 ' + uBest.bestStreak}</span>` : ''}
-        </button>
-      `;
-    }).join('');
+    // 1. Left Sidebar Units Tree (AnatoMax 3-dot mastery style!)
+    const qSide = (this.sidebarSearch || '').trim().toLowerCase();
+    const sidebarUnitsHtml = Object.values(GAME_UNITS)
+      .filter((u) => {
+        if (!qSide) return true;
+        const nIt = u.name_it.toLowerCase();
+        const nEn = u.name_en.toLowerCase();
+        const hasItem = u.items.some((it) =>
+          (it.it || '').toLowerCase().includes(qSide) ||
+          (it.en || '').toLowerCase().includes(qSide) ||
+          (it.la || '').toLowerCase().includes(qSide)
+        );
+        return nIt.includes(qSide) || nEn.includes(qSide) || hasItem;
+      })
+      .map((u) => {
+        const isSel = this.lobbyView === 'unit' && u.id === this.unitId;
+        return `
+          <button type="button" class="hub-tree-item ${isSel ? 'active' : ''}" data-game-unit="${u.id}" style="--u-accent:${u.accent}">
+            <span class="hub-tree-dot" style="background:${u.accent}"></span>
+            <span class="hub-tree-name">${isEn ? u.name_en : u.name_it}</span>
+            <span class="hub-tree-dots" title="${isEn ? 'Basics · Detailed · Advanced' : 'Base · Dettagliato · Avanzato'}">${this._getUnitDotsHtml(u)}</span>
+          </button>
+        `;
+      }).join('');
 
-    const modes = [
-      {
-        id: 'type',
-        badge: isEn ? 'Speed Typing' : 'Scrittura Guidata',
-        title: isEn ? 'Practise' : 'Pratica',
-        desc: isEn
-          ? 'A 3D part lights up with ghosted letters. Type its name fast to lock in spelling.'
-          : 'Una struttura si illumina in 3D con testo guida. Digita il nome per memorizzarlo al volo.',
-        tag: ''
-      },
-      {
-        id: 'find',
-        badge: isEn ? '3D Spatial Click' : 'Clic sul Modello 3D',
-        title: isEn ? 'Find in 3D' : 'Trova in 3D',
-        desc: isEn
-          ? 'We give you the anatomical name — rotate the 3D body and click the exact structure.'
-          : 'Ti diamo il nome anatomico: ruota il modello 3D e clicca esattamente la struttura giusta.',
-        tag: isEn ? 'Recommended' : 'Consigliata'
-      },
-      {
-        id: 'recall',
-        badge: isEn ? 'Ranked Active Recall' : 'Active Recall Puro',
-        title: isEn ? 'Exam Mode' : 'Esame',
-        desc: isEn
-          ? 'Only the first letter is shown, zero clues. Pure university exam recall!'
-          : 'Solo la prima lettera e trattini, nessun indizio. Vero ripasso da esame universitario!',
-        tag: '🏆'
-      }
-    ];
-
-    const modesHtml = modes.map((m) => `
-      <button type="button" class="game-mode-card ${this.mode === m.id ? 'active' : ''}" data-game-mode="${m.id}">
-        <div class="game-mode-head">
-          <span class="game-mode-kicker">${m.badge}</span>
-          ${m.tag ? `<span class="game-mode-tag">${m.tag}</span>` : ''}
-        </div>
-        <strong>${m.title}</strong>
-        <p>${m.desc}</p>
-      </button>
-    `).join('');
-
+    // 2. Center Stage (Home Dashboard OR AnatoMax Engineering-Grid Unit Showcase)
     const achievementsHtml = ACHIEVEMENTS.map((a) => {
       const unlocked = this.stats.achievements.includes(a.id);
       return `
@@ -853,107 +1001,413 @@ export class GameStudioController {
       `;
     }).join('');
 
-    container.innerHTML = `
-      <div class="game-lobby-hero">
-        <div class="game-lobby-brand">
-          <span class="game-pill-badge">🔥 ${isEn ? '3D ACTIVE RECALL GAME · 100% FREE' : 'GIOCO ACTIVE RECALL 3D · 100% GRATIS'}</span>
-          <h1>${isEn ? 'Learn anatomy by <span>playing in 3D.</span>' : 'Impara i termini <span>giocando in 3D.</span>'}</h1>
-          <p>${isEn
-            ? 'A structure lights up on the real 3D body. Type its name or find it directly on the model — inspired by AnatoMax, 100% free with IT, EN & Latin TA2.'
-            : 'Una struttura si illumina sul corpo umano 3D. Digita il suo nome oppure trovala direttamente sul modello — ispirato ad AnatoMax, 100% gratuito in IT, EN e Latino TA2.'
-          }</p>
+    const centerHtml = this.lobbyView === 'home' ? `
+      <div class="hub-home-feed">
+        <div class="hub-greeting-banner">
+          <div>
+            <span class="hub-greet-kicker">${isEn ? 'KORP3D ACTIVE RECALL · 100% FREE' : 'KORP3D ACTIVE RECALL · 100% GRATUITO'}</span>
+            <h2>${isEn ? '10 minutes today locks anatomy in.' : '10 minuti oggi fissano l’anatomia.'}</h2>
+          </div>
+          <div class="hub-greet-stats">
+            <span>🔥 <strong>${this.stats.dailyStreak}</strong> ${isEn ? 'streak' : 'giorni'}</span>
+            <span>🏆 <strong>${unlockedCount}/${ACHIEVEMENTS.length}</strong></span>
+          </div>
         </div>
 
-        <!-- Daily Challenge Card (AnatoMax 3-4-3 Difficulty Strip) -->
-        <div class="game-daily-card ${dailyDoneToday ? 'done' : ''}">
-          <div class="daily-top">
-            <span class="daily-badge">📅 ${isEn ? `DAILY #${dailyNum}` : `SFIDA DEL GIORNO #${dailyNum}`}</span>
-            <span class="daily-streak">🔥 ${this.stats.dailyStreak} ${isEn ? 'day streak' : 'giorni'}</span>
+        <!-- AnatoMax Cream Daily Challenge Card with 3-4-3 Step Pills & 3D Bevel Button -->
+        <div class="hub-daily-card ${dailyDoneToday ? 'done' : ''}">
+          <div class="hub-daily-top">
+            <span class="hub-daily-kicker">${isEn ? `DAILY CHALLENGE #${dailyNum}` : `SFIDA DEL GIORNO #${dailyNum}`}</span>
+            <span class="hub-daily-free">${isEn ? 'Free · 10 parts' : 'Gratis · 10 parti'}</span>
           </div>
-          <h3>${isEn ? '10 Mixed 3D Structures' : '10 Strutture 3D Miste'}</h3>
-          <p>${isEn ? '3 Basics · 4 Detailed · 3 Advanced — same drill for everyone today.' : '3 Base · 4 Medie · 3 Avanzate — la stessa sfida per tutti oggi.'}</p>
+          <h3>${isEn ? 'Today’s 10 Mixed 3D Structures' : 'Le 10 strutture 3D di oggi'}</h3>
+          <p>${isEn ? '3 Basics · 4 Detailed · 3 Advanced — same 3D sequence for everyone today.' : '3 Base · 4 Medie · 3 Avanzate — stessa sequenza 3D per tutti oggi.'}</p>
           <div class="daily-diff-bar" aria-hidden="true">
             <span class="seg-easy"></span><span class="seg-easy"></span><span class="seg-easy"></span>
             <span class="seg-med"></span><span class="seg-med"></span><span class="seg-med"></span><span class="seg-med"></span>
             <span class="seg-hard"></span><span class="seg-hard"></span><span class="seg-hard"></span>
           </div>
-          <button type="button" class="btn-daily-play" id="btn-start-daily">
+          <button type="button" class="btn-bevel-primary" id="btn-start-daily">
             ${dailyDoneToday
-              ? (isEn ? 'Play Daily Again ↗' : 'Rigioca Sfida del Giorno ↗')
-              : (isEn ? 'Start Daily Challenge ↗' : 'Avvia Sfida del Giorno ↗')
+              ? (isEn ? "PLAY TODAY'S 10 AGAIN →" : 'RIGIOCA I 10 DI OGGI →')
+              : (isEn ? "PLAY TODAY'S 10 →" : 'GIOCA I 10 DI OGGI →')
             }
           </button>
         </div>
-      </div>
 
-      <!-- Step 1: Choose Unit -->
-      <div class="game-section">
-        <div class="game-section-head">
-          <h2>${isEn ? '1. Choose an Anatomy Unit' : '1. Scegli un Argomento'}</h2>
-          <div class="game-level-pills" role="group" aria-label="Difficulty">
-            <button type="button" class="g-lvl-btn ${this.level === 1 ? 'active' : ''}" data-game-level="1">${isEn ? 'Basics' : 'Base'}</button>
-            <button type="button" class="g-lvl-btn ${this.level === 2 ? 'active' : ''}" data-game-level="2">${isEn ? 'Detailed' : 'Dettagliato'}</button>
-            <button type="button" class="g-lvl-btn ${this.level === 3 ? 'active' : ''}" data-game-level="3">${isEn ? 'Advanced' : 'Avanzato'}</button>
+        <!-- AnatoMax "Pick your first game" 3 Pastel Starter Cards (Press 1, 2 or 3) -->
+        <div class="hub-starters-block">
+          <div class="hub-block-head">
+            <h3>${isEn ? 'Pick a quick 3D game' : 'Inizia subito una sfida 3D'}</h3>
+            <span class="hub-kbd-hint">${isEn ? 'Press 1, 2 or 3' : 'Premi 1, 2 o 3'}</span>
+          </div>
+          <div class="hub-starter-grid">
+            <button type="button" class="hub-starter-card st-cream" data-quick-start="skull">
+              <span class="starter-num">1</span>
+              <img src="${UNIT_MEDIA.skull}" alt="Cranio 3D" width="96" height="96">
+              <strong>${isEn ? 'Skull' : 'Cranio'}</strong>
+              <small>${GAME_UNITS.skull.items.length} ${isEn ? 'bones' : 'ossa'}</small>
+            </button>
+            <button type="button" class="hub-starter-card st-rose" data-quick-start="cardio">
+              <span class="starter-num">2</span>
+              <img src="${UNIT_MEDIA.cardio}" alt="Cuore 3D" width="96" height="96">
+              <strong>${isEn ? 'Heart & Vessels' : 'Cuore & Vasi'}</strong>
+              <small>${GAME_UNITS.cardio.items.length} ${isEn ? 'parts' : 'parti'}</small>
+            </button>
+            <button type="button" class="hub-starter-card st-sky" data-quick-start="visceral">
+              <span class="starter-num">3</span>
+              <img src="${UNIT_MEDIA.visceral}" alt="Polmoni 3D" width="96" height="96">
+              <strong>${isEn ? 'Organs & Lungs' : 'Organi & Polmoni'}</strong>
+              <small>${GAME_UNITS.visceral.items.length} ${isEn ? 'parts' : 'parti'}</small>
+            </button>
           </div>
         </div>
-        <div class="game-units-grid">${unitsHtml}</div>
-      </div>
 
-      <!-- Step 2: Choose Game Mode -->
-      <div class="game-section">
-        <div class="game-section-head">
-          <h2>${isEn ? '2. Pick Your Mode' : '2. Scegli la Modalità'}</h2>
-          <span class="game-selected-summary">
-            ${activeUnit.icon} <strong>${isEn ? activeUnit.name_en : activeUnit.name_it}</strong> · ${tierCount} ${isEn ? 'structures' : 'strutture'}
-            ${best ? ` · ${isEn ? 'Best' : 'Record'}: ${best.acc}%` : ''}
-          </span>
+        <!-- Trophies ("Your Flex") -->
+        <div class="hub-trophies-block">
+          <div class="hub-block-head">
+            <h3>🏆 ${isEn ? 'Your Trophies' : 'I tuoi Traguardi'}</h3>
+            <span class="hub-kbd-hint">${unlockedCount}/${ACHIEVEMENTS.length}</span>
+          </div>
+          <div class="game-trophies-grid">${achievementsHtml}</div>
         </div>
-        <div class="game-modes-grid">${modesHtml}</div>
       </div>
-
-      <!-- Big Play CTA -->
-      <div class="game-launch-bar">
-        <button type="button" class="btn-game-play-big" id="btn-game-start-round">
-          <span>${isEn ? 'Play Now' : 'Gioca Ora'}</span>
-          <span class="play-meta">${isEn ? activeUnit.name_en : activeUnit.name_it} · ${tierCount} ${isEn ? 'parts' : 'parti'}</span>
-          <span class="play-arrow">▶</span>
-        </button>
-        <button type="button" class="btn-game-settings-lobby" id="btn-lobby-settings">
-          ⚙️ ${isEn ? 'Settings (Language / Sound / Colors)' : 'Impostazioni (Latino TA2 / Suoni / Colori)'}
-        </button>
-      </div>
-
-      <!-- Achievements Strip -->
-      <div class="game-section">
-        <div class="game-section-head">
-          <h2>🏆 ${isEn ? 'Your Trophies' : 'I tuoi Traguardi'} <small>(${unlockedCount}/${ACHIEVEMENTS.length})</small></h2>
+    ` : `
+      <div class="hub-unit-stage">
+        <div class="hub-stage-top">
+          <button type="button" class="hub-stage-circle" id="btn-hub-back-home" title="${isEn ? 'Game Dashboard' : 'Dashboard Gioco'}" aria-label="Dashboard">‹</button>
+          <div class="hub-stage-crumb">
+            <span>KORP3D Game</span>
+            <span class="crumb-sep">›</span>
+            <strong>${isEn ? activeUnit.name_en : activeUnit.name_it}</strong>
+          </div>
         </div>
-        <div class="game-trophies-grid">${achievementsHtml}</div>
+
+        <div class="hub-stage-visual">
+          <div class="hub-stage-glow" style="--u-accent:${activeUnit.accent}"></div>
+          <img src="${UNIT_MEDIA[activeUnit.id] || UNIT_MEDIA.skull}" alt="${isEn ? activeUnit.name_en : activeUnit.name_it}" class="hub-stage-render">
+        </div>
+
+        <div class="hub-stage-bottom">
+          <div class="hub-stage-float-card">
+            <strong style="border-top-color:${activeUnit.accent}">${isEn ? activeUnit.name_en : activeUnit.name_it}</strong>
+            <p>${isEn ? 'Pick Practise, Find or Exam on the right — or click any part in the list.' : 'Scegli Pratica, Trova 3D o Esame a destra, oppure clicca una parte.'}</p>
+            <button type="button" class="hub-open-atlas-mini" id="btn-hub-open-atlas-unit">
+              ${isEn ? 'Inspect in 3D Atlas ↗' : 'Apri nell’Atlante 3D ↗'}
+            </button>
+          </div>
+          <span class="hub-stage-microhint">${isEn ? '100% Free · IT / EN / Latin TA2' : '100% Gratuito · IT / EN / Latino TA2'}</span>
+        </div>
       </div>
     `;
 
-    // Bind lobby interactions
-    container.querySelectorAll('[data-game-unit]').forEach((b) => {
+    // 3. Right Panel: Parts Browser grouped by category (AnatoMax exact structure!)
+    const qPart = (this.partFilter || '').trim().toLowerCase();
+    const filteredParts = tierItems.filter((it) => {
+      if (!qPart) return true;
+      return (
+        (it.it || '').toLowerCase().includes(qPart) ||
+        (it.en || '').toLowerCase().includes(qPart) ||
+        (it.la || '').toLowerCase().includes(qPart) ||
+        (it.cat_it || '').toLowerCase().includes(qPart) ||
+        (it.cat_en || '').toLowerCase().includes(qPart)
+      );
+    });
+
+    const grouped = new Map();
+    filteredParts.forEach((it) => {
+      const cat = isEn ? it.cat_en : it.cat_it;
+      if (!grouped.has(cat)) grouped.set(cat, []);
+      grouped.get(cat).push(it);
+    });
+
+    const partsGroupsHtml = Array.from(grouped.entries()).map(([cat, list]) => `
+      <div class="hub-parts-group">
+        <div class="hub-parts-cat">${cat} <span>${list.length}</span></div>
+        <div class="hub-parts-cards">
+          ${list.map((it) => {
+            const mastered = masteredSet.has(`${activeUnit.id}:${it.id}`);
+            return `
+              <button type="button" class="hub-part-tile ${mastered ? 'mastered' : ''}" data-drill-item="${it.id}">
+                <span class="hub-part-dot"></span>
+                <div class="hub-part-text">
+                  <strong>${this._getTargetString(it)}</strong>
+                  <small>${it.la || (isEn ? it.cat_en : it.cat_it)}</small>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `).join('') || `<div class="hub-parts-empty">${isEn ? 'No parts match this filter.' : 'Nessuna struttura trovata.'}</div>`;
+
+    container.innerHTML = `
+      <!-- MOBILE / TABLET TOP SWITCHER (< 1080px) -->
+      <div class="hub-mobile-bar">
+        <div class="hub-mobile-brand">
+          <img src="icon-192.png" alt="KORP3D" width="24" height="24">
+          <strong>KORP<span>3D</span></strong><em>GAME</em>
+        </div>
+        <div class="hub-mobile-tabs" role="tablist">
+          <button type="button" class="hub-mtab ${this.mobileHubPane === 'home' ? 'active' : ''}" data-mpane="home">${isEn ? 'Home' : 'Home'}</button>
+          <button type="button" class="hub-mtab ${this.mobileHubPane === 'units' ? 'active' : ''}" data-mpane="units">${isEn ? 'Units' : 'Argomenti'}</button>
+          <button type="button" class="hub-mtab ${this.mobileHubPane === 'unit' ? 'active' : ''}" data-mpane="unit">${isEn ? 'Play' : 'Gioca'}</button>
+        </div>
+        <button type="button" class="hub-mobile-exit" id="btn-mobile-exit-atlas" title="${isEn ? 'Back to 3D Atlas' : 'Torna all’Atlante'}">✕</button>
+      </div>
+
+      <!-- 3-COLUMN ANATOMAX WORKSPACE -->
+      <div class="hub-grid" data-mobile-pane="${this.mobileHubPane}">
+        <!-- COL 1: LEFT SIDEBAR (260px) -->
+        <aside class="hub-sidebar">
+          <div class="hub-side-top">
+            <div class="hub-brand-row">
+              <div class="hub-brand-lockup">
+                <img src="icon-192.png" alt="KORP3D" width="26" height="26">
+                <strong>KORP<span>3D</span></strong>
+                <em>GAME</em>
+              </div>
+              <button type="button" class="hub-atlas-back-pill" id="btn-game-exit-atlas" title="${isEn ? 'Return to 3D Atlas' : 'Torna all’Atlante 3D'}">← ${isEn ? 'Atlas' : 'Atlante'}</button>
+            </div>
+
+            <div class="hub-search-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="hub-sidebar-search" placeholder="${isEn ? 'Find a unit or part' : 'Cerca argomento o parte'}" value="${this.sidebarSearch.replace(/"/g, '&quot;')}">
+              <kbd>/</kbd>
+            </div>
+          </div>
+
+          <nav class="hub-side-nav">
+            <button type="button" class="hub-nav-row ${this.lobbyView === 'home' ? 'active' : ''}" id="btn-hub-nav-home">
+              <span>🏠</span>
+              <span>${isEn ? 'Dashboard' : 'Dashboard'}</span>
+            </button>
+            <button type="button" class="hub-nav-row" id="btn-hub-nav-daily">
+              <span>📅</span>
+              <span>${isEn ? 'Daily Challenge' : 'Sfida del Giorno'}</span>
+              <span class="hub-nav-badge">#${dailyNum}</span>
+            </button>
+
+            <div class="hub-tree-label">
+              <span>${isEn ? 'ANATOMY UNITS' : 'ARGOMENTI 3D'}</span>
+              <span class="hub-free-mini">${isEn ? 'ALL FREE' : 'TUTTI GRATIS'}</span>
+            </div>
+            <div class="hub-tree-list">${sidebarUnitsHtml}</div>
+          </nav>
+
+          <div class="hub-side-footer">
+            <a href="https://ko-fi.com/calliandrea" target="_blank" rel="noopener noreferrer" class="hub-kofi-bevel-card">
+              <span class="kofi-bevel-icon">☕</span>
+              <div>
+                <strong>${isEn ? '100% FREE · NO PAYWALL' : '100% GRATIS · ZERO PAYWALL'}</strong>
+                <small>${isEn ? 'Support KORP3D on Ko-fi' : 'Sostieni KORP3D su Ko-fi'}</small>
+              </div>
+            </a>
+
+            <div class="hub-side-utils">
+              <button type="button" class="hub-util-btn" id="btn-lobby-settings">⚙️ ${isEn ? 'Settings' : 'Impostazioni'}</button>
+              <a href="../" class="hub-util-btn">← Home</a>
+            </div>
+          </div>
+        </aside>
+
+        <!-- COL 2: CENTER STUDIO STAGE (1fr) -->
+        <main class="hub-center">${centerHtml}</main>
+
+        <!-- COL 3: RIGHT UNIT INSPECTOR & 1-CLICK GAME MODES (400px) -->
+        <aside class="hub-right">
+          <div class="hub-right-head">
+            <div>
+              <div class="hub-unit-meta-row">
+                <span class="hub-meta-dot" style="background:${activeUnit.accent}"></span>
+                <span class="hub-meta-sys">${isEn ? activeUnit.sub_en.split(',')[0] : activeUnit.sub_it.split(',')[0]}</span>
+                <span class="hub-free-pill">${isEn ? 'Free' : 'Gratis'}</span>
+              </div>
+              <h1>${isEn ? activeUnit.name_en : activeUnit.name_it}</h1>
+            </div>
+            <div class="hub-mastery-ring" style="--ring-pct:${ringPct}%; --u-accent:${activeUnit.accent}" title="${isEn ? 'Mastered parts' : 'Parti completate'}">
+              <span>${masteredInUnit}/${totalInUnit}</span>
+            </div>
+          </div>
+
+          <!-- 3-Way Difficulty Segmented Control (AnatoMax Exact Style) -->
+          <div class="hub-level-seg" role="group" aria-label="Difficulty">
+            <button type="button" class="hub-lvl-tab ${this.level === 1 ? 'active' : ''}" data-game-level="1">${isEn ? 'Basics' : 'Base'}</button>
+            <button type="button" class="hub-lvl-tab ${this.level === 2 ? 'active' : ''}" data-game-level="2">${isEn ? 'Detailed' : 'Dettagliato'}</button>
+            <button type="button" class="hub-lvl-tab ${this.level === 3 ? 'active' : ''}" data-game-level="3">${isEn ? 'Advanced' : 'Avanzato'}</button>
+          </div>
+
+          <!-- 3 Square 1-Click Mode Cards (Practise · Find · Exam) -->
+          <div class="hub-modes-row">
+            <button type="button" class="hub-mode-tile ${this.mode === 'type' ? 'selected' : ''}" data-launch-mode="type">
+              <div class="hm-icon-wrap ic-type">⚡${bestType ? '<span class="hm-check">✓</span>' : ''}</div>
+              <strong>${isEn ? 'Practise' : 'Pratica'}</strong>
+              <small>${bestType ? `${isEn ? 'Best' : 'Record'} ${bestType.wpm || 0} WPM` : (isEn ? 'Type with guide' : 'Digita con guida')}</small>
+            </button>
+
+            <button type="button" class="hub-mode-tile ${this.mode === 'find' ? 'selected' : ''}" data-launch-mode="find">
+              <div class="hm-icon-wrap ic-find">🎯${bestFind ? '<span class="hm-check">✓</span>' : ''}</div>
+              <strong>${isEn ? 'Find 3D' : 'Trova 3D'}</strong>
+              <small>${bestFind ? `${bestFind.acc}%` : (isEn ? 'Click the part' : 'Clicca la parte')}</small>
+              <span class="hm-rec-pill">${isEn ? 'Recommended' : 'Consigliata'}</span>
+            </button>
+
+            <button type="button" class="hub-mode-tile ${this.mode === 'recall' ? 'selected' : ''}" data-launch-mode="recall">
+              <div class="hm-icon-wrap ic-exam">🧠${bestRecall ? '<span class="hm-check">✓</span>' : ''}</div>
+              <strong>${isEn ? 'Exam' : 'Esame'}</strong>
+              <small>${bestRecall ? `${bestRecall.acc}%` : (isEn ? 'Name from memory' : 'Da memoria')}</small>
+            </button>
+          </div>
+
+          <!-- Nomenclature Quick Switcher (KORP3D Signature: IT / EN / Latin TA2) -->
+          <div class="hub-nom-strip">
+            <span>${isEn ? 'Answers:' : 'Risposte:'}</span>
+            <div class="hub-nom-pills">
+              <button type="button" class="hub-nom-btn ${this.settings.nomenclature === 'auto' ? 'active' : ''}" data-quick-nom="auto">Auto</button>
+              <button type="button" class="hub-nom-btn ${this.settings.nomenclature === 'it' ? 'active' : ''}" data-quick-nom="it">IT</button>
+              <button type="button" class="hub-nom-btn ${this.settings.nomenclature === 'en' ? 'active' : ''}" data-quick-nom="en">EN</button>
+              <button type="button" class="hub-nom-btn ${this.settings.nomenclature === 'la' ? 'active' : ''}" data-quick-nom="la">Latino TA2</button>
+            </div>
+          </div>
+
+          <!-- Parts Browser -->
+          <div class="hub-parts-section">
+            <div class="hub-parts-head">
+              <h2>${isEn ? 'Parts' : 'Parti'} <span>${tierItems.length}</span></h2>
+              <button type="button" class="hub-tour-btn" id="btn-hub-quick-start">▶ ${isEn ? 'Start' : 'Avvia'}</button>
+            </div>
+            <div class="hub-parts-filter">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="hub-parts-filter-input" placeholder="${isEn ? `Filter ${tierItems.length} parts` : `Filtra ${tierItems.length} parti`}" value="${this.partFilter.replace(/"/g, '&quot;')}">
+            </div>
+            <div class="hub-parts-scroll">${partsGroupsHtml}</div>
+          </div>
+        </aside>
+      </div>
+    `;
+
+    // --- Bind Hub Interactions ---
+    document.getElementById('btn-game-exit-atlas')?.addEventListener('click', () => this.exit());
+    document.getElementById('btn-mobile-exit-atlas')?.addEventListener('click', () => this.exit());
+
+    document.getElementById('btn-hub-nav-home')?.addEventListener('click', () => {
+      this.lobbyView = 'home';
+      this.mobileHubPane = 'home';
+      this.renderLobby();
+    });
+    document.getElementById('btn-hub-back-home')?.addEventListener('click', () => {
+      this.lobbyView = 'home';
+      this.mobileHubPane = 'home';
+      this.renderLobby();
+    });
+    document.getElementById('btn-hub-nav-daily')?.addEventListener('click', () => this.startDailyChallenge());
+    document.getElementById('btn-start-daily')?.addEventListener('click', () => this.startDailyChallenge());
+    document.getElementById('btn-lobby-settings')?.addEventListener('click', () => this._toggleSettingsModal(true));
+
+    // Mobile/Tablet pane tabs
+    container.querySelectorAll('[data-mpane]').forEach((b) => {
       b.addEventListener('click', () => {
-        this.unitId = b.dataset.gameUnit;
+        this.mobileHubPane = b.dataset.mpane;
+        if (this.mobileHubPane === 'home') this.lobbyView = 'home';
+        else if (this.mobileHubPane === 'unit') this.lobbyView = 'unit';
         this.renderLobby();
       });
     });
+
+    // Sidebar unit selection
+    container.querySelectorAll('[data-game-unit]').forEach((b) => {
+      b.addEventListener('click', () => {
+        this.unitId = b.dataset.gameUnit;
+        this.lobbyView = 'unit';
+        this.mobileHubPane = 'unit';
+        this.partFilter = '';
+        this.renderLobby();
+      });
+    });
+
+    // Quick starter cards on Dashboard (1, 2, 3) -> instant launch!
+    container.querySelectorAll('[data-quick-start]').forEach((b) => {
+      b.addEventListener('click', () => {
+        this.unitId = b.dataset.quickStart;
+        this.level = 1;
+        this.mode = 'type';
+        this.startRound();
+      });
+    });
+
+    // Difficulty segmented tabs
     container.querySelectorAll('[data-game-level]').forEach((b) => {
       b.addEventListener('click', () => {
         this.level = Number(b.dataset.gameLevel) || 1;
         this.renderLobby();
       });
     });
-    container.querySelectorAll('[data-game-mode]').forEach((b) => {
+
+    // 1-Click Mode Cards -> IMMEDIATELY START THAT MODE (AnatoMax UX!)
+    container.querySelectorAll('[data-launch-mode]').forEach((b) => {
       b.addEventListener('click', () => {
-        this.mode = b.dataset.gameMode;
+        this.mode = b.dataset.launchMode;
+        this.startRound();
+      });
+    });
+
+    document.getElementById('btn-hub-quick-start')?.addEventListener('click', () => this.startRound());
+
+    // Open corresponding 3D Atlas Studio directly from center stage card
+    document.getElementById('btn-hub-open-atlas-unit')?.addEventListener('click', () => {
+      const target = UNIT_ATLAS_ACTION[activeUnit.id] || 'body';
+      this.exit();
+      if (target === 'skull') document.getElementById('mode-btn-skull')?.click();
+      else if (target === 'dental') document.getElementById('mode-btn-dental')?.click();
+      else if (target.startsWith('organs:')) {
+        document.getElementById('mode-btn-joints')?.click();
+        const org = target.split(':')[1];
+        setTimeout(() => document.querySelector(`.joint-switch-btn[data-joint-id="${org}"]`)?.click(), 180);
+      }
+    });
+
+    // Quick nomenclature pills
+    container.querySelectorAll('[data-quick-nom]').forEach((b) => {
+      b.addEventListener('click', () => {
+        this.settings.nomenclature = b.dataset.quickNom;
+        this._saveStats();
+        this._syncSettingsUI?.();
         this.renderLobby();
       });
     });
-    document.getElementById('btn-game-start-round')?.addEventListener('click', () => this.startRound());
-    document.getElementById('btn-start-daily')?.addEventListener('click', () => this.startDailyChallenge());
-    document.getElementById('btn-lobby-settings')?.addEventListener('click', () => this._toggleSettingsModal(true));
+
+    // Clicking any part tile starts a focused quick round starting with that part!
+    container.querySelectorAll('[data-drill-item]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const pickedId = b.dataset.drillItem;
+        const picked = tierItems.find((x) => x.id === pickedId);
+        const rest = tierItems.filter((x) => x.id !== pickedId);
+        if (picked) {
+          this.mode = this.mode || 'type';
+          this.startRound([picked, ...rest.slice(0, 7)]);
+        }
+      });
+    });
+
+    // Live search inputs (preserve focus & caret)
+    const sideSearchEl = document.getElementById('hub-sidebar-search');
+    if (sideSearchEl) {
+      sideSearchEl.addEventListener('input', (e) => {
+        this.sidebarSearch = e.target.value;
+        this.renderLobby();
+        const next = document.getElementById('hub-sidebar-search');
+        if (next) { next.focus(); next.setSelectionRange(next.value.length, next.value.length); }
+      });
+    }
+    const partFilterEl = document.getElementById('hub-parts-filter-input');
+    if (partFilterEl) {
+      partFilterEl.addEventListener('input', (e) => {
+        this.partFilter = e.target.value;
+        this.renderLobby();
+        const next = document.getElementById('hub-parts-filter-input');
+        if (next) { next.focus(); next.setSelectionRange(next.value.length, next.value.length); }
+      });
+    }
   }
 
   // ==========================================================================
@@ -1079,6 +1533,8 @@ export class GameStudioController {
     this.streak = 0;
     this.bestStreak = 0;
     this.totalMisses = 0;
+    this.penaltySeconds = 0;
+    this.solvedStack = [];
     this.currentItemMisses = 0;
     this.currentItemRevealed = false;
     this.missedItems = [];
@@ -1089,6 +1545,10 @@ export class GameStudioController {
 
     document.body.classList.remove('game-lobby', 'game-summary');
     document.body.classList.add('game-playing');
+    this._applyHighlightTheme();
+    this._renderSolvedStack();
+    this._renderOSK();
+    this._startPulse();
 
     if (this.controls) {
       this.controls.autoRotate = this.settings.autoRotate;
@@ -1115,7 +1575,7 @@ export class GameStudioController {
     const update = () => {
       const el = document.getElementById('game-hud-timer');
       if (!el || this.phase !== 'playing') return;
-      const secs = Math.floor((performance.now() - this.startTime) / 1000);
+      const secs = Math.floor((performance.now() - this.startTime) / 1000) + this.penaltySeconds;
       const mm = Math.floor(secs / 60);
       const ss = String(secs % 60).padStart(2, '0');
       el.textContent = `${mm}:${ss}`;
@@ -1279,7 +1739,7 @@ export class GameStudioController {
   }
 
   _onKeyDown(e) {
-    if (!this.active || this.phase !== 'playing') return;
+    if (!this.active) return;
     // Ignore if settings modal open
     const setModal = document.getElementById('game-settings-backdrop');
     if (setModal && setModal.style.display === 'flex') {
@@ -1287,12 +1747,40 @@ export class GameStudioController {
       return;
     }
 
+    // AnatoMax Lobby Shortcuts: '/' focuses search, '1/2/3' launches starter games on Dashboard
+    if (this.phase === 'lobby') {
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea') {
+        if (e.key === 'Escape') document.activeElement.blur();
+        return;
+      }
+      if (e.key === '/') {
+        e.preventDefault();
+        document.getElementById('hub-sidebar-search')?.focus();
+      } else if (this.lobbyView === 'home' && ['1', '2', '3'].includes(e.key)) {
+        const map = { '1': 'skull', '2': 'cardio', '3': 'visceral' };
+        this.unitId = map[e.key];
+        this.level = 1;
+        this.mode = 'type';
+        this.startRound();
+      }
+      return;
+    }
+
+    if (this.phase !== 'playing') return;
+
     if (e.key === 'Escape') {
       this.openLobby();
       return;
     }
 
-    if (this.mode === 'find') return;
+    if (this.mode === 'find') {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        this.triggerReveal();
+      }
+      return;
+    }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
 
     if (e.key === 'Tab') {
@@ -1340,10 +1828,14 @@ export class GameStudioController {
         this._updateLiveMetricsRow();
       }
     } else {
-      // Wrong key: reject char, shake slot, increment miss count, tint segment
+      // Wrong key: reject char, shake slot, increment miss count (+2s penalty in Exam)
       this.totalMisses++;
       this.currentItemMisses++;
       this.streak = 0;
+      if (this.mode === 'recall') {
+        this.penaltySeconds += 2;
+        this._flashPenalty();
+      }
       this.sound.miss();
       this._shakePrompt();
       this._renderHUD();
@@ -1484,6 +1976,11 @@ export class GameStudioController {
       if (this.streak > this.bestStreak) this.bestStreak = this.streak;
       this.segmentStates[this.currentIndex] = 'clean';
       this.sound.correct();
+      const masterKey = `${item._unitId || this.unitId}:${item.id}`;
+      if (!this.stats.masteredItems.includes(masterKey)) {
+        this.stats.masteredItems.push(masterKey);
+        this._saveStats();
+      }
     } else if (this.currentItemRevealed) {
       this.segmentStates[this.currentIndex] = 'miss';
       if (!this.missedItems.find((x) => x.id === item.id)) this.missedItems.push(item);
@@ -1492,6 +1989,12 @@ export class GameStudioController {
       if (!this.missedItems.find((x) => x.id === item.id)) this.missedItems.push(item);
       this.sound.correct();
     }
+
+    this.solvedStack.push({
+      label: this._getTargetString(item),
+      state: this.segmentStates[this.currentIndex]
+    });
+    this._renderSolvedStack();
 
     // Flash target emerald green on completion in Type/Recall
     if (this.mode !== 'find') {
@@ -1615,17 +2118,18 @@ export class GameStudioController {
 
       const isTyped = i < this.cursorPos;
       const isCursor = i === this.cursorPos;
-      // In Exam (recall) mode: reveal ONLY the first letter as a ghost cue; mask the rest as underscores
-      const isFirstLetter = i === 0;
+      // In Exam (recall) mode: reveal the first letter of each word when settings.firstLetters is ON (just like AnatoMax!)
+      const isWordStart = i === 0 || !isTypableChar(target[i - 1]);
+      const showHintChar = !isRecall || (this.settings.firstLetters && isWordStart);
       const displayChar = isTyped
         ? ch
-        : (!isRecall || isFirstLetter) ? ch : '_';
+        : showHintChar ? ch : '_';
 
       const cls = isTyped
         ? 'g-slot typed'
         : isCursor
           ? 'g-slot cursor'
-          : (!isRecall || isFirstLetter) ? 'g-slot ghost' : 'g-slot masked';
+          : showHintChar ? 'g-slot ghost' : 'g-slot masked';
 
       html += `<span class="${cls}">${displayChar}</span>`;
     }
@@ -1648,7 +2152,7 @@ export class GameStudioController {
       done > 0 ? `${secPerPart}s ${this._t('a parte', 'a part')}` : null,
       this.totalMisses === 0
         ? this._t('0 errori', 'no misses')
-        : `${this.totalMisses} ${this.totalMisses === 1 ? this._t('errore', 'miss') : this._t('errori', 'misses')}`,
+        : `${this.totalMisses} ${this.totalMisses === 1 ? this._t('errore', 'miss') : this._t('errori', 'misses')}${this.penaltySeconds > 0 ? ` (+${this.penaltySeconds}s)` : ''}`,
       wpm !== null && wpm > 0 ? `${wpm} WPM` : null
     ].filter(Boolean);
 
@@ -1681,11 +2185,12 @@ export class GameStudioController {
   // ==========================================================================
   _finishRound() {
     this._stopTimer();
+    this._stopPulse();
     this.phase = 'summary';
     if (this.controls) this.controls.autoRotate = false;
     this.sound.fanfare();
 
-    const elapsedSec = Math.max((performance.now() - this.startTime) / 1000, 1);
+    const elapsedSec = Math.max((performance.now() - this.startTime) / 1000 + this.penaltySeconds, 1);
     const total = this.roundItems.length;
     const cleanCount = this.segmentStates.filter((s) => s === 'clean').length;
     const accuracy = Math.round((cleanCount / total) * 100);
